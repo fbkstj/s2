@@ -456,9 +456,9 @@
             @keyframes flyoutRight { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: translateX(0); } }
         }
 
-        /* 模擬試題：未解鎖時不顯示第二層 */
-        .mega-col.mock-col.locked > .mega-list { display: none !important; }
-        .mega-col.mock-col.locked > .mega-heading::after { content: '' !important; }
+        /* 模擬試題／考前衝刺：未解鎖時不顯示下拉內容，也不顯示展開箭頭 */
+        .mock-col.locked .nav-sub { display: none !important; }
+        .mock-col.locked .chevron { visibility: hidden; }
         .mock-group {
             font-size: 0.8rem; font-weight: 800; color: var(--text-muted); letter-spacing: 0.04em;
             padding: 0.45rem 0.75rem 0.2rem; white-space: nowrap;
@@ -1224,15 +1224,14 @@
 
         <!-- 主選單：第 1 層分類 + 大型下拉面板 -->
         <nav class="side-nav" id="sideNav" aria-label="主選單">
+            <!-- 歷屆正式試題：公開，不加密（PDF 檢視頁由 stjweb 的 _private/skills_competition/build_pages.py 產生） -->
             <div class="nav-group">
-                <button class="nav-item" type="button" data-cat="contest">
-                    <span class="nav-title">技藝競賽</span>
+                <button class="nav-item" type="button" data-cat="past">
+                    <span class="nav-title">📚 歷屆試題（110～114 學年）</span>
                     <span class="chevron" aria-hidden="true">&#9662;</span>
                 </button>
-                <div class="nav-sub" data-group="contest" style="--cols: 3;">
-                    <!-- 歷屆正式試題：公開，不加密（PDF 檢視頁由 _private/skills_competition/build_pages.py 產生） -->
-                    <div class="mega-col has-flyout">
-                        <button class="mega-heading" type="button" aria-expanded="false">📚 歷屆試題（110～114 學年）</button>
+                <div class="nav-sub" data-group="past" style="--cols: 1;">
+                    <div class="mega-col">
                         <div class="mega-list">
                             <button class="nav-sub-item" type="button" data-src="skills_competition/past_114_pdf.html">114 學年度 電腦修護第二站</button>
                             <button class="nav-sub-item" type="button" data-src="skills_competition/past_113_pdf.html">113 學年度 電腦修護第二站</button>
@@ -1241,14 +1240,30 @@
                             <button class="nav-sub-item" type="button" data-src="skills_competition/past_110_pdf.html">110 學年度 電腦修護第二站</button>
                         </div>
                     </div>
-                    <!-- 模擬試題：輸入密碼（只要一次）後，第二層才出現各版本；版本清單取自加密的 skills_competition/index.html -->
-                    <div class="mega-col has-flyout mock-col locked" id="mockCol">
-                        <button class="mega-heading" type="button" aria-expanded="false" aria-haspopup="dialog"><span id="mockLabel">🔒 模擬試題（電腦修護第二站）</span></button>
+                </div>
+            </div>
+
+            <!-- 模擬試題：輸入密碼（只要一次）後，第二層才出現各版本；版本清單取自加密的 skills_competition/index.html -->
+            <div class="nav-group mock-col locked" id="mockCol">
+                <button class="nav-item" type="button" data-cat="mock" aria-haspopup="dialog">
+                    <span class="nav-title"><span id="mockLabel">🔒 模擬試題（電腦修護第二站）</span></span>
+                    <span class="chevron" aria-hidden="true">&#9662;</span>
+                </button>
+                <div class="nav-sub" data-group="mock" style="--cols: 1;">
+                    <div class="mega-col">
                         <div class="mega-list" id="mockList"></div>
                     </div>
-                    <!-- 考前衝刺猜題：與模擬試題共用同一組密碼；清單取自加密目錄中標題含「考前模擬」的群組 -->
-                    <div class="mega-col has-flyout mock-col locked" id="rushCol">
-                        <button class="mega-heading" type="button" aria-expanded="false" aria-haspopup="dialog"><span id="rushLabel">🔒 考前衝刺猜題</span></button>
+                </div>
+            </div>
+
+            <!-- 考前衝刺猜題：與模擬試題共用同一組密碼；清單取自加密目錄中標題含「考前模擬」的群組 -->
+            <div class="nav-group mock-col locked" id="rushCol">
+                <button class="nav-item" type="button" data-cat="rush" aria-haspopup="dialog">
+                    <span class="nav-title"><span id="rushLabel">🔒 考前衝刺猜題</span></span>
+                    <span class="chevron" aria-hidden="true">&#9662;</span>
+                </button>
+                <div class="nav-sub" data-group="rush" style="--cols: 1;">
+                    <div class="mega-col">
                         <div class="mega-list" id="rushList"></div>
                     </div>
                 </div>
@@ -1559,6 +1574,9 @@
         g.addEventListener('focusin', () => requestAnimationFrame(() => fitPanel(sub)));
     });
 
+    // 分類的標題按鈕：s2 的三個分類都是頂層 .nav-item（stj 是第二層的 .mega-heading）
+    const headOf = (col) => col.querySelector('.mega-heading') || col.querySelector('.nav-item');
+
     // 第二層浮動選單
     function closeFlyouts(except) {
         document.querySelectorAll('.mega-col.fly-open').forEach(c => {
@@ -1603,9 +1621,12 @@
         const sub = item.parentElement.querySelector('.nav-sub');
         if (sub) {
             item.setAttribute('aria-expanded', 'false');
-            item.setAttribute('aria-haspopup', 'true');
+            // 未解鎖的分類點下去是開密碼對話框，不是展開選單
+            if (!item.closest('.mock-col')) item.setAttribute('aria-haspopup', 'true');
         }
         item.addEventListener('click', () => {
+            const lockCol = item.closest('.mock-col');
+            if (lockCol && lockCol.classList.contains('locked')) { openPw(lockCol); return; }   // 未解鎖：先問密碼
             const cat = item.getAttribute('data-cat');
             if (cat === 'all') {
                 closeAllSubmenus(null);
@@ -1750,7 +1771,7 @@
     function setMockUnlocked(on) {
         [mockCol, rushCol].forEach(c => {
             c.classList.toggle('locked', !on);
-            c.querySelector('.mega-heading').setAttribute('aria-haspopup', on ? 'true' : 'dialog');
+            headOf(c).setAttribute('aria-haspopup', on ? 'true' : 'dialog');
         });
         mockLabel.textContent = (on ? '📝' : '🔒') + ' 模擬試題（電腦修護第二站）';
         rushLabel.textContent = (on ? '🔥' : '🔒') + ' 考前衝刺猜題';
@@ -1760,7 +1781,7 @@
         storeSet(MOCK_KEY, null);
         setMockUnlocked(false);
         closeFlyouts(null);
-        document.querySelectorAll('.nav-sub.open').forEach(o => o.classList.remove('open'));
+        resetSubmenus();
     }
     async function unlockWithKey(keyHex) {
         const html = await decryptMockPage(keyHex);
@@ -1781,7 +1802,7 @@
     }
     function closePw() {
         pwBg.classList.remove('show');
-        pwFromCol.querySelector('.mega-heading').focus({ preventScroll: true });
+        headOf(pwFromCol).focus({ preventScroll: true });
     }
     document.getElementById('pwCancel').addEventListener('click', closePw);
     pwBg.addEventListener('click', (e) => { if (e.target === pwBg) closePw(); });
@@ -1801,13 +1822,12 @@
                 pwBg.classList.remove('show');
                 // 解鎖後直接把「技藝競賽」面板與第二層打開
                 const col = pwFromCol;
-                const sub = col.closest('.nav-sub');
+                const sub = col.querySelector('.nav-sub');
                 sub.classList.add('open');
-                col.classList.add('fly-open');
-                col.querySelector('.mega-heading').setAttribute('aria-expanded', 'true');
+                headOf(col).setAttribute('aria-expanded', 'true');
                 const first = col.querySelector('.mega-list .nav-sub-item');
                 if (first) first.focus({ preventScroll: true });
-                const g = sub.closest('.nav-group');
+                const g = col;
                 const shut = (ev) => {
                     if (ev.type === 'click' && g.contains(ev.target)) return;
                     sub.classList.remove('open');
@@ -1835,8 +1855,13 @@
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
             const col = btn.dataset.unlock === 'rush' ? rushCol : mockCol;
-            if (col.classList.contains('locked')) openPw(col);
-            else { col.querySelector('.mega-heading').click(); }
+            if (col.classList.contains('locked')) { openPw(col); return; }
+            const sub = col.querySelector('.nav-sub');
+            resetSubmenus();
+            sub.classList.add('open');
+            headOf(col).setAttribute('aria-expanded', 'true');
+            const first = col.querySelector('.mega-list .nav-sub-item');
+            if (first) first.focus({ preventScroll: true });
         });
     });
 
