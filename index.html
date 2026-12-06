@@ -1820,7 +1820,7 @@
             if (await unlockWithKey(keyHex)) {
                 storeSet(MOCK_KEY, keyHex);
                 pwBg.classList.remove('show');
-                // 解鎖後直接把「技藝競賽」面板與第二層打開
+                // 解鎖後直接把該分類的選單打開
                 const col = pwFromCol;
                 const sub = col.querySelector('.nav-sub');
                 sub.classList.add('open');
