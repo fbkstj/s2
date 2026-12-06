@@ -1275,6 +1275,19 @@
                 </div>
             </div>
 
+            <!-- 模擬116：與模擬試題共用同一組密碼；清單取自加密目錄中標題為「116 模擬練習卷」的群組 -->
+            <div class="nav-group mock-col locked" id="m116Col">
+                <button class="nav-item" type="button" data-cat="m116" aria-haspopup="dialog">
+                    <span class="nav-title"><span id="m116Label">🔒 模擬116</span></span>
+                    <span class="chevron" aria-hidden="true">&#9662;</span>
+                </button>
+                <div class="nav-sub" data-group="m116" style="--cols: 1;">
+                    <div class="mega-col">
+                        <div class="mega-list" id="m116List"></div>
+                    </div>
+                </div>
+            </div>
+
             <div class="nav-tools" role="group" aria-label="頁面工具">
                 <div class="update-chip">
                     <span class="chip-label">🕒 網頁更新：</span><span class="updateTimeTop"></span>
@@ -1303,7 +1316,7 @@
             <div class="grid-section">
                 <h2>技藝競賽 · 電腦修護第二站</h2>
                 <p>歷屆正式試題、模擬試題與考前衝刺猜題。模擬試題與衝刺猜題需要密碼，解鎖後在本次瀏覽期間有效。</p>
-                <span class="grid-section-count">3 項</span>
+                <span class="grid-section-count">4 項</span>
             </div>
 
             <div class="card award" data-cat="contest">
@@ -1363,6 +1376,23 @@
                 <div class="card-footer">
                     <span class="category-tag">考前衝刺</span>
                     <button class="go-link card-unlock" type="button" data-unlock="rush">輸入密碼解鎖 &rarr;</button>
+                </div>
+            </div>
+
+            <div class="card award" data-cat="contest">
+                <div class="card-top">
+                    <div class="card-icon">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </div>
+                    <span class="badge-year">需密碼</span>
+                </div>
+                <div class="card-body">
+                    <h3>模擬116（116 模擬練習卷）</h3>
+                    <p>依功能卡隨機組卷的 116 學年度模擬練習卷，目前第 01～10 份，每份含選手卷與教師版。與模擬試題共用同一組密碼，請點下方「輸入密碼解鎖」，或選單中的「🔒 模擬116」。</p>
+                </div>
+                <div class="card-footer">
+                    <span class="category-tag">模擬116</span>
+                    <button class="go-link card-unlock" type="button" data-unlock="m116">輸入密碼解鎖 &rarr;</button>
                 </div>
             </div>
 
@@ -1677,7 +1707,11 @@
     const rushCol = document.getElementById('rushCol');
     const rushList = document.getElementById('rushList');
     const rushLabel = document.getElementById('rushLabel');
+    const m116Col = document.getElementById('m116Col');
+    const m116List = document.getElementById('m116List');
+    const m116Label = document.getElementById('m116Label');
     const RUSH_GROUP = /考前模擬|考前衝刺/;          // 目錄頁中屬於「考前衝刺猜題」的群組標題
+    const M116_GROUP = /116\s*模擬練習卷/;              // 目錄頁中屬於「模擬116」的群組標題
     let pwFromCol = mockCol;
     const pwBg = document.getElementById('pwBg');
     const pwForm = document.getElementById('pwForm');
@@ -1738,10 +1772,12 @@
         const doc = new DOMParser().parseFromString(html, 'text/html');
         mockList.textContent = '';
         rushList.textContent = '';
+        m116List.textContent = '';
         doc.querySelectorAll('main h2').forEach(h2 => {
             const grid = h2.nextElementSibling;
             if (!grid) return;
-            const list = RUSH_GROUP.test(h2.textContent) ? rushList : mockList;
+            const list = M116_GROUP.test(h2.textContent) ? m116List
+                : RUSH_GROUP.test(h2.textContent) ? rushList : mockList;
             const g = document.createElement('div');
             g.className = 'mock-group';
             g.textContent = h2.textContent.split('（')[0].trim();
@@ -1761,7 +1797,7 @@
                 addMockItem([label, date], () => navigateToSrc(src, true), '', list).dataset.src = src;
             });
         });
-        [mockList, rushList].forEach(list => {
+        [mockList, rushList, m116List].forEach(list => {
             const sep = document.createElement('div');
             sep.className = 'mock-list-sep';
             list.appendChild(sep);
@@ -1770,13 +1806,14 @@
         setActiveSubItem(location.hash.startsWith('#page/') ? location.hash.slice(6) + '.html' : null);
     }
     function setMockUnlocked(on) {
-        [mockCol, rushCol].forEach(c => {
+        [mockCol, rushCol, m116Col].forEach(c => {
             c.classList.toggle('locked', !on);
             headOf(c).setAttribute('aria-haspopup', on ? 'true' : 'dialog');
         });
         mockLabel.textContent = (on ? '📝' : '🔒') + ' 模擬試題';
         rushLabel.textContent = (on ? '🔥' : '🔒') + ' 考前衝刺猜題';
-        if (!on) { mockList.textContent = ''; rushList.textContent = ''; }
+        m116Label.textContent = (on ? '🆕' : '🔒') + ' 模擬116';
+        if (!on) { mockList.textContent = ''; rushList.textContent = ''; m116List.textContent = ''; }
     }
     function lockMock() {
         storeSet(MOCK_KEY, null);
@@ -1855,7 +1892,7 @@
     document.querySelectorAll('.card-unlock[data-unlock]').forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
-            const col = btn.dataset.unlock === 'rush' ? rushCol : mockCol;
+            const col = { rush: rushCol, m116: m116Col }[btn.dataset.unlock] || mockCol;
             if (col.classList.contains('locked')) { openPw(col); return; }
             const sub = col.querySelector('.nav-sub');
             resetSubmenus();
