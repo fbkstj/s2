@@ -1227,7 +1227,7 @@
             <!-- 歷屆正式試題：公開，不加密（PDF 檢視頁由 stjweb 的 _private/skills_competition/build_pages.py 產生） -->
             <div class="nav-group">
                 <button class="nav-item" type="button" data-cat="past">
-                    <span class="nav-title">📚 歷屆試題（110～114 學年）</span>
+                    <span class="nav-title">📚 歷屆試題</span>
                     <span class="chevron" aria-hidden="true">&#9662;</span>
                 </button>
                 <div class="nav-sub" data-group="past" style="--cols: 1;">
@@ -1246,7 +1246,7 @@
             <!-- 模擬試題：輸入密碼（只要一次）後，第二層才出現各版本；版本清單取自加密的 skills_competition/index.html -->
             <div class="nav-group mock-col locked" id="mockCol">
                 <button class="nav-item" type="button" data-cat="mock" aria-haspopup="dialog">
-                    <span class="nav-title"><span id="mockLabel">🔒 模擬試題（電腦修護第二站）</span></span>
+                    <span class="nav-title"><span id="mockLabel">🔒 模擬試題</span></span>
                     <span class="chevron" aria-hidden="true">&#9662;</span>
                 </button>
                 <div class="nav-sub" data-group="mock" style="--cols: 1;">
@@ -1773,7 +1773,7 @@
             c.classList.toggle('locked', !on);
             headOf(c).setAttribute('aria-haspopup', on ? 'true' : 'dialog');
         });
-        mockLabel.textContent = (on ? '📝' : '🔒') + ' 模擬試題（電腦修護第二站）';
+        mockLabel.textContent = (on ? '📝' : '🔒') + ' 模擬試題';
         rushLabel.textContent = (on ? '🔥' : '🔒') + ' 考前衝刺猜題';
         if (!on) { mockList.textContent = ''; rushList.textContent = ''; }
     }
