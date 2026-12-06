@@ -1027,16 +1027,40 @@
             #shareBtn .share-label { display: none; }
         }
 
-        /* 網頁更新時間：1250px 以下只留時鐘圖示與時間，1160px 以下桌面版空間不夠就隱藏（手機版在選單內照常顯示） */
-        @media (max-width: 1250px) and (min-width: 1081px) {
-            .update-chip .chip-label { font-size: 0 !important; }
-            .update-chip .chip-label::before { content: "🕒"; font-size: 0.78rem; }
+        .nav-tools {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-left: auto;
         }
-        @media (max-width: 1160px) and (min-width: 1081px) {
-            .update-chip { display: none !important; }
+
+        .nav-tools .theme-pick {
+            margin: 0;
         }
+
+        .update-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.4rem 0.7rem;
+            border-radius: 8px;
+            background: rgba(15, 23, 42, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #fff;
+            font-size: 0.82rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
         @media (max-width: 1080px) {
-            .update-chip { margin: 0.5rem 0.9rem !important; align-self: flex-start; }
+            .nav-tools {
+                flex-direction: column;
+                align-items: flex-start;
+                margin: 0;
+                padding: 0.5rem 0.9rem;
+            }
         }
 
         /* ---------- 手機與平板：漢堡選單 ---------- */
@@ -1229,11 +1253,22 @@
                     </div>
                 </div>
             </div>
-            </div>
 
-            <button class="nav-item" id="shareBtn" style="background: rgba(15, 23, 42, 0.3); border: 1px solid rgba(255, 255, 255, 0.25); font-size: 0.85rem;" title="複製目前頁面的網址" aria-label="複製本頁網址">
-                <span aria-hidden="true">🔗</span> <span class="share-label">複製本頁網址</span>
-            </button>
+            <div class="nav-tools" role="group" aria-label="頁面工具">
+                <div class="update-chip">
+                    <span class="chip-label">🕒 網頁更新：</span><span class="updateTimeTop"></span>
+                </div>
+                <div class="theme-pick" role="group" aria-label="顯示樣式">
+                    <span class="theme-label">樣式</span>
+                    <button type="button" class="theme-btn" data-theme-value="standard" aria-pressed="true">標準</button>
+                    <button type="button" class="theme-btn" data-theme-value="light" aria-pressed="false">淺色</button>
+                    <button type="button" class="theme-btn" data-theme-value="soft" aria-pressed="false">柔和</button>
+                    <button type="button" class="theme-btn" data-theme-value="dark" aria-pressed="false">深色</button>
+                </div>
+                <button class="nav-item" id="shareBtn" style="background: rgba(15, 23, 42, 0.3); border: 1px solid rgba(255, 255, 255, 0.25); font-size: 0.85rem;" title="複製目前頁面的網址" aria-label="複製本頁網址">
+                    <span aria-hidden="true">🔗</span> <span class="share-label">複製本頁網址</span>
+                </button>
+            </div>
 </nav>
 
         <div class="sidebar-footer">
