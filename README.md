@@ -10,7 +10,7 @@
 - `index.html` — 入口頁（側欄選單＋內容框架），純靜態、無建置流程
 - `assets/banner.webp` — 頁首橫幅
 - `skills_competition/` — 所有試題內容
-  - `past_110…114_pdf.html` ＋ `past_*.pdf` — 歷屆正式試題（公開）
+  - `past_110…115_pdf.html` ＋ `past_*.pdf` — 歷屆正式試題（公開）
   - `index.html` — **StatiCrypt 加密**的模擬試題目錄頁，入口頁解密後才列出各版本
   - `115_v*`、`112_v*`、`otp6*`、`rush2*`、`analysis_115` — 各版本模擬試題／考前衝刺猜題與解析
   - `pdfview.js` / `pdfview.css` / `pdfjs*.js` — PDF.js 4.10.38 檢視器（Worker 必須同網域）
