@@ -243,7 +243,7 @@
         }
 
         .sidebar-header {
-            margin: 0 2rem 0 0;
+            margin: 0;
             padding: 0;
             flex-shrink: 0;
         }
@@ -1024,7 +1024,6 @@
 
         /* ---------- 中等寬度：精簡頂端列 ---------- */
         @media (max-width: 1400px) {
-            .sidebar-header { margin-right: 1rem; }
             .nav-item { padding: 0 0.7rem; }
             .update-chip { padding: 0.3rem 0.6rem !important; font-size: 0.78rem !important; }
             #shareBtn .share-label { display: none; }
@@ -1215,10 +1214,8 @@
 
 <div class="layout">
     <aside class="sidebar">
-        <div class="sidebar-header" id="homeLink" role="link" tabindex="0" style="cursor: pointer;" title="回到首頁總覽">
+        <div class="sidebar-header" id="homeLink">
             <div class="banner-glow"></div>
-            <h1>技藝競賽專區</h1>
-            <p>電腦修護第二站 試題庫</p>
         </div>
 
         <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="sideNav">
@@ -1550,12 +1547,6 @@
         } else if (document.activeElement && sidebar.contains(document.activeElement)) {
             document.activeElement.blur();
         }
-    });
-
-    const homeLink = document.getElementById('homeLink');
-    homeLink.addEventListener('click', () => navigateToSrc(null, true));
-    homeLink.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') navigateToSrc(null, true);
     });
 
     // 鍵盤焦點停在選單內時保持展開，離開後收起
