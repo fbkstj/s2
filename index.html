@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>技藝競賽專區 — 電腦修護第二站試題庫</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+    <script>
+        /* 開頁前先套用上次選的樣式，避免閃一下預設色 */
+        (function () {
+            try {
+                var t = localStorage.getItem('stj-theme');
+                if (t && ['standard', 'light', 'soft', 'dark'].indexOf(t) >= 0) {
+                    document.documentElement.setAttribute('data-theme', t);
+                }
+            } catch (e) { /* 無痕模式讀不到就用預設 */ }
+        })();
+    </script>
+
+    <style>
+        /* 顯示樣式（2026-10-03）：參考學校課表管理系統，共四種。
+           預設「標準」＝象牙白底＋深墨藍；另有淺色、柔和、深色。
+           切換方式：導覽列右側的「樣式」按鈕，選擇存在 localStorage（stj-theme）。
+           所有顏色都走下面的變數，改色請只改這一區。
+           --accent-purple / --accent-teal 沿用舊變數名稱，實際值已另行指定。 */
+        :root,
+        :root[data-theme="standard"] {
+            --bg: #f3eee3;
+            --card-bg: #fffdf7;
+            --surface: #fffdf7;
+            --surface-2: #f6f1e7;
+            --border: #e6ded0;
+            --line: #d5cbb9;
+            --text-main: #22303f;
+            --text-muted: #5b6672;
+            --heading-ink: #33414f;
+            --primary: #1e3a5f;
+            --primary-glow: rgba(30, 58, 95, 0.1);
+            --nav-a: #17293a;
+            --nav-b: #2c4a68;
+            --tint-bg: #e7eef5;
+            --tint-ink: #1e3a5f;
+            --active-bg: #eef3f8;
+            --chip-bg: #f0ebe0;
+            --chip-ink: #5b6672;
+            --accent-purple: #4a5b8c;
+            --accent-teal: #2f5d6b;
+            --accent-gold: #a3621a;
+            --icon-bg: rgba(31, 41, 55, 0.04);
+            --icon-line: rgba(31, 41, 55, 0.09);
+            --badge-bg: rgba(31, 41, 55, 0.05);
+            --card-shadow: rgba(31, 41, 55, 0.06);
+            --card-shadow-hover: rgba(31, 41, 55, 0.11);
+            --shadow: rgba(23, 41, 58, 0.25);
+            --font-display: "Outfit", "Noto Sans TC", sans-serif;
+            --sidebar-w: 300px;
+        }
+
+        /* 淺色：白底＋藍 */
+        :root[data-theme="light"] {
+            --bg: #eaf2f6;
+            --card-bg: #ffffff;
+            --surface: #ffffff;
+            --surface-2: #f4fafc;
+            --border: #dae6ec;
+            --line: #c3d4de;
+            --text-main: #14212e;
+            --text-muted: #4d5f6d;
+            --heading-ink: #2b3f4e;
+            --primary: #1e405b;
+            --primary-glow: rgba(30, 64, 91, 0.1);
+            --nav-a: #1e405b;
+            --nav-b: #2f6b8f;
+            --tint-bg: #e3f0f7;
+            --tint-ink: #17384f;
+            --active-bg: #f0f8fc;
+            --chip-bg: #eef5f9;
+            --chip-ink: #4d5f6d;
+            --accent-purple: #3f5a86;
+            --accent-teal: #1f6b7d;
+            --accent-gold: #99620f;
+            --icon-bg: rgba(20, 33, 46, 0.04);
+            --icon-line: rgba(20, 33, 46, 0.1);
+            --badge-bg: rgba(20, 33, 46, 0.05);
+            --card-shadow: rgba(20, 33, 46, 0.07);
+            --card-shadow-hover: rgba(20, 33, 46, 0.12);
+            --shadow: rgba(20, 50, 70, 0.25);
+        }
+
+        /* 柔和：暖米底＋褐 */
+        :root[data-theme="soft"] {
+            --bg: #ede4d3;
+            --card-bg: #fef9f3;
+            --surface: #fef9f3;
+            --surface-2: #f6ece0;
+            --border: #e3d6c4;
+            --line: #cfbda6;
+            --text-main: #2f261f;
+            --text-muted: #6a5c4e;
+            --heading-ink: #4a3d31;
+            --primary: #6b4f35;
+            --primary-glow: rgba(107, 79, 53, 0.12);
+            --nav-a: #3b2f26;
+            --nav-b: #6a5342;
+            --tint-bg: #efe3d4;
+            --tint-ink: #4a3a2c;
+            --active-bg: #f5ece0;
+            --chip-bg: #f1e7d9;
+            --chip-ink: #6a5c4e;
+            --accent-purple: #6a5342;
+            --accent-teal: #4a6158;
+            --accent-gold: #8a5a12;
+            --icon-bg: rgba(47, 38, 31, 0.04);
+            --icon-line: rgba(47, 38, 31, 0.1);
+            --badge-bg: rgba(47, 38, 31, 0.05);
+            --card-shadow: rgba(47, 38, 31, 0.07);
+            --card-shadow-hover: rgba(47, 38, 31, 0.12);
+            --shadow: rgba(47, 38, 31, 0.3);
+        }
+
+        /* 深色 */
+        :root[data-theme="dark"] {
+            --bg: #0e1720;
+            --card-bg: #141f2b;
+            --surface: #141f2b;
+            --surface-2: #1b2836;
+            --border: #263447;
+            --line: #35465c;
+            --text-main: #e6edf5;
+            --text-muted: #a8b6c6;
+            --heading-ink: #cbd7e4;
+            --primary: #8fc0e0;
+            --primary-glow: rgba(143, 192, 224, 0.14);
+            --nav-a: #0c1621;
+            --nav-b: #1b3a52;
+            --tint-bg: #1d3040;
+            --tint-ink: #cfe6f5;
+            --active-bg: #1f3345;
+            --chip-bg: #1e2b3a;
+            --chip-ink: #b7c5d4;
+            --accent-purple: #a6b6e8;
+            --accent-teal: #7fc3cf;
+            --accent-gold: #e0a95c;
+            --icon-bg: rgba(255, 255, 255, 0.06);
+            --icon-line: rgba(255, 255, 255, 0.13);
+            --badge-bg: rgba(255, 255, 255, 0.07);
+            --card-shadow: rgba(0, 0, 0, 0.45);
+            --card-shadow-hover: rgba(0, 0, 0, 0.6);
+            --shadow: rgba(0, 0, 0, 0.65);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: var(--font-display);
+            min-height: 100vh;
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        .site-masthead {
+            background: #041929;
+        }
+
+        .site-masthead img {
+            display: block;
+            width: 100%;
+            max-width: 1480px;
+            height: auto;
+            margin: 0 auto;
+        }
+
+        .masthead-carousel {
+            position: relative;
+            max-width: 1480px;
+            margin: 0 auto;
+            aspect-ratio: 1480 / 320;
+        }
+
+        .masthead-carousel img {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 500ms ease;
+        }
+
+        .masthead-carousel img.is-visible {
+            opacity: 1;
+        }
+
+        .masthead-toggle {
+            position: absolute;
+            right: 8px;
+            bottom: 8px;
+            padding: 4px 9px;
+            border: 1px solid #9bc2d2;
+            border-radius: 5px;
+            background: #071827;
+            color: #fff;
+            font: inherit;
+            font-size: 12px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .masthead-carousel img { transition: none; }
+        }
+
+        /* ---------- Layout shell ---------- */
+        .layout {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: visible;
+        }
+
+        /* ---------- Top Navbar Header ---------- */
+        .sidebar {
+            width: 100%;
+            height: 52px;
+            position: sticky;
+            top: 0;
+            z-index: 10000;
+            background: linear-gradient(90deg, var(--nav-a) 0%, var(--nav-b) 100%);
+            color: #ffffff;
+            padding: 0 1.5rem;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: flex-start;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+            box-sizing: border-box;
+            overflow: visible;
+        }
+
+        .sidebar-header {
+            margin: 0 2rem 0 0;
+            padding: 0;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header .banner-glow {
+            display: none;
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #ffffff;
+            background: none;
+            -webkit-text-fill-color: #ffffff;
+            margin: 0;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+        }
+
+        .sidebar-header p {
+            display: none;
+        }
+
+        .side-nav {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 0.3rem;
+            flex: 1;
+            margin: 0;
+            padding: 0;
+            overflow: visible;
+            height: 100%;
+        }
+
+        .nav-group {
+            position: relative;
+            display: flex;
+            align-items: center;
+            height: 100%;
+            overflow: visible;
+        }
+
+        .nav-group::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 15px;
+            background: transparent;
+        }
+
+        .nav-item {
+            background-color: transparent;
+            border: 1px solid transparent;
+            color: #ffffff;
+            padding: 0 1rem;
+            height: 38px;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.4rem;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            white-space: nowrap;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .nav-item .chevron {
+            font-size: 0.7rem;
+            transition: transform 0.2s ease;
+            flex-shrink: 0;
+            color: #ffffff;
+        }
+
+        .nav-item:hover, .nav-group:hover .nav-item {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-item.active {
+            background-color: rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.3);
+            color: #ffffff;
+        }
+
+        .nav-item .nav-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        /* 大型下拉面板：各欄同時攤開 */
+        .nav-sub {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            z-index: 99999;
+            background: var(--surface);
+            width: max-content;
+            max-width: calc(100vw - 2rem);
+            max-height: calc(100vh - 70px);
+            overflow-y: auto;
+            border-radius: 12px;
+            box-shadow: 0 14px 40px var(--shadow);
+            border: 1px solid var(--line);
+            padding: 0.9rem;
+            display: none;
+            margin-top: 2px;
+        }
+
+        .nav-sub::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 0;
+            width: 100%;
+            height: 15px;
+            background: transparent;
+        }
+
+        .nav-sub.open {
+            display: grid;
+            animation: fadeInDown 0.15s ease;
+        }
+
+        @media (hover: hover) and (min-width: 1081px) {
+            .nav-group:hover .nav-sub, .nav-sub:hover {
+                display: grid;
+                animation: fadeInDown 0.15s ease;
+            }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .nav-sub {
+            grid-template-columns: repeat(var(--cols, 1), minmax(210px, auto));
+            gap: 0.25rem 1.25rem;
+        }
+
+        .mega-col {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .mega-heading {
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: var(--heading-ink);
+            letter-spacing: 0.04em;
+            padding: 0.2rem 0.75rem 0.45rem;
+            margin-bottom: 0.2rem;
+            border-bottom: 2px solid var(--border);
+            white-space: nowrap;
+        }
+
+        /* 兩層浮動選單（2026-09-25 老師要求改回）：第一層是下拉清單，
+           滑鼠移到有 ▸ 的分類上，第二層往右浮出（靠右邊的選單改往左浮出） */
+        .nav-sub { width: auto; min-width: 250px; max-height: none; overflow: visible; padding: 0.5rem; }
+        .nav-sub.open, .nav-sub.kb-open { display: block; }
+        @media (hover: hover) and (min-width: 1081px) {
+            .nav-group:hover .nav-sub, .nav-sub:hover { display: block; }
+        }
+        .mega-col + .mega-col { margin-top: 4px; }
+        button.mega-heading {
+            display: block; width: 100%; text-align: left; font-family: inherit;
+            background: none; border: 0; border-bottom: 2px solid var(--border); cursor: default;
+        }
+        .mega-list { display: flex; flex-direction: column; gap: 2px; }
+        @media (min-width: 1081px) {
+            .mega-col.has-flyout { position: relative; }
+            .mega-col.has-flyout::after {      /* 斜移到第二層時不會因離開而收起 */
+                content: ''; position: absolute; top: 0; left: 100%; width: 14px; height: 100%;
+            }
+            .mega-col.fly-left::after { left: auto; right: 100%; }
+            .mega-col.has-flyout > .mega-heading {
+                display: flex; align-items: center; justify-content: space-between; gap: 1.2rem;
+                padding: 10px 14px; margin: 0; font-size: 0.92rem; font-weight: 800; letter-spacing: 0;
+                color: var(--text-main); background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+                cursor: pointer; white-space: nowrap; transition: background 0.15s ease, color 0.15s ease;
+            }
+            .mega-col.has-flyout > .mega-heading::after { content: '▸'; color: var(--text-muted); font-size: 0.85rem; }
+            .mega-col.has-flyout:hover > .mega-heading,
+            .mega-col.has-flyout.fly-open > .mega-heading,
+            .mega-col.has-flyout.kb-open > .mega-heading {
+                background: linear-gradient(90deg, var(--nav-a) 0%, var(--nav-b) 100%); color: #ffffff; border-color: transparent;
+            }
+            .mega-col.has-flyout:hover > .mega-heading::after,
+            .mega-col.has-flyout.fly-open > .mega-heading::after,
+            .mega-col.has-flyout.kb-open > .mega-heading::after { color: #ffffff; }
+            .mega-col.has-flyout > .mega-list {
+                position: absolute; left: 100%; top: 0; margin-left: 8px; z-index: 100000;
+                min-width: 280px; max-height: calc(100vh - 90px); overflow-y: auto;
+                background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+                box-shadow: 0 16px 45px var(--shadow); padding: 0.5rem; display: none;
+            }
+            .mega-col.fly-left > .mega-list { left: auto; right: 100%; margin-left: 0; margin-right: 8px; }
+            .mega-col.has-flyout:hover > .mega-list,
+            .mega-col.has-flyout.fly-open > .mega-list,
+            .mega-col.has-flyout.kb-open > .mega-list { display: flex; animation: flyoutRight 0.15s ease; }
+            @keyframes flyoutRight { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: translateX(0); } }
+        }
+
+        /* 模擬試題：未解鎖時不顯示第二層 */
+        .mega-col.mock-col.locked > .mega-list { display: none !important; }
+        .mega-col.mock-col.locked > .mega-heading::after { content: '' !important; }
+        .mock-group {
+            font-size: 0.8rem; font-weight: 800; color: var(--text-muted); letter-spacing: 0.04em;
+            padding: 0.45rem 0.75rem 0.2rem; white-space: nowrap;
+        }
+        .mock-group + .nav-sub-item { margin-top: 0; }
+        .mock-list-sep { border-top: 1px solid var(--border); margin: 4px 0; }
+        .nav-sub-item .mock-date { margin-left: 1rem; font-size: 0.8rem; color: var(--text-muted); font-weight: 400; }
+        .nav-sub-item.mock-lock { color: var(--text-muted); font-size: 0.85rem; }
+
+        /* 密碼視窗 */
+        .pw-bg { position: fixed; inset: 0; z-index: 200000; background: rgba(15, 23, 42, 0.55);
+                 display: none; align-items: center; justify-content: center; padding: 16px; }
+        .pw-bg.show { display: flex; }
+        .pw-box { background: var(--surface); color: var(--text-main); width: min(360px, 100%); border-radius: 12px;
+                  padding: 22px 22px 18px; box-shadow: 0 20px 50px var(--shadow); }
+        .pw-box h2 { margin: 0 0 4px; font-size: 1.1rem; }
+        .pw-box p { margin: 0 0 12px; font-size: 0.88rem; color: var(--text-muted); }
+        .pw-box input { width: 100%; box-sizing: border-box; padding: 10px 12px; font: inherit; font-size: 1rem;
+                        border: 1px solid var(--line); border-radius: 8px; }
+        .pw-box .pw-msg { min-height: 1.3em; margin-top: 8px; font-size: 0.85rem; color: #b91c1c; }
+        .pw-box .pw-msg.busy { color: var(--text-muted); }
+        .pw-box .pw-row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+        .pw-box button { font: inherit; font-size: 0.92rem; padding: 8px 16px; border-radius: 8px; cursor: pointer;
+                         border: 1px solid var(--line); background: var(--surface-2); color: var(--text-main); }
+        .pw-box button.primary { background: var(--primary); border-color: var(--primary); color: #ffffff; font-weight: 700; }
+        .pw-box button:disabled { opacity: 0.6; cursor: wait; }
+
+        .map-row {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.1rem 0 0.1rem 0.75rem;
+        }
+
+        .map-row .map-year {
+            flex: 1;
+            font-size: 0.92rem;
+            color: var(--heading-ink);
+            white-space: nowrap;
+        }
+
+        .map-row .nav-sub-item {
+            width: auto;
+            padding: 0.35rem 0.65rem;
+            font-size: 0.85rem;
+            border: 1px solid var(--line);
+        }
+
+        .ext {
+            margin-left: 0.5rem;
+            font-size: 0.8em;
+            color: var(--text-muted);
+        }
+
+        .nav-sub-item {
+            background: transparent;
+            border: none;
+            font-family: inherit;
+            text-align: left;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.92rem;
+            color: var(--text-main);
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            box-sizing: border-box;
+            font-weight: 500;
+            border-radius: 6px;
+        }
+
+        .nav-sub-item:hover {
+            background: var(--tint-bg);
+            color: var(--tint-ink);
+        }
+
+        .nav-sub-item.active {
+            font-weight: 700;
+            color: var(--primary);
+            background: var(--active-bg);
+        }
+
+        .sidebar-footer {
+            display: none;
+        }
+        /* ---------- Main content ---------- */
+        .content {
+            flex: 1;
+            min-width: 0;
+            height: calc(100vh - 52px);
+            overflow-y: auto;
+            padding: 2.5rem 2.5rem 4rem;
+            box-sizing: border-box;
+        }
+
+        .content.is-framed {
+            padding: 0;
+            overflow: hidden;
+            height: calc(100vh - 52px);
+        }
+
+        .frame-wrap {
+            display: none;
+            width: 100%;
+            height: calc(100vh - 52px);
+        }
+
+        .frame-wrap.show {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .frame-wrap iframe {
+            width: 100%;
+            flex: 1;
+            min-height: 0;
+            border: none;
+            display: block;
+        }
+
+        /* Grid Cards Layout */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.25rem;
+        }
+
+        .grid.hide {
+            display: none;
+        }
+
+        @media (max-width: 1500px) {
+            .grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 1100px) {
+            .grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 分區標題：橫跨整列，上方有分隔線 */
+        .grid-section {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: baseline;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin-top: 1.6rem;
+            padding-top: 1rem;
+            border-top: 2px solid var(--border);
+        }
+
+        .grid-section:first-child {
+            margin-top: 0;
+            padding-top: 0;
+            border-top: none;
+        }
+
+        .grid-section h2 {
+            font-size: 1.12rem;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: 0.02em;
+        }
+
+        .grid-section p {
+            font-size: 0.86rem;
+            color: var(--text-muted);
+            margin: 0;
+            flex: 1 1 auto;
+            min-width: 12rem;
+        }
+
+        .grid-section-count {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            background: var(--badge-bg);
+            border: 1px solid var(--icon-line);
+            border-radius: 999px;
+            padding: 0.15rem 0.6rem;
+            white-space: nowrap;
+        }
+
+        /* Card Styling */
+        /* 磚格：桌面版每張卡片等寬等高（正方形），內容超出就截斷或在卡內捲動 */
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.1rem 1.2rem;
+            aspect-ratio: 3 / 2;   /* 高度是寬度的 2/3 */
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px var(--card-shadow), 0 2px 4px -2px var(--card-shadow);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 20px 25px -5px var(--card-shadow-hover), 0 8px 10px -6px var(--card-shadow-hover);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.55rem;
+            flex-shrink: 0;
+        }
+
+        /* SVG Icons colors */
+        .card-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--icon-bg);
+            border: 1px solid var(--icon-line);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover .card-icon {
+            transform: scale(1.1);
+        }
+
+        .card.award .card-icon { color: var(--accent-gold); }
+        .card.feature .card-icon { color: var(--accent-teal); }
+        .card.map .card-icon { color: var(--primary); }
+        .badge-year {
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 0.3rem 0.75rem;
+            border-radius: 999px;
+            background-color: var(--badge-bg);
+            color: var(--text-muted);
+            border: 1px solid var(--icon-line);
+        }
+
+        .card.award .badge-year {
+            background-color: var(--badge-bg);
+            color: var(--accent-gold);
+            border-color: var(--icon-line);
+        }
+
+        .card.feature .badge-year {
+            background-color: var(--badge-bg);
+            color: var(--accent-purple);
+            border-color: var(--icon-line);
+        }
+
+        .card-body {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .card-body h3 {
+            font-size: 1.02rem;
+            font-weight: 700;
+            line-height: 1.45;
+            margin-bottom: 0.35rem;
+            transition: color 0.25s ease;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            flex-shrink: 0;   /* 標題不要被壓扁 */
+        }
+
+        .card:hover h3 {
+            color: var(--primary);
+        }
+
+        .card-body p {
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            line-height: 1.55;
+            margin-bottom: 0.45rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-align: justify;
+            flex-shrink: 0;
+        }
+
+        /* 有內嵌清單的卡片，說明只留兩行，把空間讓給清單 */
+        .card-body:has(> div) p {
+            -webkit-line-clamp: 2;
+        }
+
+        /* 有膠囊連結的卡片：標題＋連結就夠，說明不顯示 */
+        .card-body:has(.mini-links) p {
+            display: none;
+        }
+
+        /* 有關鍵字標籤的卡片，說明只留一行 */
+        .card-body:has(> div:not(.mini-links)) p {
+            -webkit-line-clamp: 1;
+        }
+
+        /* 內容多的卡片：分集／學年度改成一排小膠囊，不塞整串清單 */
+        .mini-links {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px;
+            min-height: 30px;
+            flex-shrink: 0;
+            overflow: visible;
+            margin-top: 0.5rem;
+            padding-top: 0.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .mini-label {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-right: 2px;
+        }
+
+        .mini-link {
+            font-family: inherit;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--primary);
+            background: var(--chip-bg);
+            border: 1px solid var(--icon-line);
+            border-radius: 999px;
+            padding: 0.1rem 0.45rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .mini-link:hover {
+            background: var(--tint-bg);
+            color: var(--tint-ink);
+        }
+
+        /* 卡片內嵌的清單（分集影片、課程地圖年度、關鍵字標籤）：放不下就在卡內捲動 */
+        .card-body > div {
+            min-height: 0;
+            overflow-y: auto;
+            scrollbar-width: thin;
+        }
+
+        .card-body > div::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .card-body > div::-webkit-scrollbar-thumb {
+            background: var(--icon-line);
+            border-radius: 999px;
+        }
+
+        /* 手機版單欄：高度隨內容，不用固定比例 */
+        @media (max-width: 640px) {
+            .card {
+                aspect-ratio: auto;
+                padding: 1.4rem;
+            }
+
+            .card-body p {
+                -webkit-line-clamp: 4;
+            }
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--icon-line);
+            padding-top: 1rem;
+            margin-top: auto;
+        }
+
+        .card-footer .category-tag {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .go-link {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            transition: transform 0.2s ease;
+            background: none;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        /* 有漸層底色的按鈕改用白字 */
+        .go-link[style*="gradient"] {
+            color: #ffffff;
+            padding: 0.45rem 0.9rem;
+            border-radius: 8px;
+        }
+
+        .card:hover .go-link {
+            transform: translateX(3px);
+        }
+
+        /* 卡片內的小標籤 */
+        .chip {
+            font-size: 0.75rem;
+            background: var(--chip-bg);
+            color: var(--chip-ink);
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        /* ---------- 顯示樣式切換列 ---------- */
+        .theme-pick {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            margin-left: 0.5rem;
+            padding: 3px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            flex-shrink: 0;
+        }
+
+        .theme-pick .theme-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.85);
+            padding: 0 0.45rem 0 0.5rem;
+            white-space: nowrap;
+        }
+
+        .theme-btn {
+            font: inherit;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #ffffff;
+            background: none;
+            border: none;
+            border-radius: 999px;
+            padding: 0.25rem 0.6rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .theme-btn:hover {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .theme-btn[aria-pressed="true"] {
+            background: #ffffff;
+            color: var(--nav-a);
+            font-weight: 800;
+        }
+
+        @media (max-width: 1400px) {
+            .theme-pick .theme-label { display: none; }
+            .theme-btn { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
+        }
+
+        @media (max-width: 1080px) {
+            .theme-pick { margin: 0.5rem 0.9rem; align-self: flex-start; }
+            .theme-pick .theme-label { display: inline; }
+        }
+
+        /* 深色樣式：卡片內一張張寫死顏色的標籤與圖示改回可讀的中性色 */
+        :root[data-theme="dark"] .badge-year[style],
+        :root[data-theme="dark"] .category-tag[style] {
+            background: var(--badge-bg) !important;
+            color: var(--text-muted) !important;
+            border-color: var(--icon-line) !important;
+        }
+
+        :root[data-theme="dark"] .card-icon[style] {
+            color: var(--primary) !important;
+        }
+
+        :root[data-theme="dark"] .card-body span[style*="font-size: 0.75rem"] {
+            background: var(--chip-bg) !important;
+            color: var(--chip-ink) !important;
+        }
+
+        /* Footer Section */
+        footer {
+            margin-top: 4rem;
+            text-align: center;
+            border-top: 1px solid var(--border);
+            padding-top: 2rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            letter-spacing: 0.05em;
+        }
+
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            animation: fadeIn 0.4s ease forwards;
+        }
+        /* ---------- 無障礙：鍵盤操作 ---------- */
+        :focus-visible {
+            outline: 3px solid #f59e0b;
+            outline-offset: 2px;
+        }
+        .nav-sub-item:focus-visible,
+        .go-link:focus-visible {
+            outline-color: var(--nav-b);
+        }
+        .nav-sub-item:focus-visible {
+            background: var(--tint-bg);
+            color: var(--tint-ink);
+        }
+        .nav-sub.kb-open {
+            display: grid;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+
+        .menu-toggle {
+            display: none;
+        }
+
+        /* ---------- 中等寬度：精簡頂端列 ---------- */
+        @media (max-width: 1400px) {
+            .sidebar-header { margin-right: 1rem; }
+            .nav-item { padding: 0 0.7rem; }
+            .update-chip { padding: 0.3rem 0.6rem !important; font-size: 0.78rem !important; }
+            #shareBtn .share-label { display: none; }
+        }
+
+        /* 網頁更新時間：1250px 以下只留時鐘圖示與時間，1160px 以下桌面版空間不夠就隱藏（手機版在選單內照常顯示） */
+        @media (max-width: 1250px) and (min-width: 1081px) {
+            .update-chip .chip-label { font-size: 0 !important; }
+            .update-chip .chip-label::before { content: "🕒"; font-size: 0.78rem; }
+        }
+        @media (max-width: 1160px) and (min-width: 1081px) {
+            .update-chip { display: none !important; }
+        }
+        @media (max-width: 1080px) {
+            .update-chip { margin: 0.5rem 0.9rem !important; align-self: flex-start; }
+        }
+
+        /* ---------- 手機與平板：漢堡選單 ---------- */
+        @media (max-width: 1080px) {
+            .layout {
+                height: auto;
+            }
+
+            .sidebar {
+                height: auto;
+                min-height: 52px;
+                padding: 0 1rem;
+                flex-wrap: wrap;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .sidebar-header {
+                height: 52px;
+                display: flex;
+                align-items: center;
+            }
+
+            .menu-toggle {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.4rem;
+                margin-left: auto;
+                height: 40px;
+                padding: 0 0.9rem;
+                background: rgba(15, 23, 42, 0.3);
+                border: 1px solid rgba(255, 255, 255, 0.45);
+                border-radius: 8px;
+                color: #ffffff;
+                font: inherit;
+                font-size: 0.95rem;
+                font-weight: 700;
+                cursor: pointer;
+            }
+
+            .side-nav {
+                display: none;
+                width: 100%;
+                height: auto;
+                flex: none;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.25rem;
+                padding: 0.25rem 0 1rem;
+                max-height: calc(100vh - 52px);
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .sidebar.menu-open .side-nav {
+                display: flex;
+            }
+
+            .nav-group {
+                flex-direction: column;
+                align-items: stretch;
+                height: auto;
+            }
+
+            .nav-group::after,
+            .nav-sub::before {
+                display: none;
+            }
+
+            .nav-item {
+                width: 100%;
+                height: 46px;
+                font-size: 1rem;
+            }
+
+            .nav-item[aria-expanded="true"] {
+                background-color: rgba(255, 255, 255, 0.2);
+            }
+
+            .nav-item[aria-expanded="true"] .chevron {
+                transform: rotate(180deg);
+            }
+
+            .nav-sub {
+                position: static;
+                width: auto;
+                max-width: none;
+                max-height: none;
+                overflow: visible;
+                margin: 0.25rem 0 0.5rem;
+                padding: 0.6rem;
+                box-shadow: none;
+                animation: none;
+            }
+
+            .nav-sub {
+                grid-template-columns: 1fr;
+                gap: 0.6rem;
+            }
+
+            .nav-sub-item {
+                white-space: normal;
+                min-height: 44px;
+            }
+
+            .map-row .nav-sub-item {
+                min-height: 40px;
+            }
+
+            #shareBtn {
+                justify-content: center;
+            }
+
+            #shareBtn .share-label {
+                display: inline;
+            }
+
+            .content {
+                height: auto;
+                min-height: 60vh;
+                padding: 1rem 0.8rem 2.5rem;
+            }
+
+            .content.is-framed,
+            .frame-wrap {
+                height: calc(100vh - 52px);
+            }
+
+            .sidebar-footer {
+                display: none;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header class="site-masthead">
+    <div class="masthead-carousel" id="mastheadCarousel" role="group"
+        aria-label="簡老師的技藝競賽專區。電腦修護第二站歷屆試題與模擬試題。">
+        <img class="is-visible" src="assets/banner.webp"
+            width="1480" height="320" alt="" fetchpriority="high">
+    </div>
+</header>
+
+<div class="layout">
+    <aside class="sidebar">
+        <div class="sidebar-header" id="homeLink" role="link" tabindex="0" style="cursor: pointer;" title="回到首頁總覽">
+            <div class="banner-glow"></div>
+            <h1>技藝競賽專區</h1>
+            <p>電腦修護第二站 試題庫</p>
+        </div>
+
+        <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="sideNav">
+            <span aria-hidden="true">&#9776;</span> 選單
+        </button>
+
+        <!-- 主選單：第 1 層分類 + 大型下拉面板 -->
+        <nav class="side-nav" id="sideNav" aria-label="主選單">
+            <div class="nav-group">
+                <button class="nav-item" type="button" data-cat="contest">
+                    <span class="nav-title">技藝競賽</span>
+                    <span class="chevron" aria-hidden="true">&#9662;</span>
+                </button>
+                <div class="nav-sub" data-group="contest" style="--cols: 3;">
+                    <!-- 歷屆正式試題：公開，不加密（PDF 檢視頁由 _private/skills_competition/build_pages.py 產生） -->
+                    <div class="mega-col has-flyout">
+                        <button class="mega-heading" type="button" aria-expanded="false">📚 歷屆試題（110～114 學年）</button>
+                        <div class="mega-list">
+                            <button class="nav-sub-item" type="button" data-src="skills_competition/past_114_pdf.html">114 學年度 電腦修護第二站</button>
+                            <button class="nav-sub-item" type="button" data-src="skills_competition/past_113_pdf.html">113 學年度 電腦修護第二站</button>
+                            <button class="nav-sub-item" type="button" data-src="skills_competition/past_112_pdf.html">112 學年度 電腦修護第二站</button>
+                            <button class="nav-sub-item" type="button" data-src="skills_competition/past_111_pdf.html">111 學年度 電腦修護第二站</button>
+                            <button class="nav-sub-item" type="button" data-src="skills_competition/past_110_pdf.html">110 學年度 電腦修護第二站</button>
+                        </div>
+                    </div>
+                    <!-- 模擬試題：輸入密碼（只要一次）後，第二層才出現各版本；版本清單取自加密的 skills_competition/index.html -->
+                    <div class="mega-col has-flyout mock-col locked" id="mockCol">
+                        <button class="mega-heading" type="button" aria-expanded="false" aria-haspopup="dialog"><span id="mockLabel">🔒 模擬試題（電腦修護第二站）</span></button>
+                        <div class="mega-list" id="mockList"></div>
+                    </div>
+                    <!-- 考前衝刺猜題：與模擬試題共用同一組密碼；清單取自加密目錄中標題含「考前模擬」的群組 -->
+                    <div class="mega-col has-flyout mock-col locked" id="rushCol">
+                        <button class="mega-heading" type="button" aria-expanded="false" aria-haspopup="dialog"><span id="rushLabel">🔒 考前衝刺猜題</span></button>
+                        <div class="mega-list" id="rushList"></div>
+                    </div>
+                </div>
+            </div>
+            </div>
+
+            <button class="nav-item" id="shareBtn" style="background: rgba(15, 23, 42, 0.3); border: 1px solid rgba(255, 255, 255, 0.25); font-size: 0.85rem;" title="複製目前頁面的網址" aria-label="複製本頁網址">
+                <span aria-hidden="true">🔗</span> <span class="share-label">複製本頁網址</span>
+            </button>
+</nav>
+
+        <div class="sidebar-footer">
+            &copy; 2026 簡老師的個人網站 · 技藝競賽專區
+        </div>
+    </aside>
+
+    <main class="content" id="mainContent">
+        <div class="grid" id="cardGrid">
+
+            <div class="grid-section">
+                <h2>技藝競賽 · 電腦修護第二站</h2>
+                <p>歷屆正式試題、模擬試題與考前衝刺猜題。模擬試題與衝刺猜題需要密碼，解鎖後在本次瀏覽期間有效。</p>
+                <span class="grid-section-count">3 項</span>
+            </div>
+
+            <div class="card award" data-cat="contest">
+                <div class="card-top">
+                    <div class="card-icon">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                    </div>
+                    <span class="badge-year">110～114 學年</span>
+                </div>
+                <div class="card-body">
+                    <h3>歷屆正式試題（電腦修護第二站）</h3>
+                    <p>110～114 學年度全國高級中等學校技藝競賽「電腦修護」第二站正式試題，線上檢視與 PDF 下載。</p>
+                    <div class="mini-links">
+                        <span class="mini-label">學年</span>
+                        <button class="mini-link" type="button" data-src="skills_competition/past_114_pdf.html" title="114 學年度">114</button>
+                        <button class="mini-link" type="button" data-src="skills_competition/past_113_pdf.html" title="113 學年度">113</button>
+                        <button class="mini-link" type="button" data-src="skills_competition/past_112_pdf.html" title="112 學年度">112</button>
+                        <button class="mini-link" type="button" data-src="skills_competition/past_111_pdf.html" title="111 學年度">111</button>
+                        <button class="mini-link" type="button" data-src="skills_competition/past_110_pdf.html" title="110 學年度">110</button>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <span class="category-tag">歷屆試題</span>
+                    <button class="go-link" data-src="skills_competition/past_114_pdf.html">開啟 114 學年 &rarr;</button>
+                </div>
+            </div>
+
+            <div class="card award" data-cat="contest">
+                <div class="card-top">
+                    <div class="card-icon">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </div>
+                    <span class="badge-year">需密碼</span>
+                </div>
+                <div class="card-body">
+                    <h3>模擬試題（電腦修護第二站）</h3>
+                    <p>依歷屆命題方向自編的各版本模擬試題，含網頁版與 PDF。請點下方「輸入密碼解鎖」，或選單中的「🔒 模擬試題」。</p>
+                </div>
+                <div class="card-footer">
+                    <span class="category-tag">模擬試題</span>
+                    <button class="go-link card-unlock" type="button" data-unlock="mock">輸入密碼解鎖 &rarr;</button>
+                </div>
+            </div>
+
+            <div class="card award" data-cat="contest">
+                <div class="card-top">
+                    <div class="card-icon">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </div>
+                    <span class="badge-year">需密碼</span>
+                </div>
+                <div class="card-body">
+                    <h3>考前衝刺猜題</h3>
+                    <p>考前衝刺用的猜題卷、解析與講義。與模擬試題共用同一組密碼，請點下方「輸入密碼解鎖」，或選單中的「🔒 考前衝刺猜題」。</p>
+                </div>
+                <div class="card-footer">
+                    <span class="category-tag">考前衝刺</span>
+                    <button class="go-link card-unlock" type="button" data-unlock="rush">輸入密碼解鎖 &rarr;</button>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="frame-wrap" id="frameWrap">
+            <div id="frameBar" style="display: none; background: #0f172a; color: #ffffff; padding: 10px 16px; font-size: 0.92rem; justify-content: space-between; align-items: center; border-radius: 8px 8px 0 0; box-shadow: 0 2px 8px rgba(0,0,0,0.2);">
+                <span id="frameTitle">🎬 簡樹桐老師 影片教學</span>
+                <a id="ytDirectLink" href="#" target="_blank" rel="noopener noreferrer" style="background: #b91c1c; color: #ffffff; padding: 4px 12px; border-radius: 6px; font-weight: bold; text-decoration: none; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 4px;">
+                    ↗️ 直接在 YouTube 獨立開啓觀看
+                </a>
+            </div>
+            <iframe id="mainFrame" title="內容框架" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; serial; local-network-access" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+
+        <footer id="pageFooter">
+            &copy; 2026 簡老師的個人網站 · 技藝競賽專區 &middot; 版權所有 &middot; 網頁更新：<span id="updateTimeStr"></span>
+        </footer>
+    </main>
+</div>
+
+<div class="pw-bg" id="pwBg">
+    <form class="pw-box" id="pwForm" role="dialog" aria-modal="true" aria-labelledby="pwTitle">
+        <h2 id="pwTitle">🔒 模擬試題</h2>
+        <p>請輸入密碼。解鎖後在本次瀏覽期間有效，關閉瀏覽器後會自動上鎖。</p>
+        <input type="password" id="pwInput" placeholder="密碼" autocomplete="current-password" aria-label="密碼">
+        <div class="pw-msg" id="pwMsg" role="status"></div>
+        <div class="pw-row">
+            <button type="button" id="pwCancel">取消</button>
+            <button type="submit" class="primary" id="pwOk">開啟</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    const grid = document.getElementById('cardGrid');
+    const frameWrap = document.getElementById('frameWrap');
+    const mainFrame = document.getElementById('mainFrame');
+    const mainContent = document.getElementById('mainContent');
+    const pageFooter = document.getElementById('pageFooter');
+    const navItems = document.querySelectorAll('.nav-item');
+    const navSubItems = document.querySelectorAll('.nav-sub-item');
+    const goLinkBtns = document.querySelectorAll('.go-link[data-src], .mini-link[data-src]');
+    const sidebar = document.querySelector('.sidebar');
+    const menuToggle = document.getElementById('menuToggle');
+    const mobileMQ = window.matchMedia('(max-width: 1080px)');
+
+    function showGrid() {
+        grid.classList.remove('hide');
+        frameWrap.classList.remove('show');
+        mainContent.classList.remove('is-framed');
+        pageFooter.style.display = '';
+    }
+
+    function getPlaylistId(src) {
+        const m = src.match(/[?&]list=([\w-]+)/);
+        return m ? m[1] : '';
+    }
+
+    function showFrame(src) {
+        const frameBar = document.getElementById('frameBar');
+        const ytDirectLink = document.getElementById('ytDirectLink');
+
+        let targetSrc = src;
+        if (src.includes('youtube.com') || src.includes('youtu.be')) {
+            let videoId = '';
+            if (src.includes('/embed/')) {
+                videoId = src.split('/embed/')[1].split('?')[0];
+            } else if (src.includes('v=')) {
+                videoId = src.split('v=')[1].split('&')[0];
+            } else if (src.includes('youtu.be/')) {
+                videoId = src.split('youtu.be/')[1].split('?')[0];
+            }
+
+            const listId = getPlaylistId(src);
+            // embed/第一集?playlist=第一集,第二集…：依序連播（清單要含第一集；watch_videos 頁不能放進 iframe）
+            const seq = (src.match(/[?&]playlist=([\w,-]+)/) || [])[1];
+            if (videoId) {
+                targetSrc = `https://www.youtube-nocookie.com/embed/${videoId}?rel=0` + (seq ? `&playlist=${seq}` : '');
+                if (ytDirectLink) ytDirectLink.href = seq ? `https://www.youtube.com/watch_videos?video_ids=${seq}` : `https://youtu.be/${videoId}`;
+                if (frameBar) frameBar.style.display = 'flex';
+            } else if (listId) {
+                // YouTube 播放清單頁不能放進 iframe，改用 videoseries 內嵌
+                targetSrc = `https://www.youtube-nocookie.com/embed/videoseries?list=${listId}&rel=0`;
+                if (ytDirectLink) ytDirectLink.href = `https://www.youtube.com/playlist?list=${listId}`;
+                if (frameBar) frameBar.style.display = 'flex';
+            }
+        } else {
+            if (frameBar) frameBar.style.display = 'none';
+            targetSrc = src.startsWith('http') ? src : (src.includes('?') ? src + '&t=' + Date.now() : src + '?t=' + Date.now());
+        }
+
+        if (mainFrame.src !== targetSrc) {
+            mainFrame.src = targetSrc;
+        }
+        grid.classList.add('hide');
+        frameWrap.classList.add('show');
+        mainContent.classList.add('is-framed');
+        pageFooter.style.display = 'none';
+    }
+
+    function closeAllSubmenus(exceptCat) {
+        document.querySelectorAll('.nav-sub').forEach(sub => {
+            if (sub.getAttribute('data-group') !== exceptCat) sub.classList.remove('open');
+        });
+        navItems.forEach(el => {
+            if (el.getAttribute('data-cat') !== exceptCat) el.classList.remove('active');
+        });
+    }
+
+    function setActiveSubItem(src) {
+        document.querySelectorAll('.nav-sub-item').forEach(el => el.classList.toggle('active', !!src && el.getAttribute('data-src') === src));
+    }
+
+    // Router Implementation with Hash (#page/name)
+    function navigateToSrc(src, updateHash = true) {
+        if (!src) {
+            closeMobileMenu();
+            showGrid();
+            if (updateHash) history.pushState(null, '', location.pathname + location.search);
+            return;
+        }
+
+        if (src.includes('youtube.com') || src.includes('youtu.be')) {
+            let videoId = '';
+            if (src.includes('/embed/')) {
+                videoId = src.split('/embed/')[1].split('?')[0];
+            } else if (src.includes('v=')) {
+                videoId = src.split('v=')[1].split('&')[0];
+            } else if (src.includes('youtu.be/')) {
+                videoId = src.split('youtu.be/')[1].split('?')[0];
+            }
+            const listId = getPlaylistId(src);
+            if (videoId) {
+                window.open(`https://youtu.be/${videoId}`, '_blank', 'noopener');
+            } else if (listId) {
+                window.open(`https://www.youtube.com/playlist?list=${listId}`, '_blank', 'noopener');
+            }
+        }
+
+        closeMobileMenu();
+        showFrame(src);
+        setActiveSubItem(src);
+
+        if (updateHash) {
+            const pageKey = src.replace('.html', '');
+            location.hash = 'page/' + pageKey;
+        }
+    }
+
+    function checkHashRoute() {
+        const hash = location.hash;
+        if (hash && hash.startsWith('#page/')) {
+            const pageKey = hash.replace('#page/', '');
+            const targetSrc = (pageKey.endsWith('.html') || pageKey.startsWith('http')) ? pageKey : pageKey + '.html';
+            showFrame(targetSrc);
+            setActiveSubItem(targetSrc);
+        } else {
+            showGrid();
+        }
+    }
+
+    window.addEventListener('hashchange', checkHashRoute);
+    checkHashRoute();
+
+    function closeMobileMenu() {
+        if (!sidebar.classList.contains('menu-open')) return;
+        sidebar.classList.remove('menu-open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+    }
+
+    menuToggle.addEventListener('click', () => {
+        const open = sidebar.classList.toggle('menu-open');
+        menuToggle.setAttribute('aria-expanded', String(open));
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if (sidebar.classList.contains('menu-open')) {
+            closeMobileMenu();
+            menuToggle.focus();
+        } else if (document.activeElement && sidebar.contains(document.activeElement)) {
+            document.activeElement.blur();
+        }
+    });
+
+    const homeLink = document.getElementById('homeLink');
+    homeLink.addEventListener('click', () => navigateToSrc(null, true));
+    homeLink.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') navigateToSrc(null, true);
+    });
+
+    // 鍵盤焦點停在選單內時保持展開，離開後收起
+    function keepOpenWhileFocused(container, target) {
+        container.addEventListener('focusin', (e) => {
+            if (e.target.matches(':focus-visible')) target.classList.add('kb-open');
+        });
+        container.addEventListener('focusout', (e) => {
+            if (!container.contains(e.relatedTarget)) target.classList.remove('kb-open');
+        });
+    }
+    // 面板超出視窗右緣時往左移
+    function fitPanel(sub) {
+        sub.style.left = '';
+        if (mobileMQ.matches) return;
+        const r = sub.getBoundingClientRect();
+        const overflow = r.right - (window.innerWidth - 16);
+        if (overflow > 0) sub.style.left = `${-Math.min(overflow, r.left - 16)}px`;
+    }
+
+    document.querySelectorAll('.nav-group').forEach(g => {
+        const sub = g.querySelector('.nav-sub');
+        if (!sub) return;
+        keepOpenWhileFocused(g, sub);
+        g.addEventListener('mouseenter', () => requestAnimationFrame(() => fitPanel(sub)));
+        g.addEventListener('focusin', () => requestAnimationFrame(() => fitPanel(sub)));
+    });
+
+    // 第二層浮動選單
+    function closeFlyouts(except) {
+        document.querySelectorAll('.mega-col.fly-open').forEach(c => {
+            if (c === except) return;
+            c.classList.remove('fly-open');
+            c.querySelector('.mega-heading').setAttribute('aria-expanded', 'false');
+        });
+    }
+    document.querySelectorAll('.mega-col.has-flyout').forEach(col => {
+        const head = col.querySelector('.mega-heading'), list = col.querySelector('.mega-list');
+        keepOpenWhileFocused(col, col);
+        const place = () => {
+            if (mobileMQ.matches) return;
+            col.classList.remove('fly-left');
+            list.style.top = '';
+            let r = list.getBoundingClientRect();
+            if (r.right > window.innerWidth - 8) { col.classList.add('fly-left'); r = list.getBoundingClientRect(); }
+            const over = r.bottom - (window.innerHeight - 8);
+            if (over > 0) list.style.top = `${-Math.min(over, r.top - 70)}px`;
+        };
+        col.addEventListener('mouseenter', () => requestAnimationFrame(place));
+        col.addEventListener('focusin', () => requestAnimationFrame(place));
+        head.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (col.classList.contains('locked')) { openPw(col); return; }   // 模擬試題／考前衝刺猜題未解鎖：先問密碼
+            if (mobileMQ.matches) return;           // 手機版第二層直接攤開，不用點
+            const open = !col.classList.contains('fly-open');
+            closeFlyouts(col);
+            col.classList.toggle('fly-open', open);
+            head.setAttribute('aria-expanded', String(open));
+            requestAnimationFrame(place);
+        });
+    });
+    document.querySelectorAll('.nav-group').forEach(g => g.addEventListener('mouseleave', () => closeFlyouts(null)));
+
+    function resetSubmenus() {
+        document.querySelectorAll('.nav-sub.open').forEach(o => o.classList.remove('open'));
+        navItems.forEach(n => n.hasAttribute('aria-expanded') && n.setAttribute('aria-expanded', 'false'));
+    }
+
+    navItems.forEach(item => {
+        const sub = item.parentElement.querySelector('.nav-sub');
+        if (sub) {
+            item.setAttribute('aria-expanded', 'false');
+            item.setAttribute('aria-haspopup', 'true');
+        }
+        item.addEventListener('click', () => {
+            const cat = item.getAttribute('data-cat');
+            if (cat === 'all') {
+                closeAllSubmenus(null);
+                setActiveSubItem(null);
+                navigateToSrc(null, true);
+                return;
+            }
+            // 手機版：點分類展開／收合（桌面版維持滑鼠移入展開）
+            if (sub && mobileMQ.matches) {
+                const willOpen = !sub.classList.contains('open');
+                resetSubmenus();
+                sub.classList.toggle('open', willOpen);
+                item.setAttribute('aria-expanded', String(willOpen));
+            }
+        });
+    });
+
+    mobileMQ.addEventListener('change', () => {
+        closeMobileMenu();
+        resetSubmenus();
+    });
+
+    navSubItems.forEach(subItem => {
+        subItem.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const src = subItem.getAttribute('data-src');
+            navigateToSrc(src, true);
+            if (e.detail) subItem.blur();
+        });
+    });
+
+    goLinkBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const src = btn.getAttribute('data-src');
+            navigateToSrc(src, true);
+        });
+    });
+
+    // ---------- 模擬試題：輸入密碼後，第二層列出各版本（關閉瀏覽器後需重新輸入） ----------
+    // 密碼驗證沿用 StatiCrypt 加密的 skills_competition/index.html（密碼與鹽值來自 _private/加密模擬試題.bat），
+    // 解密成功才讀得到版本清單；本機只存雜湊後的金鑰（不存明碼），換密碼後舊金鑰自動失效。
+    const MOCK_PAGE = 'skills_competition/index.html';
+    const MOCK_KEY = 'mock_contest_key';
+    const mockCol = document.getElementById('mockCol');
+    const mockList = document.getElementById('mockList');
+    const mockLabel = document.getElementById('mockLabel');
+    const rushCol = document.getElementById('rushCol');
+    const rushList = document.getElementById('rushList');
+    const rushLabel = document.getElementById('rushLabel');
+    const RUSH_GROUP = /考前模擬|考前衝刺/;          // 目錄頁中屬於「考前衝刺猜題」的群組標題
+    let pwFromCol = mockCol;
+    const pwBg = document.getElementById('pwBg');
+    const pwForm = document.getElementById('pwForm');
+    const pwInput = document.getElementById('pwInput');
+    const pwMsg = document.getElementById('pwMsg');
+    const pwOk = document.getElementById('pwOk');
+    const hexToBytes = h => new Uint8Array(h.match(/../g).map(b => parseInt(b, 16)));
+    const bytesToHex = b => Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join('');
+    const utf8 = s => new TextEncoder().encode(s);
+    let mockConfig = null;
+
+    // 解鎖只在本次瀏覽期間有效（sessionStorage）：關閉分頁或瀏覽器後就恢復上鎖
+    function storeGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+    function storeSet(k, v) { try { v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) {} }
+    try { localStorage.removeItem(MOCK_KEY); } catch (e) {}   // 清掉舊版永久記住的金鑰
+
+    async function loadMockConfig() {
+        if (mockConfig) return mockConfig;
+        const html = await (await fetch(MOCK_PAGE, { cache: 'no-store' })).text();
+        const m = html.match(/staticryptConfig\s*=\s*(\{[^\n]*?\});/);
+        if (!m) throw new Error('找不到加密設定');
+        mockConfig = JSON.parse(m[1]);
+        return mockConfig;
+    }
+    async function pbkdf2(pass, salt, iterations, hash) {
+        const key = await crypto.subtle.importKey('raw', utf8(pass), 'PBKDF2', false, ['deriveBits']);
+        return bytesToHex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash, iterations, salt: utf8(salt) }, key, 256));
+    }
+    async function hashPassword(pass, salt) {       // 與 StatiCrypt 3.5 相同的三段雜湊
+        let h = await pbkdf2(pass, salt, 1000, 'SHA-1');
+        h = await pbkdf2(h, salt, 14000, 'SHA-256');
+        return pbkdf2(h, salt, 585000, 'SHA-256');
+    }
+    // 金鑰正確回傳解密後的 HTML，錯誤回傳 null
+    async function decryptMockPage(keyHex) {
+        const cfg = await loadMockConfig();
+        const signed = cfg.staticryptEncryptedMsgUniqueVariableName;
+        const mac = signed.slice(0, 64), enc = signed.slice(64);
+        const hmacKey = await crypto.subtle.importKey('raw', hexToBytes(keyHex), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+        if (bytesToHex(await crypto.subtle.sign('HMAC', hmacKey, utf8(enc))) !== mac) return null;
+        const aesKey = await crypto.subtle.importKey('raw', hexToBytes(keyHex), 'AES-CBC', false, ['decrypt']);
+        const plain = await crypto.subtle.decrypt({ name: 'AES-CBC', iv: hexToBytes(enc.slice(0, 32)) }, aesKey, hexToBytes(enc.slice(32)));
+        return new TextDecoder().decode(plain);
+    }
+
+    function addMockItem(text, onClick, extraClass, list) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'nav-sub-item' + (extraClass ? ' ' + extraClass : '');
+        b.append(...text);
+        b.addEventListener('click', (e) => { e.stopPropagation(); onClick(); if (e.detail) b.blur(); });
+        (list || mockList).appendChild(b);
+        return b;
+    }
+    // 由解密後的目錄頁建立第二層：每個 <h2> 是一組，底下的 .card 是各版本；
+    // 卡片有 data-view（PDF 檢視頁）就開 PDF，舊格式 a.card[href] 則開網頁版
+    function buildMockMenu(html) {
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        mockList.textContent = '';
+        rushList.textContent = '';
+        doc.querySelectorAll('main h2').forEach(h2 => {
+            const grid = h2.nextElementSibling;
+            if (!grid) return;
+            const list = RUSH_GROUP.test(h2.textContent) ? rushList : mockList;
+            const g = document.createElement('div');
+            g.className = 'mock-group';
+            g.textContent = h2.textContent.split('（')[0].trim();
+            list.appendChild(g);
+            grid.querySelectorAll('.card[data-view], a.card[href]').forEach(a => {
+                const page = a.getAttribute('data-view') || a.getAttribute('href');
+                const verEl = a.querySelector('.ver');
+                const tag = verEl && verEl.querySelector('.tag') ? verEl.querySelector('.tag').textContent.trim() : '';
+                const ver = verEl ? verEl.firstChild.textContent.trim() : page;
+                const dateEl = a.querySelector('.date');
+                const label = document.createElement('span');
+                label.textContent = tag ? `${ver} ${tag}` : ver;
+                const date = document.createElement('span');
+                date.className = 'mock-date';
+                date.textContent = dateEl ? dateEl.textContent.trim() : '';
+                const src = 'skills_competition/' + page;
+                addMockItem([label, date], () => navigateToSrc(src, true), '', list).dataset.src = src;
+            });
+        });
+        [mockList, rushList].forEach(list => {
+            const sep = document.createElement('div');
+            sep.className = 'mock-list-sep';
+            list.appendChild(sep);
+            addMockItem(['🔒 立即上鎖'], lockMock, 'mock-lock', list);
+        });
+        setActiveSubItem(location.hash.startsWith('#page/') ? location.hash.slice(6) + '.html' : null);
+    }
+    function setMockUnlocked(on) {
+        [mockCol, rushCol].forEach(c => {
+            c.classList.toggle('locked', !on);
+            c.querySelector('.mega-heading').setAttribute('aria-haspopup', on ? 'true' : 'dialog');
+        });
+        mockLabel.textContent = (on ? '📝' : '🔒') + ' 模擬試題（電腦修護第二站）';
+        rushLabel.textContent = (on ? '🔥' : '🔒') + ' 考前衝刺猜題';
+        if (!on) { mockList.textContent = ''; rushList.textContent = ''; }
+    }
+    function lockMock() {
+        storeSet(MOCK_KEY, null);
+        setMockUnlocked(false);
+        closeFlyouts(null);
+        document.querySelectorAll('.nav-sub.open').forEach(o => o.classList.remove('open'));
+    }
+    async function unlockWithKey(keyHex) {
+        const html = await decryptMockPage(keyHex);
+        if (!html) return false;
+        buildMockMenu(html);
+        setMockUnlocked(true);
+        return true;
+    }
+
+    function openPw(col) {
+        pwFromCol = col || mockCol;
+        pwMsg.textContent = '';
+        pwMsg.classList.remove('busy');
+        pwInput.value = '';
+        pwBg.classList.add('show');
+        pwInput.focus();
+        loadMockConfig().catch(() => {});        // 先把加密設定抓下來
+    }
+    function closePw() {
+        pwBg.classList.remove('show');
+        pwFromCol.querySelector('.mega-heading').focus({ preventScroll: true });
+    }
+    document.getElementById('pwCancel').addEventListener('click', closePw);
+    pwBg.addEventListener('click', (e) => { if (e.target === pwBg) closePw(); });
+    pwBg.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); closePw(); } });
+    pwForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pass = pwInput.value;
+        if (!pass) { pwMsg.textContent = '請輸入密碼'; return; }
+        pwOk.disabled = true;
+        pwMsg.classList.add('busy');
+        pwMsg.textContent = '驗證中…';
+        try {
+            const cfg = await loadMockConfig();
+            const keyHex = await hashPassword(pass, cfg.staticryptSaltUniqueVariableName);
+            if (await unlockWithKey(keyHex)) {
+                storeSet(MOCK_KEY, keyHex);
+                pwBg.classList.remove('show');
+                // 解鎖後直接把「技藝競賽」面板與第二層打開
+                const col = pwFromCol;
+                const sub = col.closest('.nav-sub');
+                sub.classList.add('open');
+                col.classList.add('fly-open');
+                col.querySelector('.mega-heading').setAttribute('aria-expanded', 'true');
+                const first = col.querySelector('.mega-list .nav-sub-item');
+                if (first) first.focus({ preventScroll: true });
+                const g = sub.closest('.nav-group');
+                const shut = (ev) => {
+                    if (ev.type === 'click' && g.contains(ev.target)) return;
+                    sub.classList.remove('open');
+                    closeFlyouts(null);
+                    g.removeEventListener('mouseleave', shut);
+                    document.removeEventListener('click', shut);
+                };
+                g.addEventListener('mouseleave', shut);
+                setTimeout(() => document.addEventListener('click', shut), 0);
+            } else {
+                pwMsg.classList.remove('busy');
+                pwMsg.textContent = '密碼錯誤';
+                pwInput.select();
+            }
+        } catch (err) {
+            pwMsg.classList.remove('busy');
+            pwMsg.textContent = '無法驗證（請確認網路連線後再試）';
+        } finally {
+            pwOk.disabled = false;
+        }
+    });
+
+    // 首頁卡片上的「輸入密碼解鎖」：直接開啟同一個密碼對話框
+    document.querySelectorAll('.card-unlock[data-unlock]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const col = btn.dataset.unlock === 'rush' ? rushCol : mockCol;
+            if (col.classList.contains('locked')) openPw(col);
+            else { col.querySelector('.mega-heading').click(); }
+        });
+    });
+
+    // 之前輸入過密碼：直接解鎖（金鑰對不上代表密碼已更換，清掉重新詢問）
+    (async () => {
+        const saved = storeGet(MOCK_KEY);
+        if (!saved || !/^[0-9a-f]{64}$/.test(saved)) return;
+        try {
+            if (!(await unlockWithKey(saved))) storeSet(MOCK_KEY, null);
+        } catch (e) { /* 離線時維持上鎖狀態，下次再試 */ }
+    })();
+
+    // Share Button Implementation
+    const shareBtn = document.getElementById('shareBtn');
+    if (shareBtn) {
+        shareBtn.addEventListener('click', () => {
+            const currentUrl = location.href;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(currentUrl).then(() => {
+                    const origHTML = shareBtn.innerHTML;
+                    shareBtn.innerHTML = '<span aria-hidden="true">✅</span> <span class="share-label">已複製網址！</span>';
+                    setTimeout(() => shareBtn.innerHTML = origHTML, 2000);
+                }).catch(() => {
+                    alert('本頁網址：\n' + currentUrl);
+                });
+            } else {
+                alert('本頁網址：\n' + currentUrl);
+            }
+        });
+    }
+
+    // Dynamic Last Modified Time Formatter
+    const updateTimeStrEl = document.getElementById('updateTimeStr');
+    const updateTimeTopEls = document.querySelectorAll('.updateTimeTop');
+    if (document.lastModified) {
+        const modDate = new Date(document.lastModified);
+        if (!isNaN(modDate.getTime())) {
+            const yyyy = modDate.getFullYear();
+            const mm = String(modDate.getMonth() + 1).padStart(2, '0');
+            const dd = String(modDate.getDate()).padStart(2, '0');
+            const hh = String(modDate.getHours()).padStart(2, '0');
+            const min = String(modDate.getMinutes()).padStart(2, '0');
+            const formattedStr = `${yyyy}-${mm}-${dd} ${hh}:${min}`;
+            if (updateTimeStrEl) updateTimeStrEl.innerText = formattedStr;
+            updateTimeTopEls.forEach(el => el.innerText = formattedStr);
+        }
+    }
+
+    // Check route on initial load
+    checkHashRoute();
+</script>
+<script>
+/* ---------- 顯示樣式切換（標準／淺色／柔和／深色） ---------- */
+(function () {
+    const THEMES = ['standard', 'light', 'soft', 'dark'];
+    const btns = document.querySelectorAll('.theme-btn');
+    if (!btns.length) return;
+
+    function current() {
+        const t = document.documentElement.getAttribute('data-theme');
+        return THEMES.indexOf(t) >= 0 ? t : 'standard';
+    }
+
+    function apply(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeValue === theme)));
+        try { localStorage.setItem('stj-theme', theme); } catch (e) { /* 讀寫不到就只套用這次 */ }
+    }
+
+    btns.forEach(b => b.addEventListener('click', () => apply(b.dataset.themeValue)));
+    apply(current());
+})();
+</script>
+
+</body>
+</html>

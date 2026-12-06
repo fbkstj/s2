@@ -1,0 +1,9 @@
+# 不要上傳的暫存與私密檔
+_private/
+*.bat
+*.zip
+*.7z
+client_secrets.json
+*token*.json
+.DS_Store
+Thumbs.db
