@@ -1779,6 +1779,20 @@
         (list || mockList).appendChild(b);
         return b;
     }
+    // 把 box（已在 list 中）收合起來，並在它前面插入一個開合按鈕
+    function makeFold(box, text, list) {
+        box.className = 'm116-box'; box.hidden = true;
+        const arrow = document.createElement('span'); arrow.className = 'fold-arrow'; arrow.textContent = '▸';
+        const name = document.createElement('span');
+        name.append(arrow, text);
+        const cnt = document.createElement('span'); cnt.className = 'mock-date'; cnt.textContent = `${box.children.length} 項`;
+        const head = addMockItem([name, cnt], () => {
+            box.hidden = !box.hidden; head.setAttribute('aria-expanded', String(!box.hidden));
+        }, 'm116-fold', list);
+        head.setAttribute('aria-expanded', 'false');
+        list.insertBefore(head, box);
+        return head;
+    }
     // 由解密後的目錄頁建立第二層：每個 <h2> 是一組，底下的 .card 是各版本；
     // 卡片有 data-view（PDF 檢視頁）就開 PDF，舊格式 a.card[href] 則開網頁版
     function buildMockMenu(html) {
@@ -1791,16 +1805,23 @@
             if (!grid) return;
             const list = M116_GROUP.test(h2.textContent) ? m116List
                 : RUSH_GROUP.test(h2.textContent) ? rushList : mockList;
-            const g = document.createElement('div');
-            g.className = 'mock-group';
-            g.textContent = h2.textContent.split('（')[0].trim();
-            list.appendChild(g);
+            const title = h2.textContent.split('（')[0].trim();
+            // 模擬試題、考前衝刺：每個版本群組的標題就是開合按鈕，預設收合
+            const groupBox = list === m116List ? null : document.createElement('div');
+            if (groupBox) {
+                list.appendChild(groupBox);
+            } else {
+                const g = document.createElement('div');
+                g.className = 'mock-group';
+                g.textContent = title;
+                list.appendChild(g);
+            }
             const bins = new Map();                       // 模擬116：第幾組（每 5 份）→ 該組項目的容器
             grid.querySelectorAll('.card[data-view], a.card[href]').forEach(a => {
                 const page = a.getAttribute('data-view') || a.getAttribute('href');
                 if (list === m116List && M116_STUDENT.test(page)) return;
                 const no = list === m116List ? +((page.match(/^m116_(\d+)/) || [])[1] || 0) : 0;
-                let target = list;
+                let target = groupBox || list;
                 if (no) {
                     const k = Math.floor((no - 1) / 5);
                     if (!bins.has(k)) bins.set(k, { box: document.createElement('div'), max: 0 });
@@ -1818,19 +1839,15 @@
                 const src = 'skills_competition/' + page;
                 addMockItem([label, date], () => navigateToSrc(src, true), '', target).dataset.src = src;
             });
+            if (groupBox) {
+                if (groupBox.children.length) makeFold(groupBox, title, list);
+                else groupBox.remove();
+            }
             [...bins.keys()].sort((x, y) => x - y).forEach(k => {
                 const { box, max } = bins.get(k);
                 const a = k * 5 + 1, b = Math.min(k * 5 + 5, max);
-                box.className = 'm116-box'; box.hidden = true;
-                const arrow = document.createElement('span'); arrow.className = 'fold-arrow'; arrow.textContent = '▸';
-                const name = document.createElement('span');
-                name.append(arrow, `第 ${String(a).padStart(2, '0')}～${String(b).padStart(2, '0')} 份`);
-                const cnt = document.createElement('span'); cnt.className = 'mock-date'; cnt.textContent = `${box.children.length} 項`;
-                const head = addMockItem([name, cnt], () => {
-                    box.hidden = !box.hidden; head.setAttribute('aria-expanded', String(!box.hidden));
-                }, 'm116-fold', list);
-                head.setAttribute('aria-expanded', 'false');
                 list.appendChild(box);
+                makeFold(box, `第 ${String(a).padStart(2, '0')}～${String(b).padStart(2, '0')} 份`, list);
             });
         });
         [mockList, rushList, m116List].forEach(list => {
