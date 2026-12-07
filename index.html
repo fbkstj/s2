@@ -1388,7 +1388,7 @@
                 </div>
                 <div class="card-body">
                     <h3>模擬116（116 模擬練習卷）</h3>
-                    <p>依功能卡隨機組卷的 116 學年度模擬練習卷，目前第 01～10 份，每份含選手卷與教師版。與模擬試題共用同一組密碼，請點下方「輸入密碼解鎖」，或選單中的「🔒 模擬116」。</p>
+                    <p>依功能卡隨機組卷的 116 學年度模擬練習卷，目前第 01～10 份，選單只列教師版（含題目、評分表與評分要點）。與模擬試題共用同一組密碼，請點下方「輸入密碼解鎖」，或選單中的「🔒 模擬116」。</p>
                 </div>
                 <div class="card-footer">
                     <span class="category-tag">模擬116</span>
@@ -1712,6 +1712,8 @@
     const m116Label = document.getElementById('m116Label');
     const RUSH_GROUP = /考前模擬|考前衝刺/;          // 目錄頁中屬於「考前衝刺猜題」的群組標題
     const M116_GROUP = /116\s*模擬練習卷/;              // 目錄頁中屬於「模擬116」的群組標題
+    // 模擬116 選單只列教師版（m116_NNt）與評審影片，選手卷（m116_NN）不列，以免選單過長；檔案仍保留在站上
+    const M116_STUDENT = /^m116_\d+(_pdf)?\.html$/;
     let pwFromCol = mockCol;
     const pwBg = document.getElementById('pwBg');
     const pwForm = document.getElementById('pwForm');
@@ -1784,6 +1786,7 @@
             list.appendChild(g);
             grid.querySelectorAll('.card[data-view], a.card[href]').forEach(a => {
                 const page = a.getAttribute('data-view') || a.getAttribute('href');
+                if (list === m116List && M116_STUDENT.test(page)) return;
                 const verEl = a.querySelector('.ver');
                 const tag = verEl && verEl.querySelector('.tag') ? verEl.querySelector('.tag').textContent.trim() : '';
                 const ver = verEl ? verEl.firstChild.textContent.trim() : page;
