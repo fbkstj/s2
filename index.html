@@ -470,6 +470,13 @@
         .nav-sub-item.video-item { padding-left: 1.7rem; font-size: 0.86rem; font-weight: 400; color: var(--text-muted); }
         .nav-sub-item.video-item:hover { color: var(--tint-ink); }
         .nav-sub-item.video-item .vlen { margin-left: 1rem; font-size: 0.78rem; color: var(--text-muted); font-weight: 400; }
+        /* 模擬116：每 5 份一組，預設收合，點組標題才展開 */
+        .nav-sub-item.m116-fold { font-weight: 700; }
+        .nav-sub-item.m116-fold .fold-arrow { display: inline-block; width: 1.1em; transition: transform 0.15s ease; }
+        .nav-sub-item.m116-fold[aria-expanded="true"] .fold-arrow { transform: rotate(90deg); }
+        .m116-box[hidden] { display: none; }
+        .m116-box .nav-sub-item { padding-left: 1.85rem; }
+        .m116-box .nav-sub-item.video-item { padding-left: 2.2rem; }
 
         /* 密碼視窗 */
         .pw-bg { position: fixed; inset: 0; z-index: 200000; background: rgba(15, 23, 42, 0.55);
@@ -1505,6 +1512,10 @@
 
     function setActiveSubItem(src) {
         document.querySelectorAll('.nav-sub-item').forEach(el => el.classList.toggle('active', !!src && el.getAttribute('data-src') === src));
+        // 目前頁面在收合的模擬116 組裡就展開那一組
+        document.querySelectorAll('.m116-box[hidden]').forEach(box => {
+            if (box.querySelector('.nav-sub-item.active')) { box.hidden = false; const h = box.previousElementSibling; if (h) h.setAttribute('aria-expanded', 'true'); }
+        });
     }
 
     // Router Implementation with Hash (#page/name)
@@ -1784,9 +1795,17 @@
             g.className = 'mock-group';
             g.textContent = h2.textContent.split('（')[0].trim();
             list.appendChild(g);
+            const bins = new Map();                       // 模擬116：第幾組（每 5 份）→ 該組項目的容器
             grid.querySelectorAll('.card[data-view], a.card[href]').forEach(a => {
                 const page = a.getAttribute('data-view') || a.getAttribute('href');
                 if (list === m116List && M116_STUDENT.test(page)) return;
+                const no = list === m116List ? +((page.match(/^m116_(\d+)/) || [])[1] || 0) : 0;
+                let target = list;
+                if (no) {
+                    const k = Math.floor((no - 1) / 5);
+                    if (!bins.has(k)) bins.set(k, { box: document.createElement('div'), max: 0 });
+                    const bin = bins.get(k); bin.max = Math.max(bin.max, no); target = bin.box;
+                }
                 const verEl = a.querySelector('.ver');
                 const tag = verEl && verEl.querySelector('.tag') ? verEl.querySelector('.tag').textContent.trim() : '';
                 const ver = verEl ? verEl.firstChild.textContent.trim() : page;
@@ -1797,7 +1816,21 @@
                 date.className = 'mock-date';
                 date.textContent = dateEl ? dateEl.textContent.trim() : '';
                 const src = 'skills_competition/' + page;
-                addMockItem([label, date], () => navigateToSrc(src, true), '', list).dataset.src = src;
+                addMockItem([label, date], () => navigateToSrc(src, true), '', target).dataset.src = src;
+            });
+            [...bins.keys()].sort((x, y) => x - y).forEach(k => {
+                const { box, max } = bins.get(k);
+                const a = k * 5 + 1, b = Math.min(k * 5 + 5, max);
+                box.className = 'm116-box'; box.hidden = true;
+                const arrow = document.createElement('span'); arrow.className = 'fold-arrow'; arrow.textContent = '▸';
+                const name = document.createElement('span');
+                name.append(arrow, `第 ${String(a).padStart(2, '0')}～${String(b).padStart(2, '0')} 份`);
+                const cnt = document.createElement('span'); cnt.className = 'mock-date'; cnt.textContent = `${box.children.length} 項`;
+                const head = addMockItem([name, cnt], () => {
+                    box.hidden = !box.hidden; head.setAttribute('aria-expanded', String(!box.hidden));
+                }, 'm116-fold', list);
+                head.setAttribute('aria-expanded', 'false');
+                list.appendChild(box);
             });
         });
         [mockList, rushList, m116List].forEach(list => {
