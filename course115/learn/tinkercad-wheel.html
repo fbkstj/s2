@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>用 Tinkercad 做電子輪盤｜動畫教學</title><meta name="description" content="從登入 Tinkercad 到完成電子輪盤：18 顆 LED 圍成圓形，按鈕控制正轉和反轉，Arduino Uno 的 20 支腳全部用到，每一步都有動畫。">
+<style>
+:root{--ink:#16283c;--mute:#53657a;--bg:#f3f6f8;--card:#fff;--line:#d5dee6;--navy:#1f3a5f;--teal:#00747c;--teal-l:#e0f2f2;--amber:#ffb020;--red:#c62f24;--green:#1a7a42;--code:#13222e;
+--sans:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;--mono:Consolas,"Cascadia Mono",Menlo,"Noto Sans TC","Microsoft JhengHei",monospace}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 var(--sans)}
+h1,h2,h3,h4{line-height:1.35;margin:0;text-wrap:balance}p{margin:0}a{color:var(--teal)}code,.code{font-family:var(--mono)}
+p code,li code,dd code{background:#e6edf2;border-radius:4px;padding:1px 5px;font-size:.92em}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--card);border:1px solid #b9c6d2;border-radius:8px;padding:8px 14px;min-height:44px;line-height:1.4}
+button:hover:not(:disabled){border-color:var(--teal)}button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.pri,a.pri{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}button.pri:hover:not(:disabled){background:#005d63}
+.top{background:var(--navy);color:#fff;padding:12px 20px;display:flex;gap:4px 18px;align-items:baseline;flex-wrap:wrap}.top a{color:#fff;text-decoration:none}.top strong a{font-size:1.1rem}.top span a{color:#cfe0ff;font-size:.9rem;text-decoration:underline}
+.wrap{display:grid;grid-template-columns:264px minmax(0,1fr);max-width:1240px;margin:0 auto}
+#nav{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:20px 12px 40px 16px;font-size:.95rem}
+#nav ol{list-style:none;margin:8px 0;padding:0}#nav a{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;color:var(--ink);text-decoration:none;line-height:1.4;min-height:44px}
+#nav a:hover{background:#e4ebf0}#nav a[aria-current]{background:var(--navy);color:#fff}#nav b{width:1.4em;flex:none;text-align:right;font-variant-numeric:tabular-nums}#nav span{flex:1}
+.p4{display:grid;grid-template-columns:7px 7px;gap:3px;flex:none}.p4 u{width:7px;height:7px;border-radius:50%;border:1px solid #93a4b4}.p4 u.d{background:var(--amber);border-color:var(--amber)}
+#main{padding:28px 28px 80px;min-width:0;outline:0}
+section{margin-top:44px}section>h2,#main>h2{font-size:1.45rem;color:var(--navy);margin-bottom:14px}#main>h2{margin-top:44px}
+.lh p{color:var(--mute)}.lh h1{font-size:clamp(1.6rem,4vw,2.2rem);color:var(--navy);margin:2px 0 12px}.lh ul{margin:0;padding-left:1.3em}.intro{margin-top:18px;font-size:1.08rem;max-width:40em}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.sh h2{font-size:1.45rem;color:var(--navy)}.motion{font-size:.88rem;padding:6px 12px}
+.concept{background:var(--card);border-radius:14px;padding:20px;margin-bottom:16px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:center}
+.concept h3{font-size:1.15rem;margin-bottom:8px}.anim{min-width:0;display:grid;gap:12px;justify-items:center}.anim>svg{width:100%;max-width:500px;display:block}
+svg text{font:15px var(--sans);fill:var(--ink)}svg .cap{text-anchor:middle;font-size:14px;fill:var(--mute)}svg .cap.big{font:700 17px var(--mono);fill:var(--ink)}svg .lab{font-size:14px;fill:var(--mute)}svg .mid{text-anchor:middle}svg .code{font-family:var(--mono)}svg .inv{fill:#fff}svg .num{text-anchor:middle;font:700 38px var(--mono);fill:var(--teal)}svg .term{font:14px var(--mono);fill:#8ff0b0}svg .bad{fill:var(--red);font-weight:700}
+.node{fill:#f0f4f7;stroke:#a9b8c6;stroke-width:2}.node.open{fill:none;stroke-width:4;stroke:var(--navy)}.hot .node{fill:#fff1d0;stroke:#e09a00}.tag{fill:var(--navy)}
+.wire{fill:none;stroke:#93a4b4;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.wire.thick{stroke-width:4}.wire.live{stroke:#e09a00}.wire.lowv{stroke:#2f6fd0}
+.current{fill:none;stroke:#e09a00;stroke-width:5;stroke-dasharray:4 14;stroke-linecap:round}.current.bad{stroke:var(--red)}
+.res{fill:#ecd3a4;stroke:#a98548;stroke-width:1.5}.bands{stroke:#8a3d1d;stroke-width:4;fill:none}.board{fill:var(--teal)}.pin{fill:#1c2a35}.bulb{fill:#dde4ea;stroke:#93a4b4;stroke-width:2}.dot{fill:#e09a00;stroke:#fff;stroke-width:2}.pt{fill:var(--navy)}
+.ring{fill:none;stroke:#a9b8c6;stroke-width:3;stroke-dasharray:6 7}.axis{fill:none;stroke:#a9b8c6;stroke-width:2}.line{fill:none;stroke-width:3.5;stroke:var(--teal);stroke-linejoin:round}.line.a{stroke:#b45f00}.head{stroke:#e09a00;stroke-width:2;stroke-dasharray:4 4}
+.fan{fill:var(--teal);stroke:var(--teal);stroke-width:7;stroke-linejoin:round}.nolamp .bulb{opacity:0}.screen{fill:var(--code)}.pkt{fill:#fff1d0;stroke:#e09a00}.pk{font-family:var(--mono)}.scr{stroke:#8ff0b0;stroke-width:3;stroke-linecap:round}
+.rnum{fill:#fff;stroke:#c3cfd9}.mid.rn{font-size:13px}.btnbase{fill:#33475a}.btncap{fill:#e8eef3;stroke:#93a4b4;stroke-width:2}.btncap.down{fill:var(--amber)}.needle{stroke:var(--red);stroke-width:4;stroke-linecap:round}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center}.seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:#e1e8ee;border-radius:10px;padding:4px}.seg button{border:0;background:transparent;font-size:.92rem;padding:6px 12px;min-height:40px}.seg button[aria-pressed=true]{background:var(--card);font-weight:700;box-shadow:0 1px 2px rgba(22,40,60,.25)}
+.sm{font-size:.92rem;padding:6px 12px}.push{background:var(--navy);color:#fff;border:0;border-radius:999px;padding:12px 26px;font-weight:700;user-select:none;-webkit-user-select:none;touch-action:none}.push[data-on="1"]{background:var(--amber);color:var(--ink)}
+.chk{display:inline-flex;gap:8px;align-items:center;min-height:44px}input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal)}.rng{display:grid;gap:2px;width:100%;max-width:420px;font-size:.95rem}input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--teal)}
+.msg{min-height:1.8em;text-align:center}.forline{background:var(--code);color:#e8f0f5;border-radius:10px;padding:14px 16px;line-height:2.1;font-size:1rem;width:100%;max-width:460px}.forline span{padding:3px 5px;border-radius:5px}.forline .hot{background:var(--amber);color:#16283c}.forline .hot.no{background:#ff9c92}
+.fstate{display:flex;gap:20px;align-items:center}.cell{border:3px solid var(--navy);border-radius:8px;padding:2px 18px;text-align:center;line-height:1.3}.cell small{display:block;font-family:var(--mono)}.cell b{font:700 1.7rem var(--mono);color:var(--teal)}.lamps{display:flex;gap:8px}.lamps i{width:26px;height:26px;border-radius:50%;background:#dde4ea;border:2px solid #93a4b4}.lamps .was{background:#ffd9d5}.lamps .on{background:#ff4b3e;box-shadow:0 0 0 6px rgba(255,75,62,.25)}
+.lockers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%;max-width:460px}.lockers button{padding:10px 2px 6px;display:grid;justify-items:center;border:2px solid var(--navy);line-height:1.4}.lockers i{width:22px;height:22px;border-radius:50%;background:#dde4ea}.lockers b{font:700 1.4rem var(--mono)}.lockers small{font-size:.78rem;color:var(--mute)}.lockers .hot{background:#fff1d0;border-color:#e09a00}.lockers .hot i{background:var(--amber);box-shadow:0 0 0 5px rgba(255,176,32,.3)}
+.adc{width:100%;display:grid;gap:16px;justify-items:center}.bar{width:100%;height:22px;border-radius:6px;background:#dde4ea;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal)}.steps{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center;text-align:center}.steps small,.cnt small,.vars small,.ser small{display:block;font-size:.82rem;color:var(--mute)}.steps b{font:700 1.15rem var(--mono)}
+.lab2{font-size:.92rem;color:var(--mute)}.reads{display:flex;gap:3px;width:100%;max-width:460px}.reads span{flex:1;text-align:center;font:700 .95rem/2.2 var(--mono);border-radius:4px;background:#dde4ea}.reads .l{background:#bcd3f3}.reads .e{background:var(--amber);box-shadow:0 0 0 2px #a86f00}.cnt{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.cnt>div{background:#eef2f5;border-radius:8px;padding:6px 18px;text-align:center}.cnt b{font:700 1.4rem var(--mono)}.good b{color:var(--green)}.badc b{color:var(--red)}
+.cooks{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}.cook{background:#eef2f5;border-radius:10px;padding:12px 8px;text-align:center}.cook .msg{font-size:.9rem;line-height:1.5;min-height:3em}
+.sim{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.codebox{background:var(--code);color:#e8f0f5;min-width:0;display:flex;flex-direction:column}.chead{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 16px;font-size:.88rem;color:#b5c6d3}.chead button{background:transparent;border-color:#456074;color:#e8f0f5;font-size:.86rem;padding:4px 12px;min-height:36px}
+.escroll{overflow:auto;max-height:640px;flex:1;position:relative}.ed{display:grid;min-width:100%;width:max-content;padding-bottom:14px}.ed pre,.ed textarea{grid-area:1/1;margin:0;font:16px/27px var(--mono);letter-spacing:0;tab-size:2}
+.ln{display:flex;min-height:27px;padding-right:24px}.ln s{width:42px;flex:none;text-align:right;padding-right:12px;color:#6f8798;text-decoration:none;font-size:13px;user-select:none}.ln span{white-space:pre}.ln.cur{background:#5a4712;box-shadow:inset 4px 0 var(--amber)}.ln.bad{background:#6b2420;box-shadow:inset 4px 0 #ff7a6e}
+.ed textarea{border:0;outline:0;background:transparent;color:transparent;caret-color:#fff;padding:0 0 0 42px;resize:none;overflow:hidden;white-space:pre;width:100%;height:100%}.ed textarea::selection{background:rgba(120,180,255,.35)}.codebox:focus-within{box-shadow:inset 0 0 0 2px var(--amber)}
+.c{color:#8fa6b5}.s{color:#ffd08a}.k{color:#7fd0ff}.v{color:#ffa99f}.f{color:#7fe3c4}.n{color:#e3c6ff}
+.side{padding:14px;display:grid;gap:12px;align-content:start;min-width:0}.board-svg{width:100%;max-width:400px;display:block;margin:0 auto}.ctrls{display:grid;gap:8px;justify-items:center}.ctrls:empty{display:none}
+.vars>div{display:flex;flex-wrap:wrap;gap:6px}.vars span{display:inline-flex;border:2px solid var(--navy);border-radius:6px;overflow:hidden;max-width:100%}.vars code{background:var(--navy);color:#fff;padding:2px 8px}.vars b{font-family:var(--mono);padding:2px 10px;min-width:2.4em;text-align:center;overflow-wrap:anywhere}
+.ser pre,.serdemo{background:var(--code);color:#8ff0b0;font:15px/1.55 var(--mono);margin:0;padding:10px 14px;border-radius:8px;height:138px;overflow:auto}
+.say{grid-column:1/-1;background:#fff6e0;padding:12px 18px;min-height:84px;position:relative}.say b{color:#7a4c00}.say p{max-width:48em;white-space:pre-line}.say i{position:absolute;left:0;bottom:0;height:5px;background:var(--amber);width:0}.say.bad{background:#fdeceb}.say.bad b{color:var(--red)}.say.warn{background:#ffeacc}
+.run{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px;border-top:1px solid var(--line);align-items:center}.run .seg{margin-left:auto}.run button:disabled{opacity:.45}.wmsg{grid-column:1/-1;background:#ffeacc;padding:10px 18px}
+.tries{margin-top:16px;background:var(--teal-l);border-radius:12px;padding:16px 20px}.tries h3{font-size:1.05rem}.tries ul{margin:6px 0 0;padding-left:1.3em}
+.words{margin:0;background:var(--card);border-radius:12px;overflow:hidden}.words>div{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr);gap:4px 20px;padding:11px 18px}.words>div+div{border-top:1px solid var(--line)}.words dt{font-family:var(--mono);font-weight:700;color:var(--navy);overflow-wrap:anywhere}.words dt code{display:block;font-weight:400;color:var(--mute);font-size:.9rem}.words dd,.cheat dd{margin:0}
+.quiz{border:0;margin:0 0 14px;background:var(--card);border-radius:12px;padding:18px 20px;min-width:0}.quiz legend{font-weight:700;float:left;width:100%;margin-bottom:10px}.opts{clear:both;display:flex;flex-wrap:wrap;gap:8px}.yes{background:#d9f2e2!important;border-color:var(--green)!important;font-weight:700}.no{background:#fbe3e1!important;border-color:var(--red)!important;text-decoration:line-through}
+.fb{min-height:1.8em;margin-top:8px}.fb.ok{color:var(--green);font-weight:700}.fb.ng{color:var(--red);font-weight:700}
+.ex{background:var(--card);border-radius:14px;padding:20px;margin-bottom:18px}.ex>h3{font-size:1.2rem;margin-bottom:8px}.ex>h3 span{color:var(--teal);margin-right:12px}.ex>p{max-width:44em}.ex .sim{margin-top:10px}.ex details{margin:12px 0}.ex summary{cursor:pointer;color:var(--teal);font-weight:700;min-height:36px}
+.demo{margin-top:14px;background:#eef2f5;border-radius:12px;padding:12px 16px;max-width:460px;display:grid;gap:10px}.dhead{display:flex;justify-content:space-between;align-items:center}.demo .board-svg{max-width:330px}.tip{font-size:.92rem;color:var(--mute)}.chk-row{display:flex;gap:14px;align-items:center;margin-top:12px}.chk-row button{flex:none}.chk-row .fb{margin:0}
+.sorter{list-style:none;margin:0;padding:0}.sorter li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.sorter div{display:flex;gap:8px;flex:none}
+#end p{font-weight:700}.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.acts a{display:inline-block;border:1px solid var(--teal);border-radius:8px;padding:9px 16px;text-decoration:none}
+.hero{margin:0;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center}.hero h1{font-size:clamp(2rem,6vw,3.1rem);color:var(--navy);margin-bottom:14px}.hero p{font-size:1.08rem}.try{background:var(--card);border-radius:16px;padding:18px 22px}.try p{font-size:.95rem}.try svg{max-width:240px}.code2{background:var(--code);color:#e8f0f5;font:15px/1.7 var(--mono);border-radius:8px;padding:12px 16px;margin:8px 0;overflow:auto}.code2 b{color:var(--amber)}
+.map{list-style:none;padding:0;margin:14px 0 0;background:var(--card);border-radius:14px;overflow:hidden}.map li+li{border-top:1px solid var(--line)}.map a{display:flex;gap:16px;align-items:center;padding:12px 20px;color:inherit;text-decoration:none}.map a:hover{background:var(--teal-l)}.map b{font:700 1.5rem var(--mono);color:var(--teal);width:1.6em;text-align:right;flex:none}.map div{flex:1;min-width:0;line-height:1.5}.map strong,.map span{display:block}.map span,.map small{color:var(--mute);font-size:.92rem}.map small{flex:none}.done small{color:var(--green);font-weight:700}
+.how{padding-left:1.4em;margin:0 0 16px}.how b{margin-right:.7em;color:var(--navy)}
+.tw{overflow-x:auto;background:var(--card);border-radius:12px;margin-bottom:10px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 18px;border-top:1px solid var(--line)}th{border:0;color:var(--mute);font-size:.92rem}td:first-child{font-family:var(--mono);font-weight:700}
+.cheat{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}.cheat>div{background:var(--card);border-radius:12px;padding:14px 18px}.cheat h3{font-size:1rem;margin-bottom:6px}.cheat dl{margin:0;font-size:.95rem;line-height:1.6}.cheat dt{font-family:var(--mono);font-weight:700;overflow-wrap:anywhere}.cheat dd{margin-bottom:8px;color:var(--mute)}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.jump button{font-size:.92rem;min-height:40px;padding:6px 14px;color:var(--teal);border-color:#a9cfd1}
+.lead{margin:-4px 0 14px;max-width:44em}.more{display:grid;gap:10px}.more details{background:var(--card);border-radius:12px}.more summary{cursor:pointer;font-weight:700;font-size:1.05rem;padding:13px 20px;color:var(--navy)}.more details>div{padding:0 20px 18px;display:grid;gap:10px;min-width:0}.more details>div>p,.more ul,.more ol{max-width:46em}.more ul,.more ol{margin:0;padding-left:1.4em}
+.more .tw{border:1px solid var(--line);margin:0;border-radius:8px}.more th,.more td{padding:7px 14px;font-size:.95rem}.more td:first-child{font-family:inherit}.more td code,.more th code{background:none;font-family:var(--mono);font-size:.95em}
+.snip,.mist pre{background:var(--code);color:#e8f0f5;font:15px/1.7 var(--mono);border-radius:8px;padding:10px 16px;margin:0;overflow-x:auto;max-width:100%}
+.wirel{margin:0;background:var(--card);border-radius:12px;padding:16px 20px 16px 2.8em;display:grid;gap:8px}
+.mist{display:grid;gap:12px}.mist>div{background:var(--card);border-radius:12px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.mist p{grid-column:1/-1}.mist pre span{display:block;font:700 13px/1.6 var(--sans)}.mist .bad{box-shadow:inset 0 4px 0 #ff7a6e}.mist .bad span{color:#ff9c92}.mist .good{box-shadow:inset 0 4px 0 #5fd08c}.mist .good span{color:#8ff0b0}
+.uno [data-k]{cursor:pointer;outline:0}.hdr{fill:#1c2a35}.hole{fill:#5d7383}.chip{fill:#22313d}.metal{fill:#cfd8df;stroke:#8fa0ae}.rst{fill:#c62f24}.ledL{fill:var(--amber)}.sel{fill:rgba(255,176,32,.18);stroke:var(--amber);stroke-width:4;pointer-events:none}.uno [data-k]:focus-visible{outline:3px solid #fff}
+.unot{background:#fff6e0;border-radius:10px;padding:10px 16px;width:100%;max-width:500px;min-height:96px;line-height:1.6}.unot b{color:#7a4c00}
+.snip b{color:var(--amber)}.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.after{margin-top:16px;display:grid;gap:12px;min-width:0}.after>p{max-width:46em}.after>*{min-width:0}.after .tw{margin:0}.after td:first-child{font-family:inherit}.after td code{font-size:.95em}.stage .concept{margin:16px 0 0}@media (min-width:761px){.stage .escroll{max-height:460px}}
+.brute{background:var(--card);border-radius:12px;margin-bottom:14px}.brute summary{cursor:pointer;font-weight:700;color:var(--teal);padding:11px 20px;min-height:44px}.brute .sim{border-width:1px 0 0;border-radius:0 0 12px 12px}.forline.one{line-height:1.6;text-align:center;font-size:.95rem;padding:10px}
+.ends{width:100%;max-width:480px;display:grid;gap:8px;justify-items:center}.ends+.ends{border-top:1px solid var(--line);padding-top:14px}.lamps .amb{background:var(--amber);box-shadow:0 0 0 5px rgba(255,176,32,.3)}.strip{display:flex;gap:3px;width:100%}.strip span{flex:1;text-align:center;font:700 .9rem/1.9 var(--mono);border-radius:4px;background:#dde4ea}.strip .dup{background:#fbd3cf;color:var(--red)}.strip .now{background:var(--amber);color:var(--ink)}
+footer{text-align:center;color:var(--mute);font-size:.88rem;padding:20px}
+@media (max-width:959px){.wrap{display:block}#nav{position:sticky;top:0;z-index:5;display:flex;gap:4px;overflow-x:auto;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line);max-height:none}#nav ol{display:flex;gap:4px;margin:0}#nav a{white-space:nowrap;background:var(--card)}#nav li span{display:none}#nav li a[aria-current] span{display:inline}#main{padding:20px 16px 60px}}
+@media (max-width:760px){.concept,.sim,.hero,.trio,.mist>div{grid-template-columns:minmax(0,1fr)}.concept{padding:16px;gap:16px}.escroll{max-height:290px}.side{order:4;border-top:1px solid var(--line)}.say{order:2}.run{order:3}.words>div{grid-template-columns:minmax(0,1fr)}.ex{padding:16px 12px}.run .seg{margin-left:0}.run button{flex:1 1 auto}.chk-row{flex-direction:column;align-items:stretch}.sorter li{padding:8px 4px}.say{min-height:112px}}
+@media (max-width:420px){.sorter button{padding:8px 10px}}
+.pg{max-width:1280px;margin:0 auto;padding:26px 24px 70px}.pg h1{font-size:clamp(1.6rem,4.4vw,2.2rem);color:var(--navy);margin-bottom:8px}.pg>p{max-width:46em}
+#chs{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0 10px}#chs button{padding:6px 14px;min-height:40px;font-size:.95rem}#chs b{font-family:var(--mono);color:var(--teal)}#chs .dn b{color:var(--green)}#chs [aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}#chs [aria-pressed=true] b{color:#fff}
+#player{display:grid;grid-template-columns:minmax(0,1fr) 320px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;scroll-margin-top:8px}
+.st{position:relative;background:#dfe6ee}#stage{display:block;width:100%;aspect-ratio:5/3;-webkit-user-select:none;user-select:none}#stage text{font-family:var(--sans)}#stage text.m{font-family:var(--mono)}
+#big{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;font-size:1.25rem;padding:16px 34px;border-radius:999px;box-shadow:0 4px 18px rgba(22,40,60,.35)}#big[hidden]{display:none}
+#whole{display:none;position:absolute;right:8px;bottom:8px;font-size:.82rem;min-height:36px;padding:4px 12px}
+#cc{background:#101c26;color:#fff;font-size:1.25rem;font-weight:700;line-height:1.4;height:52px;padding:0 14px;display:flex;align-items:center;justify-content:center;text-align:center;text-wrap:balance}#cc[hidden]{display:none}#big small{display:block;font-size:.85rem;font-weight:400;margin-top:2px}.ck2{display:flex;gap:14px}
+.pb{height:5px;background:#dde4ea}.pb i{display:block;height:100%;width:0;background:var(--teal)}
+.tx{border-left:1px solid var(--line)}.ct{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;border-top:0}.ct .pri{min-width:112px}.ct button:disabled{opacity:.4}.ct .seg button{min-height:36px;padding:5px 11px;font-size:.88rem}.ct .sp{flex:1}.ct .chk{font-size:.92rem}.ct .chk[hidden]{display:none}
+.tx{padding:18px 20px 22px;display:grid;gap:14px;align-content:start;position:relative}.tx header span{color:var(--mute);font-size:.9rem}.tx h2{font-size:1.4rem;color:var(--navy)}.tx small{display:block;font-weight:700;color:var(--teal);font-size:.88rem}.tx div+div small{color:#7a4c00}.tx code{background:#e6edf2;border-radius:4px;padding:1px 5px}#rest{position:absolute;left:0;bottom:0;height:4px;background:var(--amber)}
+.pg section>p{max-width:46em;margin-bottom:12px}#all{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}#all>div{background:var(--card);border-radius:12px;padding:16px 20px}#all h3{color:var(--navy);margin-bottom:4px}#all ol{margin:0;padding-left:1.8em}#all li{padding:4px 0}#all button{border:0;background:none;padding:2px 0;min-height:32px;text-align:left;font-weight:700;color:var(--teal);text-decoration:underline;text-underline-offset:3px}#all button.dn::after{content:" ✓";color:var(--green)}#all [aria-current]{background:#fff1d0}#all span{display:block;font-size:.95rem;line-height:1.65}
+.pg td:first-child{font-family:inherit}.pg .tw{max-width:860px}i.sw{display:inline-block;width:26px;height:6px;border-radius:3px;vertical-align:middle;margin-right:8px}
+.pc{background:var(--code);color:#e8f0f5;border-radius:12px;max-width:640px}.pc .chead{border-bottom:1px solid #2b3d4b}.pc pre{margin:0;padding:12px 18px 16px;font:15px/1.75 var(--mono);overflow-x:auto}.pc i{font-style:normal}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.two .ex{margin:0}.two h3 span{margin-right:10px}
+@media (min-width:1000px){#player{grid-template-columns:minmax(0,calc((100vh - 142px)*1.667)) minmax(300px,1fr)}}
+@media (max-width:999px){#player{display:block}.tx{border-left:0;border-top:1px solid var(--line);grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tx header{grid-column:1/-1}}
+@media (max-width:760px){.pg{padding:18px 12px 60px}#stage{aspect-ratio:5/4}#whole{display:block}#cc{font-size:1.06rem;height:58px;padding:0 10px}.tx,#all,.two{grid-template-columns:minmax(0,1fr)}.tx{padding:12px 16px 18px;min-height:250px;gap:10px}.tx h2{font-size:1.2rem}.ct{padding:8px 10px;gap:6px}.ct>button{flex:1 1 0;padding:8px 4px;white-space:nowrap;font-size:.95rem}.ck2{order:1}.ct .seg button{padding:5px 8px}.ct .pri{flex:1.6 1 0;min-width:0}.ct .sp{display:none}#chs{flex-wrap:nowrap;overflow-x:auto;margin:14px 0 8px;padding-bottom:4px}#chs button{flex:none;padding:6px 12px}.pg th,.pg td{padding:8px 10px;font-size:.93rem}}
+</style></head><body>
+<div class="top"><strong><a href="./index.html">Arduino 快速入門</a></strong><span><a href="https://fbkstj.github.io/s2/course115/">115年高一程式設計研習課程</a></span></div>
+<main class="pg"><h1>動畫教學：用 Tinkercad 做電子輪盤</h1>
+<p>18 顆 LED 圍成一圈，按按鈕就會正轉或反轉，越轉越慢，最後隨機停在一顆燈。Arduino Uno 的 20 支腳全部用到。從登入、排圓形、拉線到寫程式，每一步都有動畫。程式一步一步的說明在<a href="./index.html#/wheel">加強單元：電子輪盤</a>。</p>
+<p class="tip">Tinkercad 不能貼上排好的零件，18 顆燈和 41 條線都要自己放，大約要兩節課。時間不夠的話，改用 <a href="./wokwi-wheel.html">Wokwi 版</a>，圓形已經排好，只要接 20 條線。</p>
+<div id="chs" role="group" aria-label="章節"></div>
+<div id="player"><div class="vw"><div class="st"><svg id="stage" viewBox="0 0 1000 600" role="img" aria-label="Tinkercad 操作示意動畫，下方有文字說明"></svg><button type="button" id="big" class="pri">▶ 開始播放<small>有語音和字幕</small></button><button type="button" id="whole">看全部畫面</button></div>
+<div id="cc" aria-hidden="true"></div>
+<div class="pb"><i id="bar"></i></div>
+<div class="ct"><button type="button" id="prev">上一步</button><button type="button" id="play" class="pri">▶ 播放</button><button type="button" id="again">重看</button><button type="button" id="next">下一步</button><span class="sp"></span>
+<span class="ck2"><label class="chk"><input type="checkbox" id="voice" checked>語音</label><label class="chk"><input type="checkbox" id="sub" checked>字幕</label></span><div class="seg" id="mode" role="group" aria-label="播放方式"><button type="button" aria-pressed="true">連續播放</button><button type="button" aria-pressed="false">一步一停</button></div>
+<div class="seg" id="spd" role="group" aria-label="速度"><button type="button" data-s="0.6" aria-pressed="false">慢</button><button type="button" data-s="1" aria-pressed="true">正常</button><button type="button" data-s="1.7" aria-pressed="false">快</button></div></div></div>
+<div class="tx"><header><span id="num"></span><h2 id="ttl"></h2></header><div><small>怎麼做</small><p id="act"></p></div><div><small>為什麼</small><p id="why"></p></div><i id="rest"></i></div></div>
+<p class="tip" id="novoice" hidden style="margin-top:10px">語音播不出來，先看字幕。請檢查網路，再重新整理這一頁。</p>
+<p class="tip" style="margin-top:10px">畫面是示意圖，按鈕位置和真的 Tinkercad 大致相同。Tinkercad 改版後，位置和文字可能會不一樣。</p>
+<section><h2>怎麼排成圓形</h2><ol class="wirel"><li>Arduino 放在正中間。第一顆 LED 放在它的<b>正左邊</b>，不用轉方向，這顆接 A3。</li><li>點剛放好的那顆，按 <b>Ctrl+C</b>、<b>Ctrl+V</b>，沿著圓<b>順時針</b>放下一顆。</li><li>方向照「<b>不用轉、按 R、按 R</b>」的順序，一直重複，彎的腳就會朝向圓心。</li><li>第 6 顆在正上方，第 10、11 顆在最右邊，第 15 顆在正下方，第 18 顆回到左邊。</li></ol></section>
+<section><h2>接線對照表</h2><p>總共 41 條線：綠色 20 條，灰色 18 條，黑色 3 條。燈的位置從最下面偏左的那顆開始，逆時針數。</p><div class="tw"><table><thead><tr><th>線</th><th>從哪裡</th><th>接到哪裡</th></tr></thead><tbody>
+<tr><td style="white-space:nowrap"><i class="sw" style="background:#8b949c"></i>灰色 17 條</td><td>第 2 腳那顆燈，直的腳</td><td>下一顆燈直的腳，一直串到 A5 那顆</td></tr>
+<tr><td style="white-space:nowrap"><i class="sw" style="background:#8b949c"></i>灰色 1 條</td><td>第 13 腳那顆燈，直的腳</td><td>電阻（220 Ω）上面的腳</td></tr>
+<tr><td style="white-space:nowrap"><i class="sw" style="background:#2b2f33"></i>黑色 1 條</td><td>左邊的 GND</td><td>電阻下面的腳</td></tr>
+<tr><td style="white-space:nowrap"><i class="sw" style="background:#2b2f33"></i>黑色 2 條</td><td>左邊另一個 GND</td><td>左邊按鈕的左下腳，再接到右邊按鈕的左下腳</td></tr>
+<tr><td style="white-space:nowrap"><i class="sw" style="background:#23a04a"></i>綠色</td><td>0</td><td>左邊「正轉」按鈕的右上腳</td></tr>
+<tr><td style="white-space:nowrap"><i class="sw" style="background:#23a04a"></i>綠色</td><td>1</td><td>右邊「反轉」按鈕的右上腳</td></tr>
+<tr><td style="white-space:nowrap"><i class="sw" style="background:#23a04a"></i>綠色</td><td>2</td><td>最下面偏左那顆燈，彎的腳</td></tr>
+<tr><td style="white-space:nowrap"><i class="sw" style="background:#23a04a"></i>綠色</td><td>3、4、5</td><td>下面往右的三顆燈，彎的腳</td></tr>
+<tr><td style="white-space:nowrap"><i class="sw" style="background:#23a04a"></i>綠色</td><td>6、7、8、9</td><td>右邊往上的四顆燈，彎的腳</td></tr>
+<tr><td style="white-space:nowrap"><i class="sw" style="background:#23a04a"></i>綠色</td><td>10、11、12、13</td><td>右上方往左的四顆燈，彎的腳</td></tr>
+<tr><td style="white-space:nowrap"><i class="sw" style="background:#23a04a"></i>綠色</td><td>A0、A1、A2、A3、A4、A5（程式裡是 14 到 19）</td><td>左上方往下的六顆燈，彎的腳</td></tr></tbody></table></div></section>
+<section><h2>完整程式</h2><p>建議自己打一次，比較記得住。趕時間的話可以複製，貼到 Tinkercad 的文字編輯區。</p><div class="pc"><div class="chead"><span>電子輪盤</span><button type="button" id="copy">複製程式</button></div><pre id="prog"></pre></div></section>
+<section><h2>重要的幾行在做什麼</h2><div class="tw"><table><thead><tr><th>程式</th><th>意思</th><th>改改看</th></tr></thead><tbody>
+<tr><td><code>int pos = 2;</code></td><td>記住現在亮哪一支腳。寫在最外面，停下來也不會忘記</td><td>改成 10，一開始就從右上方那顆亮</td></tr>
+<tr><td><code>pos = pos + dir;</code></td><td>dir 是 1，號碼變大，逆時針。dir 是 -1，號碼變小，順時針</td><td>把兩個 spin 的數字對調，正轉和反轉就會交換</td></tr>
+<tr><td><code>if (pos &gt; 19) pos = 2;</code></td><td>超過最後一顆，就回到第一顆</td><td>刪掉這行，反轉時燈會不見</td></tr>
+<tr><td><code>36 + random(18)</code></td><td>兩圈，再多走 0 到 17 格</td><td>改成 <code>72 + random(18)</code>，會多轉兩圈</td></tr>
+<tr><td><code>wait = wait + 15</code></td><td>最後 18 格，每走一格多等 15 毫秒</td><td>改成 30，會停得更慢</td></tr>
+<tr><td><code>randomSeed(millis())</code></td><td>用按下按鈕的時間當亂數種子</td><td>刪掉這行，每次重新模擬，第一次都停在同一顆</td></tr></tbody></table></div></section>
+<section><h2>結果不對的時候</h2><div class="tw"><table><thead><tr><th>看到的狀況</th><th>可能的原因</th><th>怎麼改</th></tr></thead><tbody>
+<tr><td>轉得比動畫慢</td><td>電腦比較慢，模擬跟不上</td><td>看上面的「模擬器時間」，程式沒有錯。關掉其他分頁會快一點</td></tr>
+<tr><td>按了沒有反應</td><td>按鈕的兩條線接在同一邊的腳，或程式的腳位寫錯</td><td>綠線接右上腳，黑線接左下腳，再對照上面的表</td></tr>
+<tr><td>輪盤一直轉，停下來又馬上轉</td><td>按鈕的兩條線接到裡面相通的腳，等於一直按著</td><td>改接斜對角的兩隻腳</td></tr>
+<tr><td>轉的時候按按鈕沒有反應</td><td>程式正在做 spin，delay 的時候不會看按鈕</td><td>等它停下來再按</td></tr>
+<tr><td>停下來馬上又自己轉</td><td>按鈕一直按著</td><td>按一下就放開</td></tr>
+<tr><td>沒有按，輪盤卻自己轉</td><td>按鈕的腳位沒有設成 <code>INPUT_PULLUP</code></td><td>檢查 setup 裡第 0、1 腳那兩行</td></tr>
+<tr><td>正轉和反轉相反</td><td>兩個按鈕的線接反，或 <code>spin(1)</code>、<code>spin(-1)</code> 寫反</td><td>對調其中一邊就好</td></tr>
+<tr><td>有一顆燈每次都跳過</td><td>那顆燈沒有接到線，或線接到負極</td><td>線要接到朝裡面的腳</td></tr>
+<tr><td>燈亮了就不滅，越來越多</td><td>少了 <code>digitalWrite(pos, LOW);</code></td><td>要放在換號碼的<b>前面</b></td></tr>
+<tr><td>轉到一半燈都不亮</td><td>少了頭尾相接的 if</td><td>兩行 if 都要有，放在換號碼的後面</td></tr>
+<tr><td>有一顆燈不亮</td><td>LED 放反，或灰線接到彎的腳</td><td>彎的腳朝圓心接綠線，直的腳朝外面接灰線</td></tr>
+<tr><td>從某一顆開始，後面的燈都不亮</td><td>灰線中間斷了一條</td><td>沿著灰線一顆一顆檢查，一共要有 17 條，再加 1 條接到電阻</td></tr>
+<tr><td>光點會跳來跳去</td><td>腳位和燈的順序不同</td><td>從最下面偏左的那顆開始，逆時針檢查 2 到 19</td></tr>
+<tr><td>18 顆燈都不亮</td><td>電阻或 GND 的線沒有接好，或電阻是 220 kΩ</td><td>檢查電阻上下兩條線，單位要是 Ω</td></tr>
+<tr><td>按開始模擬出現錯誤</td><td>少了分號、大括號，或大小寫打錯</td><td>看錯誤訊息寫第幾行，也檢查它的上一行</td></tr></tbody></table></div></section>
+<section><h2>用真的板子做</h2><ol class="wirel"><li>在紙板上畫一個圓，用量角器<b>每 20 度</b>做一個記號，戳洞把 18 顆 LED 插上去。長腳朝圓心，短腳朝外。</li><li>18 隻短腳用一條線串成一圈，經過<b>一個 220 Ω 電阻</b>接到 GND。長腳照順序接第 2 到 13 腳，再接 A0 到 A5。</li><li>線都在紙板背面，從背面看，順序會<b>左右相反</b>。接好如果轉的方向不對，把兩個按鈕的線對調就好。</li><li>兩個按鈕各有一邊接 GND，另一邊接第 0 腳和第 1 腳。<b>上傳程式的時候不要按按鈕</b>，不然會上傳失敗。</li><li>接線之前先拔掉 USB，接完檢查一次再插上。</li></ol></section>
+<section><h2>換你做</h2><div class="two"><div class="ex"><h3><span>練習 1</span>停下來要慶祝</h3><p>輪盤停止之後，停到的那顆燈閃 3 下，每下暗 0.2 秒、亮 0.2 秒，最後保持亮著。</p><details><summary>提示</summary><p>寫在 spin 的最後面，走完格子的 for 之後。再用一個 for 做 3 次，腳位一樣用 pos。</p></details></div>
+<div class="ex"><h3><span>練習 2</span>按一下，來回轉</h3><p>按正轉按鈕：順時針轉一次，停 0.5 秒，再自動逆時針轉一次。反轉按鈕不用改。</p><details><summary>提示</summary><p>spin 可以連續用兩次，中間加一個 delay。if 後面要做的事超過一件，就需要大括號。</p></details></div></div><p class="tip" style="margin-top:12px">參考解答請向老師索取。</p></section>
+<section><h2>全部步驟</h2><p>點標題就會播放那一步。</p><div id="all"></div></section>
+<div class="acts" style="margin-top:30px"><a class="pri" href="https://www.tinkercad.com/" target="_blank" rel="noopener">打開 Tinkercad</a><a href="./index.html#/wheel">看程式的詳細說明</a><a href="./wokwi-wheel.html">Wokwi 版的電子輪盤</a><a href="./index.html">回到 Arduino 快速入門</a></div></main>
+<footer>115年高一程式設計研習課程</footer><script>
+// Tinkercad 動畫共用：畫面配置和繪圖。專案（燈的顏色、亮燈順序、示意圖）由 tk_light.js、tk_police.js 用 TK.use() 設定（純函式，node 測試也會用到）。
+(function (G) {
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const X = c => 250 + 10 * c, ROW = { '-t': 245, '+t': 255, A: 280, B: 290, C: 300, D: 310, E: 320, F: 350, G: 360, H: 370, I: 380, J: 390, '-b': 420, '+b': 430 };
+const hole = (c, r) => [X(c), ROW[r]];
+const PIN = {}; ['AREF', 'GND', '13', '12', '11', '10', '9', '8'].forEach((n, i) => PIN[n] = [172, 290 + i * 10]); ['7', '6', '5', '4', '3', '2', '1', '0'].forEach((n, i) => PIN[n] = [172, 376 + i * 10]);
+PIN.GND2 = [53, 356];   // 左邊電源區的 GND，接這個才不會和 2～7 腳的線交叉
+const HEX = { 黑色: '#2b2f33', 紅色: '#e0261c', 橘色: '#f08a24', 黃色: '#f2c200', 綠色: '#23a04a', 青色: '#2bb5b8', 藍色: '#2f6fd0', 紫色: '#8a3fb0', 粉紅色: '#e0569a', 灰色: '#8b949c' };
+const COLORS = Object.keys(HEX);
+// 每個可以點的位置都在這裡，繪圖和游標共用，才不會點偏。
+const R = {
+  url: [96, 8, 620, 21], login: [838, 45, 62, 24], personal: [404, 372, 192, 28], google: [404, 212, 192, 28],
+  create: [900, 100, 80, 28], mCircuit: [850, 166, 130, 30], title: [70, 42, 170, 22], copy: [14, 76, 22, 22], paste: [42, 76, 22, 22],
+  swatch: [186, 76, 34, 22], code: [748, 75, 76, 24], sim: [832, 75, 92, 24], canvas: [0, 104, 800, 496], panel: [800, 104, 200, 496],
+  mode: [584, 109, 120, 22], mText: [584, 176, 120, 22], prop1: [666, 137, 124, 22], unit: [752, 137, 38, 22]
+};
+const PARTS = [['電阻', 'res'], ['LED', 'led'], ['按鈕', 'btn'], ['電位器', 'pot'], ['電容', 'cap'], ['滑動式開關', 'sw'], ['9V 電池', 'bat'], ['3V 電池', 'coin'], ['1.5V 電池', 'aa'], ['小型電路試驗板', 'bb'], ['micro:bit', 'mb'], ['Arduino Uno R3', 'uno']];
+PARTS.forEach(([, k], i) => R['p_' + k] = [806 + (i % 3) * 63, 176 + Math.floor(i / 3) * 92, 60, 86]);
+COLORS.forEach((c, i) => R['c_' + c] = [186 + (i % 5) * 28, 104 + Math.floor(i / 5) * 28, 26, 26]);
+['紅色', '黃色', '綠色', '藍色'].forEach((c, i) => R['o_' + c] = [666, 160 + i * 22, 124, 22]);
+['kΩ', 'Ω'].forEach((c, i) => R['u_' + c] = [752, 160 + i * 22, 38, 22]);
+const mid = k => { const r = Array.isArray(k) ? k : R[k]; if (!r) throw Error('沒有這個位置：' + k); return r.length === 2 ? r : [r[0] + r[2] / 2, r[1] + r[3] / 2]; };
+
+const T = (x, y, s, o = {}) => `<text x="${x}" y="${y}" style="font-size:${o.s || 12}px;fill:${o.f || '#16283c'}${o.b ? ';font-weight:700' : ''}"${o.m ? ' text-anchor="middle"' : ''}${o.c ? ` class="${o.c}"` : ''}${o.x || ''}>${esc(s)}</text>`;
+const B = (r, f, o = {}) => `<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="${o.r ?? 4}" fill="${f}"${o.k ? ` stroke="${o.k}" stroke-width="${o.w || 1}"` : ''}/>`;
+const btn = (k, f, s, o = {}) => { const r = R[k] || k; return B(r, f, o) + T(r[0] + r[2] / 2, r[1] + r[3] / 2 + 4.3, s, { m: 1, f: o.f || '#fff', s: o.s, b: o.b }); };
+
+const chrome = S => `<rect width="1000" height="36" fill="#dfe6ee"/><circle cx="18" cy="18" r="5" fill="#a9b6c3"/><circle cx="36" cy="18" r="5" fill="#a9b6c3"/><circle cx="54" cy="18" r="5" fill="#a9b6c3"/>${B(R.url, '#fff', { r: 10 })}${T(110, 23, S.url || '輸入網址', { f: S.url ? '#16283c' : '#6b7c8e' })}`;
+const head = r => `<rect y="36" width="1000" height="42" fill="#1477d1"/>${T(24, 63, 'Tinkercad', { s: 17, f: '#fff', b: 1 })}${['編輯', '圖庫', '學習', '教師', '資源'].map((s, i) => T(400 + i * 50, 62, s, { f: '#fff' })).join('')}${r || ''}`;
+const thumb = (x, y, s) => `${B([x, y, 150, 104], '#fff', { r: 8, k: '#d5dee6' })}<rect x="${x + 14}" y="${y + 20}" width="26" height="42" rx="3" fill="#1d6fa5"/><rect x="${x + 56}" y="${y + 24}" width="78" height="34" rx="3" fill="#d8dcda"/><path d="M${x + 40} ${y + 44}H${x + 70}" stroke="#f08a24" stroke-width="2"/>${T(x + 12, y + 92, s, { s: 11 })}`;
+const SCREENS = {
+  blank: () => `<rect y="36" width="1000" height="564" fill="#f3f6f8"/>${T(500, 230, '在上面的網址列輸入網址', { s: 18, m: 1, f: '#53657a' })}`,
+  home: () => `<rect y="36" width="1000" height="564" fill="#0e4fd0"/>${head(btn('login', '#1477d1', '登入', { r: 12, k: '#fff', w: 1.5 }) + btn([908, 45, 62, 24], '#fff', '註冊', { r: 12, f: '#1477d1' }))}${T(500, 230, 'Tinkercad 首頁', { s: 32, f: '#fff', b: 1, m: 1 })}${T(500, 268, '免費，用瀏覽器就能設計電路', { s: 16, f: '#dbe8ff', m: 1 })}<rect x="330" y="320" width="340" height="200" rx="10" fill="#dbe8ff"/><rect x="380" y="360" width="70" height="120" rx="6" fill="#1d6fa5"/><rect x="490" y="380" width="140" height="80" rx="6" fill="#eef1f0"/>`,
+  login: () => `<rect y="36" width="1000" height="564" fill="#1477d1"/>${T(24, 63, 'Tinkercad', { s: 17, f: '#fff', b: 1 })}${B([384, 110, 232, 380], '#fff', { r: 6 })}${T(500, 146, '歡迎回來', { s: 18, b: 1, m: 1 })}${T(500, 172, '如何使用 Tinkercad？', { m: 1, f: '#53657a' })}${T(404, 206, '在學校', { f: '#53657a' })}${btn([404, 216, 192, 28], '#0b93cf', '教育工作者')}${btn([404, 252, 192, 28], '#1f9d55', '擁有課程代碼的學生')}${btn([404, 288, 192, 28], '#1f9d55', '學生帳戶')}${T(404, 356, '自己使用', { f: '#53657a' })}${btn('personal', '#0c3fc4', '個人帳戶')}${T(500, 446, '還沒有帳戶？加入 Tinkercad', { m: 1, f: '#53657a' })}`,
+  account: () => `<rect y="36" width="1000" height="564" fill="#1477d1"/>${T(24, 63, 'Tinkercad', { s: 17, f: '#fff', b: 1 })}${B([384, 110, 232, 300], '#fff', { r: 6 })}${T(500, 146, '個人帳戶', { s: 18, b: 1, m: 1 })}${btn([404, 174, 192, 28], '#111', '電子郵件或使用者名稱')}${btn('google', '#fff', '使用 Google 登入', { f: '#16283c', k: '#b9c6d2' })}${btn([404, 250, 192, 28], '#fff', '以 Apple 登入', { f: '#16283c', k: '#b9c6d2' })}`,
+  goog: () => `<rect y="36" width="1000" height="564" fill="#eef2f5"/>${B([330, 150, 340, 260], '#fff', { r: 14, k: '#c5d0da' })}${T(500, 206, 'Google 的登入畫面', { s: 20, b: 1, m: 1 })}${T(500, 246, '選你的帳號，或輸入學校給你的帳號密碼', { s: 14, m: 1, f: '#53657a' })}${B([370, 276, 260, 34], '#e4ebf0', { r: 8 })}${B([370, 322, 260, 34], '#e4ebf0', { r: 8 })}${T(500, 388, '這是示意圖，請在真正的網頁上操作', { m: 1, f: '#b45f00', s: 13 })}`,
+  dash: S => `<rect y="36" width="1000" height="564" fill="#f0f3f5"/>${head('<circle cx="958" cy="57" r="13" fill="#cfd8df"/>')}<rect y="78" width="130" height="522" fill="#fff"/><circle cx="65" cy="116" r="22" fill="#cfd8df"/>${['首頁', '課程', '設計', '集合', '自學課程', '挑戰'].map((s, i) => (i === 2 ? B([8, 160 + i * 32, 114, 26], '#fff', { r: 13, k: '#1477d1', w: 1.5 }) : '') + T(40, 178 + i * 32, s, { b: i === 2, f: i === 2 ? '#1477d1' : '#16283c' })).join('')}${T(154, 122, '您的設計', { s: 19 })}${btn('create', '#1477d1', '＋ 建立', { r: 14, b: 1 })}${['全部', '3D', '電路', '程式碼區塊'].map((s, i) => T(166 + i * 66, 156, s, { b: !i, f: i ? '#53657a' : '#1477d1' })).join('')}${['舊的作品 1', '舊的作品 2', '舊的作品 3', '舊的作品 4'].map((s, i) => thumb(154 + i * 166, 180, s)).join('')}${S.menu ? B([846, 132, 138, 98], '#fff', { r: 8, k: '#b9c6d2' }) + T(880, 155, '3D 設計') + B(R.mCircuit, '#fff', { r: 15, k: '#1f9d55', w: 1.5 }) + T(880, 185, '電路', { b: 1, f: '#1a7a42' }) + T(880, 216, '程式碼區塊') : ''}`,
+  editor: () => `<rect y="104" width="1000" height="496" fill="#f3f6f8"/>`
+};
+
+// 零件
+const led = (x, y, c, on) => { const wide = P && P.tight, f = { 紅色: ['#c9291f', '#ff5146'], 黃色: ['#d9a900', '#ffdc2e'], 綠色: ['#1d8a41', '#39e070'], 藍色: ['#1c4fbd', '#4d90ff'] }[c]; return `<g>${on ? `<circle cx="${x + 5}" cy="${y - 16}" r="30" fill="${f[1]}" opacity=".32"/><circle cx="${x + 5}" cy="${y - 16}" r="19" fill="${f[1]}" opacity=".5"/>` : ''}<path d="M${x} ${y}V${y - 9}M${x + 10} ${y}v-3l-2.500 -3v-3" stroke="#8b949c" stroke-width="1.600" fill="none"/><path d="${wide ? `M${x - 4.700} ${y - 8}v-9a9.700 9.700 0 0 1 19.400 0v9z` : `M${x - 2.500} ${y - 8}v-9a7.500 7.500 0 0 1 15 0v9z`}" fill="${on ? f[1] : f[0]}" stroke="${on ? '#fff' : 'rgba(0,0,0,.35)'}" stroke-width=".7"/><path d="M${x + 0.5} ${y - 16}a5 5 0 0 1 3.500 -5" stroke="#fff" opacity=".7" fill="none"/></g>`; };
+const BAND = { 220: ['#c9291f', '#c9291f', '#7a4a21', '#cfa43a'], 1000: ['#7a4a21', '#1c1c1c', '#c9291f', '#cfa43a'] };
+const res = (x, y, v) => `<g><path d="M${x} ${y}v40" stroke="#8b949c" stroke-width="1.600"/><rect x="${x - 3.600}" y="${y + 8}" width="7.200" height="24" rx="3" fill="#e3c792" stroke="#a98548" stroke-width=".6"/>${BAND[v].map((c, i) => `<rect x="${x - 3.600}" y="${y + 11 + i * 5}" width="7.200" height="2.400" fill="${c}"/>`).join('')}</g>`;
+const uno = (() => { const pins = Object.entries(PIN).filter(([, q]) => q[0] === 172).map(([n, [x, y]]) => `<rect x="${x - 3}" y="${y - 3}" width="6" height="6" fill="#0d1418"/><rect x="${x - 1.500}" y="${y - 1.500}" width="3" height="3" fill="#77858f"/>${T(x - 9, y + 2.600, (['11', '10', '9', '6', '5', '3'].includes(n) ? '~' : '') + n, { s: 7.500, f: '#fff', x: ' text-anchor="end"' })}`).join(''); const L = ['IOREF', 'RESET', '3.3V', '5V', 'GND', 'GND', 'Vin'], A = ['A0', 'A1', 'A2', 'A3', 'A4', 'A5'];
+  const left = [...L.map((n, i) => [n, 316 + i * 10]), ...A.map((n, i) => [n, 392 + i * 10])].map(([n, y]) => `<rect x="50" y="${y - 3}" width="6" height="6" fill="#0d1418"/>${T(59, y + 2.600, n, { s: 6.500, f: '#fff' })}`).join('');
+  return `<g><path d="M112 104V176" stroke="#2b2f33" stroke-width="9"/><rect x="99" y="172" width="26" height="46" rx="4" fill="#2b2f33"/><rect x="101" y="214" width="22" height="46" fill="#cfd8df" stroke="#8fa0ae"/><rect x="46" y="240" width="132" height="222" rx="7" fill="#1d6fa5"/><rect x="98" y="232" width="28" height="34" fill="#dbe1e6" stroke="#8fa0ae"/><rect x="54" y="232" width="24" height="38" rx="2" fill="#22282d"/><rect x="142" y="248" width="16" height="16" fill="#cfd8df"/><circle cx="150" cy="256" r="5" fill="#c62f24"/>${T(88, 296, 'ARDUINO', { s: 10, f: '#fff', b: 1 })}${T(96, 308, 'UNO', { s: 9, f: '#fff' })}<rect x="94" y="330" width="26" height="104" rx="3" fill="#22282d"/>${pins}${left}</g>`; })();
+const bb = (() => { let s = `<rect x="238" y="228" width="334" height="218" rx="5" fill="#dfe2e0"/><rect x="238" y="331" width="334" height="8" fill="#cdd1ce"/>`; let d = '';
+  const dot = (x, y) => d += `M${x - 1.700} ${y - 1.700}h3.400v3.400h-3.400z`;
+  for (let c = 1; c <= 30; c++) { for (const r of 'ABCDEFGHIJ') dot(X(c), ROW[r]); if ((c - 2) % 6 !== 5 && c > 1) for (const r of ['-t', '+t', '-b', '+b']) dot(X(c), ROW[r]); if (c % 5 === 0 || c === 1) s += T(X(c), 272, c, { s: 7, m: 1, f: '#6b7780' }) + T(X(c), 404, c, { s: 7, m: 1, f: '#6b7780' }); }
+  for (const r of 'ABCDEFGHIJ') s += T(247, ROW[r] + 2.500, r, { s: 7, m: 1, f: '#6b7780' }) + T(564, ROW[r] + 2.500, r, { s: 7, m: 1, f: '#6b7780' });
+  for (const k of ['t', 'b']) s += T(250, ROW['-' + k] + 3, '−', { s: 10, m: 1, f: '#2b2f33', b: 1 }) + T(250, ROW['+' + k] + 3, '+', { s: 10, m: 1, f: '#c62f24', b: 1 });
+  return `<g>${s}<path d="${d}" fill="#3c464d"/></g>`; })();
+let P, LEDS, WIRES;   // 目前的專案、六顆燈、13 條線
+const SHAPE = { uno: () => uno, bb: () => bb, led: (p, on) => led(X(p.c), ROW.I, p.color, on), res: p => res(X(p.c), ROW.D, p.v) };
+const ANCH = { uno: [112, 350], bb: [405, 336], led: [0, 0], res: [0, 0] };
+// 拖曳中的零件跟著游標走
+const ghost = d => d.t === 'grp' ? `<g transform="translate(${d.x - X(LEDS[0].c)} ${d.y - ROW.I})">${LEDS.slice(0, d.n || 3).map(l => res(X(l.c + 1), ROW.D, 220) + led(X(l.c), ROW.I, l.color)).join('')}</g>` : d.t === 'led' ? led(d.x, d.y, d.color || '紅色') : d.t === 'res' ? res(d.x, d.y, d.v || 1000) : `<g transform="translate(${d.x - ANCH[d.t][0]} ${d.y - ANCH[d.t][1]})">${SHAPE[d.t]()}</g>`;
+const line = (p, c, w = 3) => `<path d="M${p.map(q => q.map(n => +n.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="${HEX[c]}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+
+// 亮燈順序：P.phase = [毫秒, 亮的腳位, 程式停在第幾行, 名稱, 迴圈的 i]，由 tk_test.js 用真的程式跑一次核對
+const at = t => { let u = t % P.cycle; for (let i = 0; i < P.phase.length; i++) { const [d, on, line, name, rep] = P.phase[i]; if (u < d) return { i, on, line, name, rep }; u -= d; } return { i: 0, on: [], line: 1 }; };
+
+const icon = { res: (x, y) => res(x, y - 20, 1000), led: (x, y) => led(x - 5, y + 16, '紅色'), uno: (x, y) => `<rect x="${x - 13}" y="${y - 18}" width="26" height="36" rx="3" fill="#1d6fa5"/><rect x="${x - 4}" y="${y - 22}" width="9" height="9" fill="#cfd8df"/><rect x="${x - 3}" y="${y - 6}" width="6" height="18" fill="#22282d"/>`, bb: (x, y) => `<rect x="${x - 22}" y="${y - 13}" width="44" height="26" rx="2" fill="#cdd1ce"/><path d="M${x - 18} ${y}h36" stroke="#aab1ac" stroke-width="2"/>`, mb: (x, y) => `<rect x="${x - 17}" y="${y - 14}" width="34" height="28" rx="4" fill="#1c1c1c"/>` };
+const small = (x, y, k) => (icon[k] || ((x, y) => `<circle cx="${x}" cy="${y}" r="12" fill="#b9c6d2"/>`))(x, y);
+function bars(S) {
+  const on = S.sim != null;
+  return `<rect y="36" width="1000" height="34" fill="#fff"/><rect y="70" width="1000" height="34" fill="#eef1f3"/><path d="M0 70.500H1000M0 104.500H1000" stroke="#d5dee6"/>
+  ${B([12, 42, 46, 22], '#1477d1')}${T(35, 57, 'TC', { f: '#fff', b: 1, m: 1 })}${S.editT ? B(R.title, '#fff', { k: '#1477d1', w: 1.5 }) : ''}${T(78, 57.500, S.title + (S.editT ? '|' : ''), { s: 13 })}
+  ${B([18, 80, 10, 12], 'none', { r: 1, k: '#53657a', w: 1.4 })}${B([22, 84, 10, 12], '#eef1f3', { r: 1, k: '#53657a', w: 1.4 })}${B([46, 81, 14, 15], 'none', { r: 2, k: '#53657a', w: 1.4 })}${B([50, 78, 6, 5], '#53657a', { r: 1 })}${T(82, 92, '↶', { s: 16, f: '#53657a' })}${T(112, 92, '↷', { s: 16, f: '#a9b6c3' })}
+  ${B([190, 80, 14, 14], HEX[S.color], { r: 2 })}${T(208, 91, '▾', { s: 10 })}<path d="M232 87h16" stroke="${HEX[S.color]}" stroke-width="3"/>
+  ${on ? T(300, 92, '模擬器時間: 00:00:' + String(Math.floor(S.sim / 1000)).padStart(2, '0'), { f: '#53657a' }) : ''}
+  ${btn('code', S.panel === 'code' ? '#0b86c4' : '#eef1f3', '程式碼', { f: S.panel === 'code' ? '#fff' : '#16283c' })}${on ? btn('sim', '#1f9d55', '■ 停止模擬') : btn('sim', '#eef1f3', '▶ 開始模擬', { f: '#16283c' })}${T(944, 92, '傳送至')}`;
+}
+const partsPanel = S => `<rect x="800" y="104" width="200" height="496" fill="#e8ecef"/><path d="M800.500 104V600" stroke="#d5dee6"/>${T(810, 120, '元件', { s: 10, f: '#53657a' })}${T(810, 136, '基本', { s: 13, b: 1 })}${T(970, 132, '▾')}${B([806, 144, 188, 24], '#fff', { k: '#d5dee6' })}${T(816, 160, '搜尋', { f: '#6b7c8e' })}${PARTS.map(([n, k]) => { const r = R['p_' + k]; return B(r, '#f7f9fa', S.pick === k ? { k: '#1477d1', w: 2 } : {}) + small(r[0] + 30, r[1] + 32, k) + (n.length > 6 && !/^[a-z]/i.test(n) ? T(r[0] + 30, r[1] + 68, n.slice(0, 4), { s: 10, m: 1 }) + T(r[0] + 30, r[1] + 80, n.slice(4), { s: 10, m: 1 }) : n === 'Arduino Uno R3' ? T(r[0] + 30, r[1] + 68, 'Arduino', { s: 10, m: 1 }) + T(r[0] + 30, r[1] + 80, 'Uno R3', { s: 10, m: 1 }) : T(r[0] + 30, r[1] + 74, n, { s: 10, m: 1 })); }).join('')}`;
+const KW = /(\/\/.*)|\b(void|int|if|for)\b|\b(HIGH|LOW|OUTPUT|INPUT_PULLUP|LED_BUILTIN)\b|\b(pinMode|digitalWrite|digitalRead|delay|millis|randomSeed|random|setup|loop)\b|\b(\d+)\b/g;
+const color = s => { let o = '', i = 0; s.replace(KW, (m, c, k, v, f, n, p) => { o += esc(s.slice(i, p)) + `<tspan fill="${c ? '#a5621b' : k ? '#8a3fb0' : v ? '#1a7a42' : f ? '#0c5fae' : '#b02a20'}">${esc(m)}</tspan>`; i = p + m.length; }); return o + esc(s.slice(i)); };
+let LH = 14.2; const LY = i => 152 + i * LH;   // 行距，程式長的專案可以縮小
+function codePanel(S) {
+  let s = `<rect x="575" y="104" width="425" height="496" fill="#fff"/><path d="M575.500 104V600M575 135.500H1000" stroke="#c5d0da"/>${B(R.mode, '#eef1f3')}${T(592, 124.500, S.mode)}${T(690, 124, '▾', { s: 10 })}${T(850, 124.500, '1 (Arduino Uno R3) ▾')}`;
+  if (S.mode === '圖塊') s += `<rect x="575" y="136" width="150" height="464" fill="#f3f6f8"/>${['輸出', '控制', '輸入', '數學'].map((t, i) => `<circle cx="${590 + (i % 2) * 66}" cy="${152 + (i >> 1) * 20}" r="5" fill="${['#3b8df5', '#f5a623', '#8a5cf0', '#3aa655'][i]}"/>` + T(600 + (i % 2) * 66, 156 + (i >> 1) * 20, t)).join('')}${['將內建 LED 設為', '將接腳設為', '在接腳上旋轉', '列印到序列'].map((t, i) => btn([583, 196 + i * 34, 124, 24], '#3b8df5', t, { s: 11 })).join('')}${B([760, 180, 120, 40], '#f5a623', { r: 6 })}${T(772, 198, '啟動時', { f: '#4a3000' })}${B([760, 240, 120, 150], '#f5a623', { r: 6 })}${T(772, 258, '永遠', { f: '#4a3000' })}${['LED 設為 高', '等待 1 秒', 'LED 設為 低', '等待 1 秒'].map((t, i) => btn([772, 268 + i * 28, 118, 24], i % 2 ? '#ffc65c' : '#3b8df5', t, { s: 11, f: i % 2 ? '#4a3000' : '#fff' })).join('')}`;
+  else { const L = S.code.split('\n'); s += `<rect x="575" y="136" width="30" height="464" fill="#f3f6f8"/>` + (S.selAll ? L.map((l, i) => `<rect x="610" y="${LY(i) - 11}" width="${Math.max(8, l.length * 6.400)}" height="${LH}" fill="#b9d6ff"/>`).join('') : '') + (S.lines || []).map(n => `<rect x="605" y="${LY(n - 1) - 11}" width="395" height="${LH}" fill="#ffe9a8"/>`).join('') + L.map((l, i) => T(599, LY(i), i + 1, { s: 9, f: '#6b7c8e', x: ' text-anchor="end"' }) + `<text x="611" y="${LY(i)}" style="font-size:11.5px;white-space:pre" class="m" xml:space="preserve">${color(l)}</text>`).join(''); }
+  if (S.menu) s += B([582, 132, 124, 70], '#fff', { k: '#b9c6d2' }) + T(592, 149, '圖塊') + T(592, 169, '圖塊 + 文字') + B(R.mText, '#3b8df5', { r: 2 }) + T(592, 191.500, '文字', { f: '#fff' });
+  return s;
+}
+const propBox = p => `${B([626, 110, 168, 54], '#fff', { r: 2, k: '#0b93cf', w: 1.5 })}<rect x="626" y="110" width="168" height="24" fill="#0b93cf"/>${T(634, 126.500, p.t === 'led' ? 'LED' : '電阻', { f: '#fff', b: 1 })}${T(634, 152, p.t === 'led' ? '顏色' : '電阻', { s: 12 })}${p.t === 'led' ? B(R.prop1, '#fff', { k: '#b9c6d2' }) + T(676, 152, p.val) + T(776, 152, '▾', { s: 10 }) : B([666, 137, 82, 22], '#fff', { k: p.edit ? '#1477d1' : '#b9c6d2', w: p.edit ? 2 : 1 }) + T(674, 152.500, p.val + (p.edit ? '|' : ''), { s: 13 }) + B(R.unit, '#fff', { k: '#b9c6d2' }) + T(756, 152, p.unit + ' ▾', { s: 11 })}${p.open ? (p.t === 'led' ? P.opts.map(c => B(R['o_' + c], '#fff', { r: 0, k: '#d5dee6' }) + `<circle cx="678" cy="${R['o_' + c][1] + 11}" r="5" fill="${HEX[c]}"/>` + T(690, R['o_' + c][1] + 15.500, c)) : ['kΩ', 'Ω'].map(c => B(R['u_' + c], '#fff', { r: 0, k: '#d5dee6' }) + T(760, R['u_' + c][1] + 15.500, c))).join('') : ''}`;
+
+// 電流路徑：第 2 腳 → 紅線 → 電阻 → LED 長腳 → 短腳 → 黑線 → − → GND
+const len = p => p.slice(1).reduce((a, q, i) => a + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0);
+function overlay(S) {
+  let s = '';
+  if (S.bb === 'col') { for (let c = 1; c <= 30; c++) for (const y of [275, 345]) s += `<rect x="${X(c) - 4}" y="${y}" width="8" height="50" rx="3" fill="#1f9d55" opacity="${c % 2 ? .28 : .5}"/>`; }
+  if (S.bb === 'one') s += ` <rect x="${X(5) - 5}" y="274" width="10" height="52" rx="4" fill="#1f9d55" opacity=".75"/>`;
+  if (S.bb === 'rail') for (const k of ['t', 'b']) s += `<rect x="265" y="${ROW['-' + k] - 5}" width="290" height="10" rx="4" fill="#2b2f33" opacity=".45"/><rect x="265" y="${ROW['+' + k] - 5}" width="290" height="10" rx="4" fill="#e0261c" opacity=".45"/>`;
+  if (S.flow != null) { const p = FLOW(), L = len(p); s += `<path d="M${p.map(q => q.join(' ')).join('L')}" fill="none" stroke="#fff" stroke-width="9" opacity=".75" stroke-linejoin="round"/><path d="M${p.map(q => q.join(' ')).join('L')}" fill="none" stroke="#ff8a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 13" stroke-dashoffset="${(-S.flow * L).toFixed(1)}"/>`; }
+  return s;
+}
+const FLOW = () => [...WIRES[2].p, hole(5, 'D'), hole(5, 'F'), hole(5, 'I'), [295, 360], hole(4, 'I'), hole(4, 'J'), hole(4, '-b'), hole(2, '-b'), ...WIRES.gnd.p.slice(0, -1).reverse()];
+function use(p) {
+  P = p; G.TK.rate = p.rate || 1; LH = p.lh || 14.2; P.cycle = p.phase.reduce((a, q) => a + q[0], 0); LEDS = p.leds;
+  WIRES = { gnd: { c: '黑色', p: [PIN.GND2, [34, 356], [34, 474], [260, 474], [260, 420], hole(2, '-b')] } };
+  LEDS.forEach((l, i) => { const x = 224 - i * 6, y = 221 - i * 6, h = hole(l.c + 1, 'A'); WIRES['k' + l.pin] = { c: '黑色', p: [hole(l.c, 'J'), hole(l.c, '-b')] }; WIRES[l.pin] = { c: l.color, p: [PIN[l.pin], [x, PIN[l.pin][1]], [x, y], [h[0], y], h] }; });
+  Object.assign(G.TK, { P, LEDS, WIRES });
+}
+// 橘色框、說明文字、點擊的圈圈
+const marks = S => { const box = S.box; return (box ? `<rect x="${box[0] - 4}" y="${box[1] - 4}" width="${box[2] + 8}" height="${box[3] + 8}" rx="8" fill="none" stroke="#ff8a00" stroke-width="${box[2] < 60 ? 2 : 3.500}"/>` + (box[4] ? (() => { const small = box[2] < 60, fs = small ? 9 : 15, w = [...box[4]].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? fs : fs * .6), 0) + fs, cx = Math.min(Math.max(box[0] + box[2] / 2, w / 2 + 6), 994 - w / 2), up = box[5] === 'up', y = box[5] === 'in' ? box[1] + box[3] / 2 - fs : up ? box[1] - 9 - fs * 1.700 : box[1] + box[3] + 9; return `<rect x="${cx - w / 2}" y="${y}" width="${w}" height="${fs * 1.700}" rx="${fs / 3}" fill="#16283c"/>${T(cx, y + fs * 1.200, box[4], { s: fs, m: 1, f: '#fff', b: 1 })}`; })() : '') : '') + (S.click ? `<circle cx="${S.x}" cy="${S.y}" r="${(4 + 18 * S.click).toFixed(1)}" fill="none" stroke="#ff8a00" stroke-width="3" opacity="${(1 - S.click).toFixed(2)}"/>` : ''); };
+function layers(S) {
+  const ed = S.scr === 'editor', lit = S.sim != null ? at(S.sim).on : [], isOn = c => LEDS.some(l => l.c === c && lit.includes(l.pin));
+  const order = { uno: 0, bb: 0, res: 1, led: 2 };
+  return {
+    bg: chrome(S) + SCREENS[S.scr](S),
+    boards: ed ? S.parts.filter(p => !order[p.t]).map(p => SHAPE[p.t](p)).join('') : '',
+    parts: ed ? S.parts.filter(p => order[p.t] === 1).map(p => SHAPE[p.t](p)).join('') + S.wires.map(k => line(WIRES[k].p, WIRES[k].c)).join('') + (S.wip ? line([...S.wip.p, [S.x, S.y]], S.wip.c) : '') + S.parts.filter(p => p.t === 'led').map(p => SHAPE.led(p, isOn(p.c))).join('') + overlay(S) + (S.selP || []).map(([t, c]) => `<rect x="${X(c) - 6}" y="${t === 'led' ? 353 : 307}" width="${t === 'led' ? 22 : 12}" height="${t === 'led' ? 31 : 44}" rx="3" fill="none" stroke="#1477d1" stroke-width="2"/>`).join('') + (S.tags ? [[P.tags[0], (P.tagx || [335, 475])[0]], [P.tags[1], (P.tagx || [335, 475])[1]]].map(([t, x]) => B([x - (P.tagw || 112) / 2, 449, P.tagw || 112, 17], '#16283c', { r: 5 }) + T(x, 461.500, t, { s: 11, m: 1, f: '#fff', b: 1 })).join('') : '') + (S.sim != null ? P.draw(322, 472, .82, S.sim) : '') + (S.badge ? B([176, 498, 134, 58], '#fff1d0', { r: 8, k: '#e09a00', w: 1.5 }) + T(243, 522, `i = ${at(S.sim).rep}`, { s: 18, m: 1, b: 1 }) + T(243, 545, `第 ${at(S.sim).rep + 1} 次`, { s: 14, m: 1 }) : '') : '',
+    drag: ed && S.drag ? `<g opacity=".85">${ghost({ ...S.drag, x: S.x + (S.drag.dx || 0), y: S.y + (S.drag.dy || 0) })}</g>` : '',
+    ui: ed ? bars(S) + (S.panel === 'code' ? codePanel(S) : partsPanel(S)) + (S.prop ? propBox(S.prop) : '') + (S.pal ? B([182, 100, 146, 62], '#fff', { k: '#b9c6d2' }) + COLORS.map(c => B(R['c_' + c], HEX[c], { r: 3, k: c === S.color ? '#16283c' : '#fff', w: 2 })).join('') : '') : '',
+    top: (S.plan != null ? P.plan(S.plan, S) : '') + marks(S)
+  };
+}
+G.TK = { use, layers, R, mid, hole, PIN, X, ROW, HEX, T, B, at, LY, FLOW, esc, color, chrome, marks, SCREENS, len, rate: 1, tkd: { led, res, uno, line } };
+})(typeof window === 'undefined' ? globalThis : window);
+
+// Tinkercad 版電子輪盤：Uno 是直的，所以整圈比 Wokwi 版轉了 90 度。原點是圓心，單位是畫面上的點。
+(function (G) {
+const PINS = Array.from({ length: 18 }, (_, i) => i + 2), SIG = Array.from({ length: 20 }, (_, i) => i), rad = d => d * Math.PI / 180, RM = 195;
+const ang = p => 110 - (p - 2) * 20, pol = (r, a) => [r * Math.cos(rad(a)), r * Math.sin(rad(a))], nameOf = p => p > 13 ? 'A' + (p - 14) : String(p);
+// 零件轉 30 度的倍數，選最接近「彎的腳朝圓心」的角度
+const rot = p => ((Math.round((ang(p) + 180) / 30) * 30) % 360 + 360) % 360;
+const turn = ([x, y], d) => { const c = Math.cos(rad(d)), s = Math.sin(rad(d)); return [x * c - y * s, x * s + y * c]; }, add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+const M = p => pol(RM, ang(p)), A = p => add(M(p), turn([5, 0], rot(p))), C = p => add(M(p), turn([-5, 0], rot(p))), bulb = p => add(M(p), turn([0, -16], rot(p)));
+const UNO = [-112, -351];   // tk_scene 的 Uno 中心在 (112, 351)
+const PY = {}; [13, 12, 11, 10, 9, 8].forEach((p, i) => PY[p] = -41 + i * 10); [7, 6, 5, 4, 3, 2, 1, 0].forEach((p, i) => PY[p] = 25 + i * 10); [14, 15, 16, 17, 18, 19].forEach((p, i) => PY[p] = 41 + i * 10);
+const pin = p => p === 'g1' ? [-59, 5] : p === 'g2' ? [-59, 15] : [p > 13 ? -59 : 60, PY[p]];
+// 按鈕在左下角，圓形外面。四隻腳：左右差 20、上下差 30。接線只用斜對角的右上和左下
+const BTN = { 0: [-213, 212], 1: [-159, 212] }, TR = b => add(BTN[b], [10, -15]), BL = b => add(BTN[b], [-10, 15]);
+const RES = [-78, -102];    // 電阻上端，下端在下面 40
+const VIA = { 0: [[72, 95], [72, 113], [-108, 152], [-122, 186], [-203, 186]], 1: [[79, 85], [79, 120], [-101, 159], [-114, 197]], 2: [[86, 75], [86, 129]], 3: [[93, 65], [93, 136]], 4: [[100, 55], [100, 146]], 5: [[108, 45]], 6: [[115, 35]], 7: [[122, 25]], 8: [[122, 9]], 9: [[115, -1]], 10: [[107, -11]], 11: [[98, -21], [98, -140], [62, -160]], 12: [[90, -31], [90, -132]], 13: [[82, -41], [82, -122]],
+  14: [[-110, 41]], 15: [[-118, 51]], 16: [[-124, 61]], 17: [[-124, 71]], 18: [[-110, 81]], 19: [[-84, 91]] };
+const WIRES = {};
+// 灰線從燈的外面繞一個彎，轉彎的地方剛好閃過下一顆燈
+for (let p = 2; p < 19; p++) WIRES['c' + p] = { c: '灰色', p: [C(p), pol([222, 210, 216][p % 3], ang(p + 1) + 3), C(p + 1)] };
+WIRES.r1 = { c: '灰色', p: [C(13), [-78, -180], RES] };
+WIRES.r2 = { c: '黑色', p: [pin('g1'), [-78, 5], [RES[0], RES[1] + 40]] };
+WIRES.g0 = { c: '黑色', p: [pin('g2'), [-94, 15], [-94, -160], [-100, -225], [-245, -225], [-245, 227], BL(0)] };
+WIRES.g1 = { c: '黑色', p: [BL(0), [-223, 242], [-169, 242], BL(1)] };
+for (const s of SIG) WIRES[s] = { c: '綠色', p: [pin(s), ...VIA[s], s < 2 ? TR(s) : A(s)] };
+G.WRG = { PINS, SIG, ang, pol, nameOf, rot, turn, add, M, A, C, bulb, UNO, pin, BTN, TR, BL, RES, WIRES, rad, RM };
+})(typeof window === 'undefined' ? globalThis : window);
+
+// Tinkercad 版電子輪盤的畫面：工具列、元件欄和程式碼沿用 tk_scene，中間換成 Arduino 在圓心、18 顆 LED 圍一圈。載入順序在 tk_scene 後面、tk_kit 前面。
+(function (G) {
+const TK = G.TK, { T, B, at, marks, len, layers: base, use: use0, R } = TK, K = G.WRG, D = TK.tkd;
+const O = [300, 340], P2 = ([x, y]) => [O[0] + x, O[1] + y], g = (p, s, r) => `<g transform="translate(${p[0].toFixed(1)} ${p[1].toFixed(1)})${r ? ` rotate(${r.toFixed(1)})` : ''}">${s}</g>`;
+const WIRES = Object.fromEntries(Object.entries(K.WIRES).map(([k, w]) => [k, { c: w.c, p: w.p.map(P2) }]));
+const UNO = D.uno.replace(/<path d="M112 104V176".*?(?=<rect x="46")/, '');   // 圓圈裡放不下 USB 線，不畫
+const led = (q, r, on) => g(q, D.led(-5, 0, '紅色', on), r);
+const key = (q, down) => g(q, `<path d="M-10 -15V15M10 -15V15" stroke="#9aa3aa" stroke-width="2.600"/><rect x="-13" y="-12" width="26" height="24" rx="2.500" fill="#d3d8dc" stroke="#8b949c" stroke-width=".8"/><circle r="${down ? 7 : 8.500}" fill="#22282d" stroke="${down ? '#ffb020' : '#0d1418'}" stroke-width="${down ? 3.500 : 1}"/>`);
+const BN = ['正轉', '反轉'], bq = [0, 1].map(b => P2(K.BTN[b])), rq = P2(K.RES);
+Object.assign(R, { btn0: [bq[0][0] - 13, bq[0][1] - 12, 26, 24], btn1: [bq[1][0] - 13, bq[1][1] - 12, 26, 24], r220: [rq[0] - 8, rq[1], 16, 40] });
+// 電流：第 13 腳 → LED 彎的腳 → 直的腳 → 灰線 → 電阻 → GND
+const FLOW = [...WIRES[13].p, P2(K.bulb(13)), ...WIRES.r1.p, ...[...WIRES.r2.p].reverse()];
+let P;
+function use(p) { use0({ ...p, leds: [], draw: () => '' }); P = p; Object.assign(TK, { P: { ...TK.P, ...p, cycle: p.phase.reduce((a, q) => a + q[0], 0) }, LEDS: p.leds, WIRES }); }
+const chip = (x, y, s, w = 38) => B([x - w / 2, y - 8, w, 16], '#16283c', { r: 5 }) + T(x, y + 4, s, { s: 11, m: 1, f: '#fff', b: 1 });
+function over(S) {
+  let s = '';
+  if (S.tags) s += [0, 1].map(b => chip(bq[b][0] + 2, bq[b][1] + 39, BN[b])).join('');
+  if (S.selP) { const l = S.parts.find(q => q.p === S.selP), [x, y] = K.add(l.q, K.turn([0, -11], l.rot)); s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="21" fill="none" stroke="#1477d1" stroke-width="2"/>`; }
+  if (S.ang != null) { const n = Math.min(18, Math.floor(S.ang)), [cx, cy] = O; for (let i = 0; i < n; i++) { const [x, y] = P2(K.pol(178, K.ang(i + 2))); s += `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#ff8a00" stroke-width="2" opacity=".85"/>`; } s += `<circle cx="${cx}" cy="${cy}" r="44" fill="#16283c"/>${T(cx, cy - 4, n + ' 顆', { s: 17, m: 1, b: 1, f: '#fff' })}${T(cx, cy + 18, n * 20 + ' 度', { s: 17, m: 1, b: 1, f: '#ffb020' })}`; }
+  if (S.nums) for (const p of K.PINS) { const [x, y] = P2(K.pol(162, K.ang(p))), n = K.nameOf(p); s += B([x - 14, y - 10, 28, 20], '#fff', { r: 10, k: '#16283c', w: 1 }) + T(x, y + 5, n, { s: 13, m: 1, b: 1 }); }
+  if (S.flow != null) { const L = len(FLOW), d = 'M' + FLOW.map(q => q.map(v => v.toFixed(1)).join(' ')).join('L'); s += `<path d="${d}" fill="none" stroke="#fff" stroke-width="8" opacity=".75" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#ff8a00" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 12" stroke-dashoffset="${(-S.flow * L).toFixed(1)}"/>`; }
+  if (S.badge) { const o = at(S.sim).rep; s += B([466, 508, 104, 84], '#fff1d0', { r: 8, k: '#e09a00', w: 1.5 }) + T(518, 532, 'pos = ' + o.pos, { s: 16, m: 1, b: 1 }) + T(518, 555, 'i = ' + o.i, { s: 16, m: 1, b: 1 }) + T(518, 578, 'wait = ' + o.wait, { s: 16, m: 1, b: 1 }); }
+  return s;
+}
+// 按鍵提示，跟著游標
+const keycap = S => { const z = Math.max(.6, S.cam[2] / 1000), w = (S.key.length > 1 ? 30 + S.key.length * 9 : 34) * z, x = Math.min(S.x + 22 * z, S.cam[0] + S.cam[2] - w - 4), y = S.y + 16 * z; return `<rect x="${x}" y="${y + 3 * z}" width="${w}" height="${34 * z}" rx="${6 * z}" fill="#7a8894"/>${B([x, y, w, 34 * z], '#fff', { r: 6 * z, k: '#16283c', w: 1.6 * z })}${T(x + w / 2, y + 24 * z, S.key, { s: 19 * z, m: 1, b: 1 })}`; };
+const SHAPE = { uno: q => g([q[0] + K.UNO[0], q[1] + K.UNO[1]], UNO), btn: (q, p, S) => key(q, S && S.press === p.b), res: (q, p) => D.res(q[0], q[1], p.v), led: (q, p, S, lit) => led(q, p.rot, lit && lit.includes(p.p)) };
+function layers(S) {
+  if (S.scr !== 'editor') return base(S);
+  const Q = base({ ...S, parts: [], wires: [], wip: null, drag: null, flow: null, tags: false, badge: false, selP: null }), lit = S.sim != null ? at(S.sim).on : [], pt = t => S.parts.filter(p => p.t === t).map(p => SHAPE[t](p.q, p, S, lit)).join('');
+  return { bg: Q.bg, boards: pt('uno'), parts: S.wires.map(k => D.line(WIRES[k].p, WIRES[k].c, 2.4)).join('') + (S.wip ? D.line([...S.wip.p, [S.x, S.y]], S.wip.c, 2.4) : '') + pt('res') + pt('btn') + pt('led') + over(S),
+    drag: S.drag ? `<g opacity=".85">${SHAPE[S.drag.t]([S.x, S.y + (S.drag.t === 'res' ? -20 : 0)], S.drag)}</g>` : '', ui: Q.ui, top: Q.top + (S.key ? keycap(S) : '') };
+}
+Object.assign(TK, { use, layers, ring: { P2, O, WIRES } });
+})(typeof window === 'undefined' ? globalThis : window);
+
+// Tinkercad 動畫共用：動作函式和每個專案都一樣的步驟。動作 = {d 毫秒, i(S) 起始值, f(S,p,c)}，p=1 就是做完的樣子，所以可以跳到任何一步。
+(function (G) {
+const { R, mid, hole, PIN, X, ROW, LY, at } = G.TK, led = pin => G.TK.LEDS.find(l => l.pin === pin);
+const ease = p => p < .5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2;
+const FULL = [0, 0, 1000], WORK = [22, 168, 580], NEAR = [225, 215, 350];
+const wait = d => ({ d, f() {} });
+const set = o => ({ d: 0, f(S) { Object.assign(S, typeof o === 'function' ? o(S) : o); } });
+const mv = k => { const [x, y] = mid(k); return { to: [x, y], d: S => Math.min(1100, 380 + Math.hypot(x - S.x, y - S.y) * 1.2), i: S => [S.x, S.y], f(S, p, c) { const q = ease(p); S.x = c[0] + (x - c[0]) * q; S.y = c[1] + (y - c[1]) * q; S.fo = [S.x, S.y]; } }; };
+const click = (o, k) => [{ k, d: 420, f(S, p) { S.click = p < 1 ? Math.max(p, .02) : 0; } }, ...(o ? [set(o)] : [])];
+const tap = (k, o) => [mv(k), ...click(o, k)];                    // 移過去再點
+const box = (b, label, d = 1900, up) => { const r = Array.isArray(b) ? b : R[b]; return [set({ box: [...r, label, up], fo: mid(r) }), wait(d), set({ box: null })]; };
+const cam = (x, y, w) => [set({ cam: [x, y, w] }), wait(450)];
+const type = (key, text, ms) => ({ d: ms, f(S, p) { S[key] = text.slice(0, Math.round(text.length * p)); } });
+const code = (from, text, ms) => ({ d: ms, f(S, p) { S.code = from + text.slice(0, Math.round(text.length * p)); const L = S.code.split('\n'); S.fo = [700, LY(L.length - 1)]; } });
+const place = (pick, x, y, part, drag) => [...tap('p_' + pick, { pick, drag: { t: pick, ...drag } }), ...(pick === 'led' || pick === 'res' ? [set({ cam: NEAR })] : []), mv([x, y]), ...click(S => ({ pick: null, drag: null, parts: [...S.parts, part] })), wait(700), set({ cam: FULL }), wait(300)];
+const recolor = (c, name) => S => ({ parts: S.parts.map(p => p.c === c && p.t === 'led' ? { ...p, color: name } : p), prop: { ...S.prop, val: name, open: false } });
+const wire = id => { const w = G.TK.WIRES[id], P = w.p, a = [...tap(P[0], { wip: { p: [P[0]], c: w.c } })]; for (let i = 1; i < P.length - 1; i++) a.push(mv(P[i]), ...click(S => ({ wip: { ...S.wip, p: [...S.wip.p, P[i]] } }))); return [...a, mv(P[P.length - 1]), ...click(S => ({ wip: null, wires: [...S.wires, id] }))]; };
+const pickColor = c => [...tap('swatch', { pal: true }), ...tap('c_' + c, { color: c, pal: false })];
+
+const DEFAULT = `// C++ code
+//
+void setup()
+{
+  pinMode(LED_BUILTIN, OUTPUT);
+}
+
+void loop()
+{
+  digitalWrite(LED_BUILTIN, HIGH);
+  delay(1000);
+  digitalWrite(LED_BUILTIN, LOW);
+  delay(1000);
+}`;
+const init = () => ({ scr: 'blank', url: '', x: 500, y: 380, fo: [500, 330], click: 0, cam: FULL, box: null, menu: false, title: 'Brave Allis', editT: false, panel: 'parts', mode: '圖塊', code: DEFAULT, selAll: false, lines: [], color: '綠色', pal: false, parts: [], wires: [], wip: null, drag: null, pick: null, prop: null, bb: null, flow: null, sim: null, plan: null, selP: null, tags: false, badge: false, real: false });
+
+const CH = ['登入', '建立電路', '放零件', '拉線', '寫程式', '模擬'];
+const ledAt = (l, recolored) => [...place('led', X(l.c), ROW.I, { t: 'led', c: l.c, color: '紅色' }), ...(recolored ? [set({ prop: { t: 'led', val: '紅色' } }), ...tap('prop1', S => ({ prop: { ...S.prop, open: true } })), ...tap('o_' + l.color, recolor(l.c, l.color)), wait(500), set({ prop: null })] : [])];
+const pasteRes = c => [...tap('paste', { drag: { t: 'res', v: 220 } }), set({ cam: NEAR }), mv([X(c), ROW.D]), ...click(S => ({ drag: null, parts: [...S.parts, { t: 'res', c, v: 220 }] })), wait(600), set({ cam: FULL }), wait(300)];
+const sig = (pin, pick = true) => [...(pick ? pickColor(led(pin).color) : []), ...cam(...WORK), ...wire(pin), wait(500), ...cam(...FULL)];
+const show = (d, from, to, f) => ({ d, f(S, p) { S.plan = from + (to - from) * p; if (f) S.fo = p < f ? [255, 285] : [735, 285]; } });
+const stage = (C, n, c, ms, from, to) => [...(c ? [set({ cam: c }), wait(400)] : []), code(C.slice(0, n).join(''), C[n], ms), set({ lines: Array.from({ length: to - from + 1 }, (_, i) => from + i), fo: [700, LY(from + 1)] }), wait(1900), set({ lines: [] })];
+const COMMON = title => ({
+open: { c: 0, t: '打開 Tinkercad 網站', a: '打開瀏覽器，在上面的網址列輸入 <b>tinkercad.com</b>，按 Enter。', w: 'Tinkercad 是免費的線上電路模擬器。零件和線都在網頁上操作，不用安裝，接錯了也不會燒壞。', acts: () => [...tap('url'), type('url', 'tinkercad.com', 1300), wait(400), set({ scr: 'home' }), wait(900)] },
+login: { c: 0, t: '按「登入」', a: '按右上角的「<b>登入</b>」。', w: '登入之後作品才會存起來，下次換一台電腦也能繼續做。', acts: () => [...box('login', '登入在這裡', 1500), ...tap('login', { scr: 'login', url: 'tinkercad.com/login' }), wait(700)] },
+personal: { c: 0, t: '選「個人帳戶」', a: '按最下面的「<b>個人帳戶</b>」。如果老師有給課程代碼，改按「擁有課程代碼的學生」。', w: '這兩種都可以做電路。用課程代碼的話，老師看得到你的作品。', acts: () => [...box([404, 252, 192, 28], '有課程代碼按這個', 1800, 'up'), ...box('personal', '沒有代碼按這個', 1600), ...tap('personal', { scr: 'account' }), wait(600)] },
+google: { c: 0, t: '用 Google 帳號登入', a: '按「<b>使用 Google 登入</b>」，選你的帳號，照畫面輸入密碼。', w: '第一次使用時，可能會問你的國家和生日，照實填就好。用學校的電腦，下課記得登出。', acts: () => [...tap('google', { scr: 'goog', url: 'Google 登入' }), mv([640, 440]), wait(1700), ...tap([610, 293]), wait(500), set({ scr: 'dash', url: 'tinkercad.com/dashboard' }), wait(700)] },
+dash: { c: 1, t: '認識「您的設計」', a: '登入後會看到「<b>您的設計</b>」。以前做過的作品都在這裡。', w: '上面可以切換 3D、電路和程式碼區塊。我們要做的是「電路」。', acts: () => [mv([560, 420]), ...box([150, 176, 670, 112], '你的作品都放在這裡', 2200), ...box([288, 140, 40, 22], '電路', 1500)] },
+create: { c: 1, t: '按「＋ 建立」，選「電路」', a: '按右上角藍色的「<b>＋ 建立</b>」，再選「<b>電路</b>」。', w: '不要選到「3D 設計」，那是畫立體模型用的，裡面沒有 Arduino。', acts: () => [...tap('create', { menu: true }), wait(500), ...tap('mCircuit', { menu: false, scr: 'editor', url: 'tinkercad.com/things/…/editel' }), wait(800)] },
+editor: { c: 1, t: '認識電路編輯畫面', a: '中間空白的地方是<b>工作區</b>，右邊是<b>元件</b>，上面有<b>程式碼</b>和<b>開始模擬</b>。', w: '做專案的順序就是：從右邊拿零件，放到中間接線，再寫程式，最後按開始模擬。', acts: () => [...box([8, 114, 780, 470], '工作區：在這裡接電路', 2100, 'in'), ...box([806, 112, 186, 480], '元件：從這裡拿零件', 2100, 'in'), ...box('code', '寫程式', 1600), ...box('sim', '測試電路', 1600)] },
+name: { c: 1, t: '幫專案取名字', a: '點左上角的英文名字，改成「<b>' + title + '</b>」。', w: 'Tinkercad 會自動取一個英文名字。自己改名，之後才找得到。', acts: () => [...tap('title', { editT: true, title: '' }), type('title', title, 1500), wait(300), ...tap([420, 330], { editT: false })] },
+uno: { c: 2, t: '放 Arduino Uno', a: '在右邊點一下「<b>Arduino Uno R3</b>」，移到工作區左邊，再點一下放下。', w: '零件會跟著游標走，不用按住滑鼠。放錯了，點它一下再按鍵盤的 Delete 刪掉。', acts: () => [...place('uno', 112, 350, { t: 'uno' }), wait(500)] },
+bb: { c: 2, t: '放麵包板', a: '點「<b>小型電路試驗板</b>」，放到 Arduino 右邊。', w: '電路試驗板就是麵包板。零件和線插在洞裡就會通電，不用焊接。', acts: () => [...place('bb', 405, 336, { t: 'bb' }), wait(500)] },
+inside: { c: 2, t: '麵包板裡面怎麼相連', a: '中間的洞，<b>直的 5 個</b>是相通的。上下兩排長的 <b>− 和 +</b>，<b>橫的</b>整排相通。', w: '中間那條溝把上下分開，所以上面的 A～E 和下面的 F～J 不相通。這是接線最重要的觀念。', acts: () => [...cam(225, 205, 360), mv([470, 338]), set({ bb: 'col', fo: [330, 330] }), ...box([265, 274, 11, 52], '直的 5 個相通', 2600), set({ bb: 'rail', fo: [400, 260] }), ...box([264, 239, 292, 22], '− 和 + 橫的相通', 2600), set({ bb: null }), ...box([262, 331, 300, 8], '這條溝上下不通', 2200), ...cam(...FULL)] },
+poles: { c: 2, t: 'LED 有分正負', a: '<b>彎的那隻腳</b>（右邊）是正極，直的那隻腳（左邊）是負極。', w: '電流只能從正極流到負極。真的 LED 是用長短分：長腳是正極，短腳是負極。', acts: () => [...cam(220, 325, 150), mv([346, 372]), ...box([297, 369, 6, 13], '正極', 2300), ...box([287, 369, 6, 13], '負極', 2300), ...cam(...FULL)] },
+res: { c: 2, t: '放電阻，改成 220 Ω', a: '點「<b>電阻</b>」，上面插在 <b>D5</b>，下面插在 <b>F5</b>，跨過中間的溝。再把數值改成 <b>220</b>，單位改成 <b>Ω</b>。', w: '預設是 1 kΩ，也就是 1000 Ω，燈會比較暗。單位很容易忘記改，220 kΩ 的話燈幾乎不會亮。', acts: () => [...place('res', X(5), ROW.D, { t: 'res', c: 5, v: 1000 }), set({ prop: { t: 'res', val: '1', unit: 'kΩ' } }), wait(500), ...tap([707, 148], S => ({ prop: { ...S.prop, edit: true, val: '' } })), { d: 800, f(S, p) { S.prop = { ...S.prop, val: '220'.slice(0, Math.round(3 * p)) }; } }, ...tap('unit', S => ({ prop: { ...S.prop, edit: false, open: true } })), ...tap('u_Ω', S => ({ prop: { ...S.prop, open: false, unit: 'Ω' }, parts: S.parts.map(p => p.t === 'res' ? { ...p, v: 220 } : p) })), ...box([666, 137, 124, 22], '220 Ω', 1500), set({ prop: null }), ...cam(230, 290, 150), mv([346, 330]), ...box([295, 306, 10, 48], '跨過中間的溝', 2200), ...cam(...FULL)] },
+res2: { c: 2, t: '複製另外兩個電阻', a: '點一下電阻，按「<b>複製</b>」再按「<b>貼上</b>」，放到 <b>D9</b> 和 <b>D13</b>。鍵盤 Ctrl+C、Ctrl+V 也可以。', w: '用複製的，220 Ω 也會一起複製，不用再改一次。每顆 LED 都要有自己的電阻，保護它不被太大的電流燒壞。', acts: () => [...tap([300, 330]), ...box([293, 306, 14, 48], '先點它', 900), ...tap('copy'), ...pasteRes(9), ...pasteRes(13)] },
+black: { c: 3, t: '選線的顏色', a: '點上面的<b>顏色方塊</b>，選<b>黑色</b>。', w: '線的顏色不影響電路，但是黑色固定用來接 GND（負極），檢查時會快很多。', acts: () => [...pickColor('黑色'), wait(500)] },
+gnd: { c: 3, t: '第一條線：GND 接到 −', a: '點 Arduino <b>左邊的 GND</b>，從板子下面繞過去，最後點麵包板<b>下面</b>的 <b>−</b> 排。移動時在空白處點一下，線就會轉彎。', w: '拉線就是「點起點、點終點」。Uno 上有三個 GND，裡面都相通，接哪一個都可以。用左邊的，等一下就不會和其他線交叉。拉錯了，點線再按 Delete。', acts: () => [...cam(...WORK), ...wire('gnd'), wait(700), ...cam(...FULL)] },
+cath: { c: 3, t: '六顆 LED 的負極接到 −', a: '從 <b>J4、J8、J12、J18、J22、J26</b> 各拉一條黑線，到正下方的 <b>−</b> 排。', w: 'J4 和 LED 負極的 I4 在同一直排，裡面相通，所以接 J4 就等於接到 LED 的負極。整條 − 排都是 GND，六顆燈可以共用。', acts: () => [...cam(225, 300, 350), ...G.TK.LEDS.flatMap(l => wire('k' + l.pin)), wait(500), ...cam(...FULL)] },
+code: { c: 4, t: '打開程式碼', a: '按上面的「<b>程式碼</b>」。', w: 'Tinkercad 一開始給的是積木（圖塊）。我們要學的是文字程式，和真的 Arduino 寫法一樣。', acts: () => [...tap('code', { panel: 'code' }), wait(1200)] },
+text: { c: 4, t: '從「圖塊」換成「文字」', a: '點「<b>圖塊</b>」，選「<b>文字</b>」。如果出現確認的視窗，按「繼續」。', w: '換成文字之後，原本的積木會消失，這是正常的。', acts: () => [...tap('mode', { menu: true }), wait(400), ...tap('mText', { menu: false, mode: '文字' }), wait(1000)] },
+clear: { c: 4, t: '清掉原本的程式', a: '點一下程式的地方，按 <b>Ctrl+A</b> 全選，再按 <b>Delete</b>。', w: '原本的程式是讓板子上的小燈閃爍，我們不需要。', acts: () => [...tap([760, 300]), mv([930, 560]), set({ selAll: true }), wait(1300), set({ selAll: false, code: '' }), wait(500)] },
+start: { c: 5, t: '按「開始模擬」', a: '按上面的「<b>開始模擬</b>」。', w: '按下去就像幫 Arduino 接上電源。程式有打錯字的話，這時會出現錯誤訊息。', acts: () => [...tap('sim', { sim: 0 }), { d: 1500, f(S, p) { S.sim = p * 1500 * G.TK.rate; S.lines = [at(S.sim).line]; } }] },
+stop: { c: 5, t: '停止模擬，再修改', a: '要改電路或程式，先按「<b>停止模擬</b>」。', w: '模擬的時候不能改。作品會自動存檔，下次在「您的設計」就找得到。', acts: () => [...tap('sim', { sim: null, lines: [] }), wait(700), ...box('title', '自動存在這個名字', 1800)] }
+});
+const run = (S, a) => { const c = a.i && a.i(S); a.f(S, 1, c); };
+function finish(STEPS, PROGRAM, init0 = init, CH0 = CH) {
+  STEPS.forEach(s => s.acts = s.acts().flat(9));
+  const stateAt = n => { const S = init0(); for (let i = 0; i < n; i++) STEPS[i].acts.forEach(a => run(S, a)); return S; };
+  Object.assign(G.TK, { CH: CH0, STEPS, PROGRAM, init: init0, run, stateAt });
+}
+// 旁白文字：「怎麼做」＋「為什麼」，tts.py、build.js 和測試都用這個
+G.TK.plain = s => (s.a + s.w).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+G.TK.kit = { ease, type, FULL, WORK, NEAR, wait, set, mv, click, tap, box, cam, code, place, recolor, wire, pickColor, ledAt, pasteRes, sig, show, stage, COMMON, finish };
+})(typeof window === 'undefined' ? globalThis : window);
+
+// 電子輪盤：亮燈順序、示意圖、程式。單元 4 範例 4 的升級版：18 顆燈、兩個按鈕，20 支腳全部用到。
+(function (G) {
+const { T, B, at } = G.TK, K = G.WRG, PINS = K.PINS, LEDS = PINS.map(pin => ({ pin, color: '紅色', dir: K.nameOf(pin) + ' 腳' }));
+// 動畫固定示範兩次：正轉 41 格、反轉 47 格。每格等多久和程式的算法一樣。
+const SPIN = [41, 47], IDLE = 2000, PHASE = [], L = { idle: 13, wait: 29 }, T0 = [];
+let pos = 2, sum = 0; const add = (d, line, name, rep) => { PHASE.push([d, [pos], line, name, { pos, ...rep }]); sum += d; };
+const waits = n => { let w = 20; return Array.from({ length: n }, (_, k) => { const i = n - k; if (i <= 18) w += 15; return [i, w]; }); };
+add(IDLE, L.idle, '停', { i: 0, wait: 0 });
+SPIN.forEach((n, q) => { const dir = q ? 1 : -1; T0.push(sum); for (const [i, w] of waits(n)) { pos += dir; if (pos > 19) pos = 2; if (pos < 2) pos = 19; add(w, L.wait, q ? '反轉' : '正轉', { i, wait: w }); } T0.push(sum); add(IDLE, L.idle, '停', { i: 0, wait: 0 }); });
+// 示意圖：一圈燈和轉動方向
+const xy = (p, r) => { const a = K.ang(p) * Math.PI / 180; return [150 + r * Math.cos(a), 150 + r * Math.sin(a)]; };
+const wheel = (x, y, k, on, mid, dir, ghost) => `<svg x="${x}" y="${y}" width="${300 * k}" height="${300 * k}" viewBox="0 0 300 300"><circle cx="150" cy="150" r="148" fill="#22313f"/>${PINS.map(p => { const [cx, cy] = xy(p, 122), [tx, ty] = xy(p, 94), o = on.includes(p), h = ghost && ghost.includes(p); return `${o ? `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="21" fill="#ff5146" opacity=".4"/>` : ''}<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="12" fill="${o ? '#ff5146' : h ? '#a8453d' : '#5e2a27'}" stroke="${o ? '#fff' : '#0f1a24'}"/>${T(+tx.toFixed(1), +(ty + 5).toFixed(1), K.nameOf(p), { s: 13, m: 1, f: '#cfe0ee', b: o })}`; }).join('')}
+  ${dir ? `<g transform="${dir < 0 ? '' : 'translate(300 0) scale(-1 1)'}" fill="none" stroke="#ffb020" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M101 128A54 54 0 0 1 199 128M203 108L200 130L179 123"/></g>` : ''}${T(150, 172, mid, { s: 22, m: 1, b: 1, f: '#fff' })}</svg>`;
+const bg = '<rect width="1000" height="600" fill="#f3f6f8"/>', head = s => T(50, 80, s, { s: 28, b: 1, f: '#1f3a5f' });
+const line = (y, a, f) => T(500, y, a, { s: 20, f });
+const VIEW = {
+  demo(t) { const o = at(t), run = o.name !== '停'; return `${bg}${head('電子輪盤')}${wheel(50, 110, 1.4, o.on, run ? o.name : '停在 ' + K.nameOf(o.rep.pos), run ? (o.name === '正轉' ? -1 : 1) : 0)}
+    ${[['正轉', '#1c9a3a', '順時針跑'], ['反轉', '#2b46c8', '逆時針跑']].map(([n, c, s], i) => { const on = o.name === n, y = 130 + i * 92; return B([530, y, 400, 74], on ? '#fff1d0' : '#fff', { r: 10, k: on ? '#e09a00' : '#d5dee6', w: on ? 3 : 1 }) + `<circle cx="572" cy="${y + 37}" r="${on ? 17 : 21}" fill="${c}"/>` + T(612, y + 45, `按「${n}」：${s}`, { s: 21, b: 1 }); }).join('')}
+    ${T(530, 360, '一開始很快，最後一圈越來越慢', { s: 19 })}${T(530, 396, '停在哪一顆是隨機的', { s: 19 })}${T(530, 452, '18 顆 LED ＋ 2 個按鈕 ＝ 20 支腳全部用到', { s: 19, b: 1, f: '#00747c' })}`; },
+  pins(q) { const n = Math.min(20, Math.floor(q * 24)); return `${bg}${head('20 支腳怎麼分配')}${Array.from({ length: 20 }, (_, i) => { const x = 60 + (i % 10) * 89, y = 130 + Math.floor(i / 10) * 150, on = i < n, c = i < 2 ? '#2b6a9b' : '#c9291f'; return B([x, y, 78, 104], on ? c : '#e3e9ee', { r: 8 }) + T(x + 39, y + 40, i, { s: 28, m: 1, b: 1, f: on ? '#fff' : '#8b949c' }) + T(x + 39, y + 64, i >= 14 ? '（A' + (i - 14) + '）' : ' ', { s: 15, m: 1, f: on ? '#fff' : '#8b949c' }) + T(x + 39, y + 90, i === 0 ? '正轉' : i === 1 ? '反轉' : 'LED', { s: 16, m: 1, b: 1, f: on ? '#fff' : '#8b949c' }); }).join('')}${T(60, 470, '藍色：按鈕，2 支', { s: 19, b: 1, f: '#2b6a9b' })}${T(300, 470, '紅色：LED，18 支', { s: 19, b: 1, f: '#c9291f' })}${T(560, 470, 'A0 到 A5 就是第 14 到 19 腳', { s: 19, b: 1 })}`; },
+  slow(q) { const W = waits(26), k = Math.min(25, Math.floor(q * 26)); return `${bg}${head('最後一圈越轉越慢')}<path d="M60 440H940" stroke="#53657a" stroke-width="2"/>${W.map(([i, w], j) => { const x = 64 + j * 33.6, h = w * .95; return `<rect x="${x.toFixed(1)}" y="${(440 - h).toFixed(1)}" width="27" height="${h.toFixed(1)}" rx="3" fill="${j === k ? '#e0261c' : j < k ? (i > 18 ? '#2b6a9b' : '#e09a00') : '#d5dee6'}"/>` + (i === 18 || i === 1 || i === 26 || i === 10 ? T(+(x + 13).toFixed(1), 462, i, { s: 14, m: 1 }) : ''); }).join('')}${T(500, 490, '還剩幾格（i）', { s: 16, m: 1, f: '#53657a' })}${T(64, 392, '還剩超過 18 格', { s: 17, b: 1, f: '#2b6a9b' })}${T(64, 132, `還剩 ${W[k][0]} 格，這一格等 ${W[k][1]} 毫秒`, { s: 24, b: 1 })}${T(64, 168, W[k][0] > 18 ? '固定等 20 毫秒' : '每走一格，多等 15 毫秒', { s: 18, f: '#53657a' })}`; },
+  rand(q) { const r = Math.min(17, Math.floor(q * 18)), end = (p => p < 2 ? p + 18 : p)(2 - r); return `${bg}${head('為什麼停的位置是隨機的')}${wheel(50, 110, 1.4, [end], '多走 ' + r, -1, Array.from({ length: r }, (_, i) => (2 - i < 2 ? 20 - i : 2 - i)))}${line(150, '36 格 ＝ 剛好轉兩圈，回到原來的燈')}${line(190, 'random(18) ＝ 0 到 17，抽到一個數字')}${B([500, 226, 430, 62], '#fff1d0', { r: 10, k: '#e09a00', w: 2 })}${T(715, 265, `36 ＋ ${r} ＝ ${36 + r} 格，停在 ${K.nameOf(end)}`, { s: 22, m: 1, b: 1 })}${line(340, '抽到 0：停在原來那一顆')}${line(376, '抽到 17：停在前一顆')}${line(436, '18 個數字對到 18 顆燈，', '#00747c')}${line(468, '每一顆被停到的機會都一樣', '#00747c')}`; },
+  wrap(q) { const d = q < .5 ? 1 : -1, s = d > 0 ? [17, 18, 19, 2, 3] : [4, 3, 2, 19, 18], k = Math.min(4, Math.floor((q * 2 % 1) * 5)); return `${bg}${head('圓形沒有頭尾，號碼有')}${wheel(50, 110, 1.4, [s[k]], 'pos = ' + s[k], d)}${line(160, d > 0 ? '號碼變大：pos = pos + 1' : '號碼變小：pos = pos - 1')}${s.map((p, i) => B([500 + i * 88, 196, 78, 60], i === k ? '#e0261c' : '#fff', { r: 8, k: '#c4d0da' }) + T(539 + i * 88, 235, p, { s: 24, m: 1, b: 1, f: i === k ? '#fff' : '#16283c' })).join('')}${B([500, 290, 430, 60], '#fff1d0', { r: 10, k: '#e09a00', w: 2 })}${T(715, 328, d > 0 ? '超過 19，就回到 2' : '小於 2，就跳到 19', { s: 22, m: 1, b: 1 })}${line(400, d > 0 ? 'if (pos > 19) pos = 2;' : 'if (pos < 2) pos = 19;')}`; }
+};
+const plan = (t, S) => VIEW[S.pk || 'demo'](t);
+const C = [`int pos = 2;   // 現在亮的腳位
+
+void setup() {
+  pinMode(0, INPUT_PULLUP);   // 正轉按鈕
+  pinMode(1, INPUT_PULLUP);   // 反轉按鈕
+  for (int pin = 2; pin <= 19; pin++) {
+    pinMode(pin, OUTPUT);
+  }
+  digitalWrite(pos, HIGH);
+}
+`, `
+void loop() {
+  if (digitalRead(0) == LOW) spin(-1);
+  if (digitalRead(1) == LOW) spin(1);
+}
+`, `
+// 轉一次：dir 是 -1 順時針，1 逆時針
+void spin(int dir) {
+  randomSeed(millis());
+  int steps = 36 + random(18);   // 兩圈，再多走 0～17 格
+  int wait = 20;
+`, `  for (int i = steps; i > 0; i--) {   // i：還剩幾格
+    digitalWrite(pos, LOW);
+    pos = pos + dir;
+    if (pos > 19) pos = 2;
+    if (pos < 2) pos = 19;
+    digitalWrite(pos, HIGH);
+    if (i <= 18) wait = wait + 15;   // 越轉越慢
+    delay(wait);
+  }
+}`];
+// 先讓燈一直往前走，會動了再改成按鈕控制
+const TRY = [`
+void loop() {
+  digitalWrite(pos, LOW);
+  pos = pos + 1;
+`, `  if (pos > 19) pos = 2;
+`, `  digitalWrite(pos, HIGH);
+  delay(100);
+}`];
+// 兩個平台共用的步驟文字
+const TXT = {
+  intro: { t: '先看要做什麼', a: '這是<b>電子輪盤</b>：18 顆 LED 圍成一圈。按「<b>正轉</b>」順時針跑，按「<b>反轉</b>」逆時針跑，越跑越慢，最後<b>隨機</b>停在一顆燈。', w: '就像夜市的轉盤。18 顆燈加上 2 個按鈕，剛好把 Arduino Uno 的 <b>20 支腳全部用完</b>。' },
+  pins: { t: '分配 20 支腳', a: '第 <b>0</b> 腳接正轉按鈕，第 <b>1</b> 腳接反轉按鈕，第 <b>2</b> 到 <b>19</b> 腳接 18 顆 LED。', w: '第 0、1 腳也是電腦上傳程式用的，接 LED 可能會害上傳失敗。改接按鈕就沒關係，上傳的時候不要按就好。因為這兩支腳已經用掉，這個程式<b>不能用 Serial</b>。' },
+  flow: { t: '檢查：電流怎麼走', a: '看第 13 腳這一路：<b>第 13 腳 → LED 正極 → LED 負極 → 灰線 → 電阻 → GND</b>。', w: '每顆燈都走同樣的路，只差從哪一支腳出發。程式把哪一支腳設成 <code>HIGH</code>，電就從那裡出來，那顆燈就亮。' },
+  prep: { t: '準備：pos 和 setup', a: '最上面先寫 <code>int pos = 2;</code>，用來記住<b>現在亮哪一支腳</b>。<code>setup</code> 裡，兩個按鈕設成 <code>INPUT_PULLUP</code>，第 2 到 19 腳用 <code>for</code> 設成 <code>OUTPUT</code>。', w: 'pos 寫在最外面，輪盤停下來也不會忘記停在哪裡，下次就從那裡繼續轉。<code>for</code> 可以一路跑到 19，就是因為 A0 到 A5 是第 14 到 19 腳。' },
+  one: { t: '讓燈走一格', a: '先寫簡單的 <code>loop</code>：關掉現在這顆，<code>pos</code> 加 1，再打開新的那顆，等 0.1 秒。', w: '「走一格」就是這三個動作：<b>關舊的、換號碼、開新的</b>。順序不能換，先換號碼的話，舊的那顆就沒有人去關了。' },
+  wrap: { t: '把頭尾接起來', a: '在換號碼的下面，補一行 <code>if (pos &gt; 19) pos = 2;</code>。', w: '燈排成圓形，<b>號碼卻有頭有尾</b>。pos 變成 20 的時候已經沒有燈了，要馬上拉回 2。反過來走的時候也一樣，小於 2 就要跳到 19。<code>if</code> 後面只做一件事，可以不用大括號。' },
+  dir: { t: '正轉和反轉只差正負號', a: '把 <code>pos + 1</code> 的 1 換成變數 <code>dir</code>。<code>dir</code> 是 <b>1</b>，號碼變大，<b>逆時針</b>。<code>dir</code> 是 <b>-1</b>，號碼變小，<b>順時針</b>。', w: '加 -1 就是減 1，所以同一行程式兩個方向都能用，不必寫兩份。我們把順時針叫做正轉，所以正轉是 -1，反轉是 1。' },
+  loop: { t: 'loop 只負責看按鈕', a: '把剛才的 <code>loop</code> 刪掉，改成兩行：第 0 腳是 <code>LOW</code> 就 <code>spin(-1)</code>，第 1 腳是 <code>LOW</code> 就 <code>spin(1)</code>。', w: '<code>spin</code> 是我們自己取名的副程式，意思是「轉一次」。小括號裡的數字會交給 <code>dir</code>。這樣 <code>loop</code> 很短，一看就懂。' },
+  spin: { t: 'spin：先決定走幾格', a: '接著寫 <code>void spin(int dir)</code>。<code>steps</code> 是總共走幾格，<code>wait</code> 是每格等多久，一開始是 20 毫秒。', w: '<code>randomSeed(millis())</code> 是用<b>按下按鈕的時間</b>當種子。沒有人每次都在同一毫秒按，所以每次結果都不同。以前會讀沒接東西的類比腳，現在 20 支腳都用掉了，就改用時間。' },
+  rand: { t: '為什麼是 36 加亂數', a: '<code>random(18)</code> 會抽出 <b>0 到 17</b> 的一個數字。<b>36 格剛好是兩圈</b>，再多走抽到的格數。', w: '先轉滿兩圈才有輪盤的感覺。多走 0 到 17 格，剛好對到 18 顆燈，所以每顆燈被停到的機會都一樣，很公平。' },
+  steps: { t: '用 for 一格一格走', a: '寫 <code>for</code>，<code>i</code> 從 <code>steps</code> 開始倒數，代表<b>還剩幾格</b>。裡面就是剛才的走一格，再加上 <code>dir</code> 和兩個方向的頭尾。', w: '倒著數的好處是，不管總共走幾格，看 <code>i</code> 就知道還剩多少，要在最後一圈減速就很簡單。最後不要忘記兩個右大括號。' },
+  slow: { t: '越轉越慢', a: '<code>if (i &lt;= 18) wait = wait + 15;</code> 意思是：剩下最後 18 格，每走一格就<b>多等 15 毫秒</b>。', w: '前面每格只等 20 毫秒，快到像一圈光。最後一圈從 35 毫秒，慢慢增加到 290 毫秒，看起來就像真的輪盤被摩擦力拖慢。' }
+};
+G.PJ = { LEDS, PHASE, T0, SPIN, waits, plan, C, TRY, L, TXT };
+})(typeof window === 'undefined' ? globalThis : window);
+
+// 專案：Tinkercad 版電子輪盤，正轉、反轉、20 支腳全部用到（產生 學生版/tinkercad-wheel.html）
+(function (G) {
+const TK = G.TK, K = G.WRG, { LY, at, R } = TK, { LEDS, PHASE, T0, plan, C, TRY, TXT } = G.PJ, { ease, FULL, wait, set, mv, click, tap, box, cam, code, pickColor, stage, COMMON, finish } = TK.kit, { P2, WIRES } = TK.ring, rq = P2(K.RES), PROGRAM = C.join('');
+TK.use({ key: 'tk-wheel-v1', leds: LEDS, phase: PHASE, plan, rate: 1, tight: true, opts: ['紅色', '黃色', '綠色', '藍色'], check: 'wheel' });
+const M = COMMON('電子輪盤'), view = (pk, d, a, b, fo) => [set({ pk }), { d, f(S, p) { S.plan = a + (b - a) * p; S.fo = fo || (p < .5 ? [255, 300] : [715, 300]); } }], end = set({ plan: null, pk: null });
+const near = (p, r) => { const [x, y] = P2(p); return [x - r, y - r, r * 2, r * 2]; }, area = (a, b) => [582, LY(a - 1) - 10.5, 330, LY(b - 1) - LY(a - 1) + 13], span = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const fly = (q, d) => ({ ...mv(q), d }), snap = (o, d = 160) => [{ d, f(S, p) { S.click = p < 1 ? Math.max(p, .02) : 0; } }, set(o)];   // 做過一次的動作，後面加快
+const press = (key, o, ms = 420) => [set({ key }), wait(ms), ...(o ? [set(o)] : []), wait(ms), set({ key: null })];
+// 從元件欄拿一個零件放到 q。res 的 q 是上面那隻腳，游標在正中間
+const put = (t, q, part) => [...tap('p_' + t, { pick: t, drag: { t, ...part } }), mv(t === 'res' ? [q[0], q[1] + 20] : q), ...click(S => ({ pick: null, drag: null, parts: [...S.parts, { t, q, ...part }] })), wait(400)];
+// 複製剛放好的 LED，貼到下一個位置，需要的話按 R 轉 30 度
+const spot = p => P2(K.M(p)), prev = p => p === 19 ? 2 : p + 1;
+const turnR = (p, ms) => ({ d: ms, i: S => S.parts.find(q => q.p === p).rot, f(S, u, r) { S.parts = S.parts.map(q => q.p === p ? { ...q, rot: r + 30 * ease(u) } : q); } });
+const copy = (p, slow) => { const r0 = K.rot(prev(p)), t = slow ? 330 : 90, turn = K.rot(p) !== r0; return [...press('Ctrl+C', null, t), ...press('Ctrl+V', S => ({ selP: null, drag: { t: 'led', rot: r0 } }), t), slow ? mv(spot(p)) : fly(spot(p), 300), ...(slow ? click : snap)(S => ({ drag: null, selP: p, parts: [...S.parts, { t: 'led', p, q: spot(p), rot: r0 }] })), ...(turn ? [wait(slow ? 300 : 60), set({ key: 'R' }), wait(slow ? 350 : 120), turnR(p, slow ? 450 : 200), wait(slow ? 350 : 80), set({ key: null })] : []), wait(slow ? 500 : 60)]; };
+// 拉一條線；quick 是做過一次之後的快速版
+const wire = (id, quick) => { const w = WIRES[id], P = w.p, go = q => quick ? fly(q, 210) : mv(q), hit = quick ? snap : click, a = [go(P[0]), ...hit({ wip: { p: [P[0]], c: w.c } })]; for (let i = 1; i < P.length - 1; i++) a.push(go(P[i]), ...hit(S => ({ wip: { ...S.wip, p: [...S.wip.p, P[i]] } }))); return [...a, go(P[P.length - 1]), ...hit(S => ({ wip: null, wires: [...S.wires, id] })), wait(quick ? 60 : 500)]; };
+const zone = (c, ...ids) => [set({ cam: c }), wait(450), ...ids.flatMap((p, i) => wire(String(p), i > 0)), wait(500), ...cam(...FULL)];
+const hold = (b, from, to, ms) => [...tap('btn' + b), { d: ms, f(S, q) { S.press = q < .12 ? b : null; S.badge = q < 1 && ms > 6000; S.sim = from + (to - from) * q; S.lines = ms > 6000 && q < 1 ? [at(S.sim).line] : []; S.fo = q < .5 ? [300, 240] : [420, 480]; } }];
+// 黑線跨過灰線的那一點
+const over = (() => { for (const [i, b] of WIRES.g0.p.entries()) for (const [j, d] of WIRES.c13.p.entries()) { if (!i || !j) continue; const a = WIRES.g0.p[i - 1], c = WIRES.c13.p[j - 1], X = (p, q) => p[0] * q[1] - p[1] * q[0], r = [b[0] - a[0], b[1] - a[1]], s = [d[0] - c[0], d[1] - c[1]], m = X(r, s), w = [c[0] - a[0], c[1] - a[1]], t = X(w, s) / m, u = X(w, r) / m; if (t > 0 && t < 1 && u > 0 && u < 1) return [a[0] + r[0] * t, a[1] + r[1] * t]; } })();
+const TOPS = [190, 106, 400], DOWN = [40, 360, 400];
+finish([
+{ c: 0, ...TXT.intro, acts: () => [set({ x: 960, y: 560 }), ...view(null, 14500, T0[0] - 1500, T0[2] + 5600), wait(300), end, set({ x: 500, y: 380, fo: [500, 330] })] },
+M.open, M.login, M.personal, M.google, M.dash, M.create, M.editor, M.name,
+{ c: 2, t: '把 Arduino 放在正中間', a: '在右邊點一下「<b>Arduino Uno R3</b>」，放在工作區的<b>正中間</b>。四周留一點空位，等一下要圍一圈燈。', w: '這次不用麵包板，線直接接在零件的腳上。空位不夠的話，滾動滑鼠滾輪可以縮小畫面，按住空白的地方拖曳可以移動畫面。', acts: () => [...put('uno', P2([0, 0])), wait(500)] },
+{ c: 2, t: '數一數有幾支腳', a: '右邊由下往上，是第 <b>0</b> 到 <b>13</b> 腳，一共 14 支。左邊下面是 <b>A0</b> 到 <b>A5</b>，一共 6 支。加起來就是 <b>20 支</b>。', w: 'A0 到 A5 平常用來讀類比訊號，其實也可以用 <code>digitalWrite</code> 控制燈。在程式裡，A0 就是第 <b>14</b> 腳，A5 就是第 <b>19</b> 腳，所以號碼從 0 到 19 是連續的。', acts: () => [...cam(140, 250, 330), mv([420, 480]), ...box([344, 299, 22, 136], '第 0 到 13 腳：14 支', 5200), ...box([235, 376, 26, 61], 'A0 到 A5：6 支', 5200), ...cam(...FULL)] },
+{ c: 2, ...TXT.pins, acts: () => [...view('pins', 9000, 0, 1, [300, 260]), wait(3500), end] },
+{ c: 2, t: '放第一顆 LED', a: '點「<b>LED</b>」，放在 Arduino 的<b>正左邊</b>，離遠一點，中間大約再放得下一塊 Arduino。這一顆等一下要接 <b>A3</b>。', w: '從左邊開始放最方便。LED 剛拿出來的時候，彎的腳在右邊，剛好朝向 Arduino，第一顆就不用轉方向。', acts: () => [...put('led', spot(17), { p: 17, rot: 0 }), wait(800)] },
+{ c: 2, t: '正極朝裡面，負極朝外面', a: '<b>彎的腳</b>是正極，要朝向<b>圓心</b>的 Arduino，等一下接腳位。<b>直的腳</b>是負極，要朝向<b>外面</b>。', w: '18 顆燈都照這個方向放。方向都一樣，檢查的時候看一眼，就知道有沒有放反。', acts: () => [...cam(60, 310, 210), mv([190, 420]), ...box(near(K.A(17), 3.5), '正極，朝圓心', 3800), ...box(near(K.C(17), 3.5), '負極，朝外面', 3800), ...cam(...FULL)] },
+{ c: 2, t: '複製、貼上、轉方向', a: '點那顆 LED，按 <b>Ctrl+C</b> 和 <b>Ctrl+V</b>，放在它的上方，這顆<b>不用轉</b>。再複製兩次，沿著圓往右上方放，每放好一顆就按一次 <b>R</b>。', w: '按 R 會順時針轉一點，大約 30 度，彎的腳就會繼續朝向圓心。每次都複製<b>剛放好的那一顆</b>，轉好的方向也會一起複製。', acts: () => [set({ cam: [40, 130, 430] }), ...tap(spot(17), { selP: 17 }), wait(300), ...[16, 15, 14].flatMap(p => copy(p, true)), wait(400), set({ selP: null }), ...cam(...FULL)] },
+{ c: 2, t: '順時針圍滿一圈', a: '照著「<b>不用轉、按 R、按 R</b>」的順序，順時針一直放，放滿 <b>18 顆</b>。', w: '第 6 顆在正上方，第 10、11 顆在最右邊，第 15 顆在正下方，用這幾顆對位置。圓形不用很準，燈會不會亮只看線怎麼接，和零件排得漂不漂亮沒有關係。', acts: () => [set({ selP: 14 }), ...[13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 19, 18].flatMap(p => copy(p)), wait(600), set({ selP: null })] },
+{ c: 2, t: '每顆燈的號碼', a: '一圈是 <b>360 度</b>，18 顆燈平分，每顆差 <b>20 度</b>。從最下面偏左的那顆開始，<b>逆時針</b>一顆接一顆，就是第 2 腳到第 19 腳。', w: 'Arduino 的腳位，右邊由下往上是第 2 到 13 腳，左邊由上往下是 A0 到 A5，也是逆時針。燈和腳位的順序一樣，線就不會打結。', acts: () => [{ d: 7500, f(S, p) { S.ang = p * 18.01; S.fo = P2(K.pol(180, K.ang(2 + Math.min(17, Math.floor(p * 18))))); } }, wait(1500), set({ ang: null, nums: true }), wait(6000), set({ nums: false })] },
+{ c: 2, t: '放一個電阻，改成 220 Ω', a: '點「<b>電阻</b>」，放在 Arduino 的左上方、圓圈裡面。數值改成 <b>220</b>，單位改成 <b>Ω</b>。', w: '預設是 1 kΩ，也就是 1000 Ω，燈會比較暗。單位很容易忘記改，220 kΩ 的話燈幾乎不會亮。', acts: () => [...put('res', rq, { v: 1000 }), set({ prop: { t: 'res', val: '1', unit: 'kΩ' } }), wait(500), ...tap([707, 148], S => ({ prop: { ...S.prop, edit: true, val: '' } })), { d: 800, f(S, p) { S.prop = { ...S.prop, val: '220'.slice(0, Math.round(3 * p)) }; } }, ...tap('unit', S => ({ prop: { ...S.prop, edit: false, open: true } })), ...tap('u_Ω', S => ({ prop: { ...S.prop, open: false, unit: 'Ω' }, parts: S.parts.map(p => p.t === 'res' ? { ...p, v: 220 } : p) })), ...box([666, 137, 124, 22], '220 Ω', 1500), set({ prop: null }), ...box('r220', '圓圈裡面', 1800)] },
+{ c: 2, t: '放兩個按鈕', a: '點「<b>按鈕</b>」，放在圓圈外面的左下角，旁邊再放一個。<b>左邊</b>的是正轉，<b>右邊</b>的是反轉。', w: '按鈕有四隻腳，裡面兩兩相連。我們只接<b>斜對角</b>的兩隻腳，這樣一定是不同邊，按下去才會接通。', acts: () => [...[0, 1].flatMap(b => put('btn', P2(K.BTN[b]), { b })), set({ cam: [30, 480, 200] }), wait(500), ...box(near(K.TR(0), 4), '右上', 2600, 'up'), ...box(near(K.BL(0), 4), '左下', 2600), set({ tags: true }), wait(1800), ...cam(...FULL)] },
+{ c: 3, t: '負極串成一圈', a: '線改成<b>灰色</b>。從第 2 腳那顆燈<b>直的腳</b>開始，拉到下一顆燈直的腳，逆時針一直串到 A5 那顆，一共 <b>17 條</b>。', w: '18 個負極串在一起，就等於接在同一點，這種接法叫做<b>共陰極</b>。線從燈的外面繞，才不會和等一下的綠線交叉。最後一顆不用接回第一顆，留一個缺口，讓按鈕的線通過。', acts: () => [...pickColor('灰色'), set({ cam: [140, 400, 330] }), wait(450), ...wire('c2'), ...wire('c3'), ...cam(...FULL), ...span(4, 18).flatMap(p => wire('c' + p, true)), wait(700)] },
+{ c: 3, t: '18 顆燈共用一個電阻', a: '再拉一條灰線，從第 13 腳那顆燈<b>直的腳</b>，接到<b>電阻上面</b>的腳。', w: '以前是一顆燈配一個電阻。輪盤<b>一次只亮一顆燈</b>，電流只會走一條路，所以共用一個就夠。如果同時亮兩顆以上，每顆都會變暗，那種作品就要一顆配一個。', acts: () => [set({ cam: [130, 106, 300] }), wait(450), ...wire('r1'), ...box('r220', '18 顆共用這一個', 3500), ...cam(...FULL)] },
+{ c: 3, t: '電阻接到 GND', a: '線改成<b>黑色</b>。從 Arduino 左邊的 <b>GND</b>，接到<b>電阻下面</b>的腳。', w: '左邊有兩個 GND，裡面相通。先用上面那個，下面那個等一下給按鈕用。這樣 18 顆燈的負極就都接到 GND 了。', acts: () => [...pickColor('黑色'), set({ cam: [130, 220, 260] }), wait(450), ...wire('r2'), wait(700), ...cam(...FULL)] },
+{ c: 3, t: '按鈕接到 GND', a: '從另一個 <b>GND</b> 拉一條黑線，往上繞到圓圈外面，再往下接到左邊按鈕的<b>左下腳</b>。接著從這隻腳，再拉一條到右邊按鈕的<b>左下腳</b>。', w: '黑線會從灰線上面跨過去，那裡<b>沒有相連</b>。線只有頭尾兩個點會接通，中間交叉沒有關係。', acts: () => [...wire('g0'), ...wire('g1'), ...cam(130, 106, 260), ...box([over[0] - 8, over[1] - 8, 16, 16], '只是跨過去，沒有相連', 3400), ...cam(...FULL)] },
+{ c: 3, t: '第一條綠線：第 2 腳', a: '線改成<b>綠色</b>。點 Arduino 第 <b>2</b> 腳，在空白處<b>點幾下轉彎</b>，最後點最下面偏左那顆燈<b>彎的腳</b>。', w: '拉線就是「點起點、點終點」，中間點空白處就會轉彎。拉錯了，點那條線再按 Delete。', acts: () => [...pickColor('綠色'), ...zone([170, 340, 400], 2)] },
+{ c: 3, t: '往右三顆：第 3、4、5 腳', a: '第 <b>3</b>、<b>4</b>、<b>5</b> 腳，照順序接到下面往右的三顆燈，都接<b>彎的腳</b>。', w: '外面的燈用外面的路，線一層包一層，就不會交叉。每接一條，就看一下有沒有跳過一顆。', acts: () => zone([210, 330, 400], 3, 4, 5) },
+{ c: 3, t: '右邊四顆：第 6、7、8、9 腳', a: '第 <b>6</b>、<b>7</b>、<b>8</b>、<b>9</b> 腳，接到右邊往上的四顆燈。', w: '腳位由下往上數，燈也是由下往上排，方向一樣，所以線都很短。', acts: () => zone([270, 210, 400], 6, 7, 8, 9) },
+{ c: 3, t: '上面四顆：第 10 到 13 腳', a: '第 <b>10</b>、<b>11</b>、<b>12</b>、<b>13</b> 腳，接到右上方往左的四顆燈。', w: '第 12 腳是正上方那顆，用它來對位置。第 13 腳的上面就是 GND，不要接錯格子。', acts: () => zone(TOPS, 10, 11, 12, 13) },
+{ c: 3, t: '左邊六顆：A0 到 A5', a: '換左邊。<b>A0</b> 接到左上方那顆燈，再來 <b>A1</b>、<b>A2</b>、<b>A3</b>、<b>A4</b>、<b>A5</b>，一路往下接。', w: 'A0 的上面有一小段空格，再過去是電源的腳位。接錯地方，那顆燈會一直亮著，或是都不亮。接完這六條，18 顆燈就都有自己的腳位了。', acts: () => zone([60, 170, 420], 14, 15, 16, 17, 18, 19) },
+{ c: 3, t: '兩個按鈕：第 0、1 腳', a: '第 <b>0</b> 腳接到左邊「<b>正轉</b>」按鈕的<b>右上腳</b>，第 <b>1</b> 腳接到右邊「<b>反轉</b>」按鈕的<b>右上腳</b>。', w: '兩條線都從 A5 和第 2 腳那兩顆燈的中間穿出去，就是灰線留下的缺口。20 條綠線接完，20 支腳都用上了。', acts: () => zone(DOWN, 0, 1) },
+{ c: 3, ...TXT.flow, acts: () => [...cam(130, 120, 330), mv([440, 300]), { d: 8000, f(S, p) { S.flow = p < 1 ? p * 2.5 : null; S.fo = [270, 230]; } }, ...cam(...FULL)] },
+M.code, M.text, M.clear,
+{ c: 4, ...TXT.prep, acts: () => [...cam(560, 120, 440), code('', C[0], 9000), set({ lines: [1] }), wait(1800), set({ lines: span(4, 5) }), wait(1800), set({ lines: span(6, 8) }), wait(1900), set({ lines: [] })] },
+{ c: 4, ...TXT.one, acts: () => [...cam(560, 150, 440), code(C[0], TRY[0] + TRY[2], 6500), set({ lines: span(13, 15), fo: [700, LY(14)] }), wait(2600), set({ lines: [] })] },
+{ c: 4, ...TXT.wrap, acts: () => [...cam(560, 150, 440), code(C[0] + TRY[0], TRY[1], 2600), set({ code: C[0] + TRY.join(''), lines: [15] }), wait(1800), set({ lines: [] }), ...cam(...FULL), ...view('wrap', 9500, 0, .999, [715, 300]), end] },
+{ c: 4, ...TXT.dir, acts: () => [...cam(560, 150, 440), ...box(area(14, 14), '1 換成 dir', 2600), ...cam(...FULL), set({ nums: true }), ...box([240, 300, 120, 30], 'dir = 1：2、3、4，逆時針', 4200, 'up'), ...box([240, 360, 120, 30], 'dir = -1：4、3、2，順時針', 4200), set({ nums: false })] },
+{ c: 4, ...TXT.loop, acts: () => [set({ cam: [560, 150, 440], lines: span(11, 18), fo: [700, LY(13)] }), wait(900), mv([900, LY(13)]), ...press('Delete', { lines: [], code: C[0] }), ...stage(C, 1, [560, 150, 440], 5500, 13, 14)] },
+{ c: 4, ...TXT.spin, acts: () => [...stage(C, 2, [560, 220, 440], 7500, 19, 21), set({ lines: [19], fo: [700, LY(18)] }), wait(2500), set({ lines: [] })] },
+{ c: 4, ...TXT.rand, acts: () => [...cam(...FULL), ...view('rand', 11000, 0, .999), wait(1500), end] },
+{ c: 4, ...TXT.steps, acts: () => [...stage(C, 3, [560, 336, 440], 9500, 22, 22), set({ lines: span(23, 27), fo: [700, LY(24)] }), wait(2600), set({ lines: [] })] },
+{ c: 4, ...TXT.slow, acts: () => [set({ cam: [560, 336, 440] }), wait(400), ...box(area(28, 29), '最後 18 格才會加', 2600, 'up'), ...cam(...FULL), ...view('slow', 11000, 0, .999, [600, 320]), wait(1200), end] },
+M.start,
+{ c: 5, t: '按正轉，看慢動作', a: '按<b>左邊</b>的按鈕。這裡放慢成真的速度的 <b>1/4</b>，圓圈右下角可以看到 <code>pos</code>、<code>i</code> 和 <code>wait</code> 一直在變。', w: '<code>i</code> 倒數到 18，<code>wait</code> 才開始變大。光點順時針走，經過第 2 腳就跳到 A5，也就是第 19 腳。慢動作、數字和按鈕下面的字是動畫加上去的，真的 Tinkercad 裡沒有。', acts: () => [...hold(0, T0[0] - 20, T0[1] + 200, 14500), wait(500)] },
+{ c: 5, t: '按反轉，看真的速度', a: '按<b>右邊</b>的按鈕。這就是真的速度，不到 4 秒就停下來。多按幾次，看看每次停在哪裡。', w: '轉的時候再按按鈕，不會有反應，因為程式正忙著做 <code>spin</code>。Tinkercad 在比較慢的電腦上，可能會轉得慢一點，看上面的「<b>模擬器時間</b>」，就知道程式裡過了幾秒。', acts: () => [...hold(1, T0[2] - 20, T0[3] + 1400, T0[3] + 1420 - T0[2]), wait(800)] },
+M.stop
+], PROGRAM);
+})(typeof window === 'undefined' ? globalThis : window);
+
+TK_VOICE = [{"f":"8598d5c112","d":19.86,"c":[[0,"這是電子輪盤：18 顆 LED 圍成一圈"],[4.25,"按「正轉」順時針跑，按「反轉」逆時針跑"],[7.81,"越跑越慢，最後隨機停在一顆燈"],[11.66,"就像夜市的轉盤"],[14.06,"18 顆燈加上 2 個按鈕"],[16.49,"剛好把 Arduino Uno 的 20 支腳全部用完"]]},{"f":"b84a758b6d","d":15.34,"c":[[0,"打開瀏覽器"],[1.45,"在上面的網址列輸入 tinkercad.com"],[4.4,"按 Enter"],[5.89,"Tinkercad 是免費的線上電路模擬器"],[9.74,"零件和線都在網頁上操作，不用安裝"],[13.53,"接錯了也不會燒壞"]]},{"f":"9a20d3a99d","d":7.66,"c":[[0,"按右上角的「登入」"],[2.27,"登入之後作品才會存起來"],[4.91,"下次換一台電腦也能繼續做"]]},{"f":"8de5057833","d":14.36,"c":[[0,"按最下面的「個人帳戶」"],[2.69,"如果老師有給課程代碼"],[5.09,"改按「擁有課程代碼的學生」"],[8.01,"這兩種都可以做電路"],[10.67,"用課程代碼的話，老師看得到你的作品"]]},{"f":"1795f4be9a","d":14.22,"c":[[0,"按「使用 Google 登入」，選你的帳號"],[2.97,"照畫面輸入密碼"],[5.32,"第一次使用時，可能會問你的國家和生日"],[9.22,"照實填就好"],[11.18,"用學校的電腦，下課記得登出"]]},{"f":"e27cbe703f","d":12.48,"c":[[0,"登入後會看到「您的設計」"],[2.92,"以前做過的作品都在這裡"],[5.95,"上面可以切換 3D、電路和程式碼區塊"],[10.56,"我們要做的是「電路」"]]},{"f":"ba412330ee","d":9.46,"c":[[0,"按右上角藍色的「＋ 建立」，再選「電路」"],[3.89,"不要選到「3D 設計」，那是畫立體模型用的"],[7.91,"裡面沒有 Arduino"]]},{"f":"0508d7774f","d":15.38,"c":[[0,"中間空白的地方是工作區，右邊是元件"],[4.06,"上面有程式碼和開始模擬"],[7.3,"做專案的順序就是：從右邊拿零件"],[10.83,"放到中間接線，再寫程式，最後按開始模擬"]]},{"f":"addda86803","d":10.6,"c":[[0,"點左上角的英文名字，改成「電子輪盤」"],[4.33,"Tinkercad 會自動取一個英文名字"],[7.85,"自己改名，之後才找得到"]]},{"f":"a281b0a753","d":21.51,"c":[[0,"在右邊點一下「Arduino Uno R3」"],[2.73,"放在工作區的正中間"],[5.49,"四周留一點空位，等一下要圍一圈燈"],[9.64,"這次不用麵包板，線直接接在零件的腳上"],[14.2,"空位不夠的話，滾動滑鼠滾輪可以縮小畫面"],[18.46,"按住空白的地方拖曳可以移動畫面"]]},{"f":"cb3272e57e","d":26.2,"c":[[0,"右邊由下往上，是第 0 到 13 腳"],[3.41,"一共 14 支"],[5.37,"左邊下面是 A0 到 A5，一共 6 支"],[9.51,"加起來就是 20 支"],[12.11,"A0 到 A5 平常用來讀類比訊號"],[15.15,"其實也可以用 digitalWrite 控制燈"],[18.4,"在程式裡，A0 就是第 14 腳"],[21.51,"A5 就是第 19 腳"],[23.26,"所以號碼從 0 到 19 是連續的"]]},{"f":"cc175111c2","d":22.2,"c":[[0,"第 0 腳接正轉按鈕，第 1 腳接反轉按鈕"],[3.77,"第 2 到 19 腳接 18 顆 LED"],[6.8,"第 0、1 腳也是電腦上傳程式用的"],[10.28,"接 LED 可能會害上傳失敗"],[13.18,"改接按鈕就沒關係，上傳的時候不要按就好"],[17.94,"因為這兩支腳已經用掉"],[20.2,"這個程式不能用 Serial"]]},{"f":"8a8bc1bb78","d":20.03,"c":[[0,"點「LED」"],[0.73,"放在 Arduino 的正左邊，離遠一點"],[3.99,"中間大約再放得下一塊 Arduino"],[7.27,"這一顆等一下要接 A3"],[10.09,"從左邊開始放最方便"],[12.97,"LED 剛拿出來的時候，彎的腳在右邊"],[16.35,"剛好朝向 Arduino"],[18.06,"第一顆就不用轉方向"]]},{"f":"cf956658f5","d":17.63,"c":[[0,"彎的腳是正極，要朝向圓心的 Arduino"],[3.58,"等一下接腳位"],[5.68,"直的腳是負極，要朝向外面"],[9.25,"18 顆燈都照這個方向放"],[12.48,"方向都一樣，檢查的時候看一眼"],[15.81,"就知道有沒有放反"]]},{"f":"0799d5d68c","d":24.34,"c":[[0,"點那顆 LED"],[1.22,"按 Ctrl+C 和 Ctrl+V"],[3.23,"放在它的上方，這顆不用轉"],[6.72,"再複製兩次，沿著圓往右上方放"],[10.04,"每放好一顆就按一次 R"],[12.83,"按 R 會順時針轉一點，大約 30 度"],[16.25,"彎的腳就會繼續朝向圓心"],[19.24,"每次都複製剛放好的那一顆"],[21.87,"轉好的方向也會一起複製"]]},{"f":"93348b92d1","d":22.07,"c":[[0,"照著「不用轉、按 R、按 R」的順序"],[3.26,"順時針一直放，放滿 18 顆"],[6.76,"第 6 顆在正上方"],[8.55,"第 10、11 顆在最右邊"],[11.04,"第 15 顆在正下方，用這幾顆對位置"],[15.27,"圓形不用很準，燈會不會亮只看線怎麼接"],[19.22,"和零件排得漂不漂亮沒有關係"]]},{"f":"e95333b50f","d":25.49,"c":[[0,"一圈是 360 度，18 顆燈平分"],[3.46,"每顆差 20 度"],[5.63,"從最下面偏左的那顆開始，逆時針一顆接一顆"],[10.1,"就是第 2 腳到第 19 腳"],[12.94,"Arduino 的腳位"],[14.48,"右邊由下往上是第 2 到 13 腳"],[17.42,"左邊由上往下是 A0 到 A5，也是逆時針"],[21.9,"燈和腳位的順序一樣，線就不會打結"]]},{"f":"be60226b99","d":19.3,"c":[[0,"點「電阻」，放在 Arduino 的左上方、圓圈裡面"],[4.88,"數值改成 220，單位改成 Ω"],[9.04,"預設是 1 kΩ，也就是 1000 Ω"],[12.18,"燈會比較暗"],[14.15,"單位很容易忘記改"],[16.04,"220 kΩ 的話燈幾乎不會亮"]]},{"f":"5ed0440e52","d":18.3,"c":[[0,"點「按鈕」，放在圓圈外面的左下角"],[3.22,"旁邊再放一個"],[5.31,"左邊的是正轉，右邊的是反轉"],[8.91,"按鈕有四隻腳，裡面兩兩相連"],[12.73,"我們只接斜對角的兩隻腳，這樣一定是不同邊"],[16.66,"按下去才會接通"]]},{"f":"7cb08e544e","d":28.2,"c":[[0,"線改成灰色"],[2.19,"從第 2 腳那顆燈直的腳開始"],[4.96,"拉到下一顆燈直的腳"],[6.87,"逆時針一直串到 A5 那顆，一共 17 條"],[11.23,"18 個負極串在一起，就等於接在同一點"],[15.19,"這種接法叫做共陰極"],[17.99,"線從燈的外面繞，才不會和等一下的綠線交叉"],[22.87,"最後一顆不用接回第一顆，留一個缺口"],[26.49,"讓按鈕的線通過"]]},{"f":"8712373864","d":21.68,"c":[[0,"再拉一條灰線，從第 13 腳那顆燈直的腳"],[3.91,"接到電阻上面的腳"],[6.39,"以前是一顆燈配一個電阻"],[9.33,"輪盤一次只亮一顆燈，電流只會走一條路"],[13.26,"所以共用一個就夠"],[15.65,"如果同時亮兩顆以上，每顆都會變暗"],[19.28,"那種作品就要一顆配一個"]]},{"f":"a4c78069e1","d":18.7,"c":[[0,"線改成黑色"],[2.16,"從 Arduino 左邊的 GND"],[4.39,"接到電阻下面的腳"],[6.83,"左邊有兩個 GND，裡面相通"],[10.42,"先用上面那個，下面那個等一下給按鈕用"],[15.09,"這樣 18 顆燈的負極就都接到 GND 了"]]},{"f":"1f3342de35","d":21.93,"c":[[0,"從另一個 GND 拉一條黑線"],[2.56,"往上繞到圓圈外面"],[4.43,"再往下接到左邊按鈕的左下腳"],[7.83,"接著從這隻腳，再拉一條到右邊按鈕的左下腳"],[12.7,"黑線會從灰線上面跨過去，那裡沒有相連"],[17.5,"線只有頭尾兩個點會接通，中間交叉沒有關係"]]},{"f":"fc4883ef1a","d":18.45,"c":[[0,"線改成綠色"],[2.12,"點 Arduino 第 2 腳"],[3.89,"在空白處點幾下轉彎"],[6.05,"最後點最下面偏左那顆燈彎的腳"],[9.79,"拉線就是「點起點、點終點」"],[12.61,"中間點空白處就會轉彎"],[15.63,"拉錯了，點那條線再按 Delete"]]},{"f":"3c671e6d71","d":15.75,"c":[[0,"第 3、4、5 腳"],[2.28,"照順序接到下面往右的三顆燈，都接彎的腳"],[6.92,"外面的燈用外面的路，線一層包一層"],[10.31,"就不會交叉"],[12.2,"每接一條，就看一下有沒有跳過一顆"]]},{"f":"da0151bd2c","d":12.04,"c":[[0,"第 6、7、8、9 腳"],[2.73,"接到右邊往上的四顆燈"],[5.51,"腳位由下往上數，燈也是由下往上排，方向一樣"],[10.49,"所以線都很短"]]},{"f":"5301b17983","d":15.3,"c":[[0,"第 10、11、12、13 腳"],[3.51,"接到右上方往左的四顆燈"],[6.52,"第 12 腳是正上方那顆，用它來對位置"],[11.03,"第 13 腳的上面就是 GND"],[13.72,"不要接錯格子"]]},{"f":"05b48caa41","d":24.17,"c":[[0,"換左邊"],[1.69,"A0 接到左上方那顆燈，再來 A1、A2"],[5.78,"A3、A4、A5，一路往下接"],[10,"A0 的上面有一小段空格"],[12.5,"再過去是電源的腳位"],[15.16,"接錯地方，那顆燈會一直亮著，或是都不亮"],[20.09,"接完這六條，18 顆燈就都有自己的腳位了"]]},{"f":"dd8f7e3b98","d":17.81,"c":[[0,"第 0 腳接到左邊「正轉」按鈕的右上腳"],[3.33,"第 1 腳接到右邊「反轉」按鈕的右上腳"],[6.88,"兩條線都從 A5 和第 2 腳那兩顆燈的中間穿出去"],[11.36,"就是灰線留下的缺口"],[14.03,"20 條綠線接完，20 支腳都用上了"]]},{"f":"b817bd0d1a","d":19.21,"c":[[0,"看第 13 腳這一路：第 13 腳"],[3.11,"→ LED 正極 → LED 負極"],[5.55,"→ 灰線 → 電阻 → GND"],[9.11,"每顆燈都走同樣的路，只差從哪一支腳出發"],[13.82,"程式把哪一支腳設成 HIGH"],[16.18,"電就從那裡出來，那顆燈就亮"]]},{"f":"5db9333937","d":10.65,"c":[[0,"按上面的「程式碼」"],[2.32,"Tinkercad 一開始給的是積木（圖塊）"],[6.21,"我們要學的是文字程式"],[8.48,"和真的 Arduino 寫法一樣"]]},{"f":"a43219db90","d":11.23,"c":[[0,"點「圖塊」，選「文字」"],[2.7,"如果出現確認的視窗，按「繼續」"],[6.48,"換成文字之後，原本的積木會消失，這是正常的"]]},{"f":"0c36f2aba2","d":9.76,"c":[[0,"點一下程式的地方，按 Ctrl+A 全選"],[3.49,"再按 Delete"],[5.14,"原本的程式是讓板子上的小燈閃爍，我們不需要"]]},{"f":"bf8bba48c3","d":25.12,"c":[[0,"最上面先寫 int pos = 2;"],[2.57,"用來記住現在亮哪一支腳"],[5.55,"setup 裡"],[6.56,"兩個按鈕設成 INPUT_PULLUP"],[8.77,"第 2 到 19 腳用 for 設成 OUTPUT"],[12.01,"pos 寫在最外面"],[13.94,"輪盤停下來也不會忘記停在哪裡"],[16.98,"下次就從那裡繼續轉"],[19.86,"for 可以一路跑到 19"],[21.84,"就是因為 A0 到 A5 是第 14 到 19 腳"]]},{"f":"69f3865a5c","d":19.06,"c":[[0,"先寫簡單的 loop：關掉現在這顆"],[3.06,"pos 加 1，再打開新的那顆"],[6.04,"等 0.1 秒"],[8.03,"「走一格」就是這三個動作：關舊的、換號碼、開新的"],[13.82,"順序不能換，先換號碼的話"],[16.76,"舊的那顆就沒有人去關了"]]},{"f":"33aba2bc8f","d":24.5,"c":[[0,"在換號碼的下面"],[1.75,"補一行 if (pos > 19) pos = 2;"],[6.41,"燈排成圓形，號碼卻有頭有尾"],[10.18,"pos 變成 20 的時候已經沒有燈了"],[13.66,"要馬上拉回 2"],[15.83,"反過來走的時候也一樣"],[18.15,"小於 2 就要跳到 19"],[20.87,"if 後面只做一件事，可以不用大括號"]]},{"f":"fa0480d350","d":24.43,"c":[[0,"把 pos + 1 的 1 換成變數 dir"],[3.88,"dir 是 1，號碼變大，逆時針"],[7.94,"dir 是 -1，號碼變小，順時針"],[12.3,"加 -1 就是減 1"],[14.07,"所以同一行程式兩個方向都能用，不必寫兩份"],[19.15,"我們把順時針叫做正轉，所以正轉是 -1"],[23.21,"反轉是 1"]]},{"f":"84a3f53449","d":18.56,"c":[[0,"把剛才的 loop 刪掉，改成兩行"],[3.01,"第 0 腳是 LOW 就 spin(-1)"],[5.29,"第 1 腳是 LOW 就 spin(1)"],[7.81,"spin 是我們自己取名的副程式"],[10.55,"意思是「轉一次」"],[12.64,"小括號裡的數字會交給 dir"],[16.13,"這樣 loop 很短，一看就懂"]]},{"f":"b9fd6098fe","d":25.86,"c":[[0,"接著寫 void spin(int dir)"],[3.14,"steps 是總共走幾格"],[5.09,"wait 是每格等多久"],[6.81,"一開始是 20 毫秒"],[9.34,"randomSeed(millis()) 是用按下按鈕的時間當種子"],[14.31,"沒有人每次都在同一毫秒按"],[17.01,"所以每次結果都不同"],[19.65,"以前會讀沒接東西的類比腳"],[22.24,"現在 20 支腳都用掉了，就改用時間"]]},{"f":"8cde7e64e1","d":20.07,"c":[[0,"random(18) 會抽出 0 到 17 的一個數字"],[4.11,"36 格剛好是兩圈，再多走抽到的格數"],[8.89,"先轉滿兩圈才有輪盤的感覺"],[12.51,"多走 0 到 17 格"],[14.34,"剛好對到 18 顆燈"],[16.21,"所以每顆燈被停到的機會都一樣，很公平"]]},{"f":"58800fa3c2","d":22.49,"c":[[0,"寫 for，i 從 steps 開始倒數"],[2.69,"代表還剩幾格"],[4.96,"裡面就是剛才的走一格"],[7.33,"再加上 dir 和兩個方向的頭尾"],[10.86,"倒著數的好處是，不管總共走幾格"],[14.38,"看 i 就知道還剩多少"],[16.39,"要在最後一圈減速就很簡單"],[19.75,"最後不要忘記兩個右大括號"]]},{"f":"fdd567423e","d":22.23,"c":[[0,"if (i <= 18) wait = wait + 15; 意思是"],[4.88,"剩下最後 18 格"],[6.66,"每走一格就多等 15 毫秒"],[9.71,"前面每格只等 20 毫秒，快到像一圈光"],[14.15,"最後一圈從 35 毫秒"],[16.58,"慢慢增加到 290 毫秒"],[19.06,"看起來就像真的輪盤被摩擦力拖慢"]]},{"f":"bf25f9cbff","d":10.47,"c":[[0,"按上面的「開始模擬」"],[2.51,"按下去就像幫 Arduino 接上電源"],[6.29,"程式有打錯字的話，這時會出現錯誤訊息"]]},{"f":"a2c71210b6","d":25.75,"c":[[0,"按左邊的按鈕"],[2.08,"這裡放慢成真的速度的 1/4"],[5.06,"圓圈右下角可以看到 pos"],[7.57,"i 和 wait 一直在變"],[9.84,"i 倒數到 18，wait 才開始變大"],[13.45,"光點順時針走，經過第 2 腳就跳到 A5"],[17.19,"也就是第 19 腳"],[19.44,"慢動作、數字和按鈕下面的字是動畫加上去的"],[23.93,"真的 Tinkercad 裡沒有"]]},{"f":"bb479f3c39","d":24.52,"c":[[0,"按右邊的按鈕"],[2.06,"這就是真的速度，不到 4 秒就停下來"],[6.25,"多按幾次，看看每次停在哪裡"],[10.01,"轉的時候再按按鈕，不會有反應"],[13.35,"因為程式正忙著做 spin"],[16.18,"Tinkercad 在比較慢的電腦上"],[18.59,"可能會轉得慢一點，看上面的「模擬器時間」"],[22.27,"就知道程式裡過了幾秒"]]},{"f":"b7a98f1ce3","d":10.8,"c":[[0,"要改電路或程式，先按「停止模擬」"],[4.03,"模擬的時候不能改"],[6.53,"作品會自動存檔，下次在「您的設計」就找得到"]]}];
+(function () {
+const { CH, STEPS, PROGRAM, init, run, stateAt, layers, esc, color } = TK, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const svg = $('#stage'), G = {}; ['bg', 'boards', 'parts', 'drag', 'ui', 'top'].forEach(k => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); svg.append(g); G[k] = { g, v: '' }; });
+const cur = document.createElementNS('http://www.w3.org/2000/svg', 'path'); cur.setAttribute('d', 'M0 0V19L5 14.500L8.500 22L11.500 20.600L8 13.300H14.500Z'); cur.setAttribute('fill', '#16283c'); cur.setAttribute('stroke', '#fff'); cur.setAttribute('stroke-width', '1.400'); svg.append(cur);
+let S = init(), n = 0, k = 0, t = 0, cap = null, started = false, playing = false, done = false, hold = 0, holdMax = 1, view = null, speed = 1, cont = true, whole = false, voice = true, cc = true;
+const narrow = matchMedia('(max-width:760px)');
+const LS = TK.P.key; let seen = new Set(); try { seen = new Set(JSON.parse(localStorage.getItem(LS) || '[]')); } catch (e) {}
+
+function target() { let [x, y, w] = S.cam; const r = narrow.matches ? .8 : .6; if (narrow.matches && !whole) { const W = Math.min(w, 420), H = W * r, h = Math.min(w * .6, 600 - y), f = S.fo; const cl = (v, a, b) => b < a ? (a + b) / 2 : Math.min(Math.max(v, a), b); return [cl(f[0] - W / 2, x, x + w - W), cl(f[1] - H / 2, Math.min(y, 600 - H), Math.max(y + h - H, 0)), W, H]; } if (narrow.matches) return [0, -100, 1000, 800]; return [x, Math.min(y, 600 - w * r), w, w * r]; }
+function draw(snap, dt = 16) {
+  const L = layers(S); for (const q in G) if (G[q].v !== L[q]) G[q].g.innerHTML = G[q].v = L[q];
+  const T = target(); if (!view || snap) view = T; else { const a = 1 - Math.exp(-dt / 170); view = view.map((v, i) => v + (T[i] - v) * a); }
+  svg.setAttribute('viewBox', view.map(v => v.toFixed(2)).join(' ')); const z = Math.max(.45, view[2] / 1000 * (narrow.matches ? 2 : 1.3)); cur.setAttribute('transform', `translate(${S.x.toFixed(1)} ${S.y.toFixed(1)}) scale(${z.toFixed(2)})`);
+}
+const plain = s => s.replace(/<[^>]+>/g, '').replace(/&\w+;/g, '');
+function info() {
+  const s = STEPS[n]; $('#num').textContent = `${CH[s.c]}　第 ${n + 1} 步，共 ${STEPS.length} 步`; $('#ttl').textContent = s.t; $('#act').innerHTML = s.a; $('#why').innerHTML = s.w;
+  $$('#chs button').forEach((b, i) => { b.setAttribute('aria-pressed', i === s.c); b.classList.toggle('dn', STEPS.every((q, j) => q.c !== i || seen.has(j))); });
+  $$('#all button').forEach((b, i) => { if (i === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); b.classList.toggle('dn', seen.has(i)); });
+  $('#prev').disabled = n === 0; $('#next').disabled = n === STEPS.length - 1; $('#play').textContent = playing ? 'Ⅱ 暫停' : done && remain() <= 0 && n === STEPS.length - 1 ? '↻ 從頭看' : done && remain() <= 0 ? '▶ 下一步' : started && (k || t) ? '▶ 繼續' : '▶ 播放'; $('#big').hidden = started;
+  history.replaceState(null, '', '#' + (n + 1));
+}
+function go(i, play) { n = Math.max(0, Math.min(STEPS.length - 1, i)); S = stateAt(n); k = 0; t = 0; cap = null; done = false; hold = 0; ct = 0; hush(); au.playbackRate = speed; playing = !!play; if (play) started = true; info(); draw(true); $('#bar').style.width = '0'; caption(); if (playing) { say(); loop(); } }
+// 旁白和字幕：VOICE[n] = { f 檔名, d 秒數, c [[開始秒數, 字幕]…] }。有語音時跟著聲音走，沒有語音或播不出來時用自己的時鐘，字幕照樣同步。
+const VOICE = window.TK_VOICE, au = new Audio(); let ct = 0, auOK = true, shown = null; au.preload = 'auto';
+const live = () => voice && auOK, remain = () => voice || cc ? Math.max(0, VOICE[n].d - ct) : 0;
+const store = (k, v) => { try { localStorage.setItem(k, v ? '1' : '0'); } catch (e) {} }, load = k => { try { return localStorage.getItem(k) !== '0'; } catch (e) { return true; } };
+au.addEventListener('error', () => { if (au.getAttribute('src')) { auOK = false; $('#novoice').hidden = false; } });
+function hush() { au.pause(); }
+function say() { if (!live() || VOICE[n].d - ct < .1) return; const src = `audio/${VOICE[n].f}.mp3`; if (au.getAttribute('src') !== src) au.src = src; au.playbackRate = speed; if (Math.abs(au.currentTime - ct) > .3) au.currentTime = ct; const id = n; au.play().catch(e => { if (e.name !== 'AbortError' && id === n) { auOK = false; $('#novoice').hidden = false; } }); }
+function caption() { let s = ''; if (cc && started) for (const [at, text] of VOICE[n].c) if (ct >= at - .02) s = text; if (s !== shown) $('#cc').textContent = shown = s; }
+const total = STEPS.map((s, i) => { const q = stateAt(i); return s.acts.reduce((a, c) => { const d = typeof c.d === 'function' ? c.d(q) : c.d; run(q, c); return a + d; }, 0); }), need = STEPS.map(s => plain(s.t + s.a + s.w).length * 135);
+let raf = 0, last = 0, spent = 0;
+function step(dt) {
+  if (!done) { let left = dt * speed; const A = STEPS[n].acts;
+    while (k < A.length) { const a = A[k]; if (!cap) cap = { d: typeof a.d === 'function' ? a.d(S) : a.d, c: a.i && a.i(S) }; const rem = cap.d - t; if (left >= rem) { a.f(S, 1, cap.c); left -= rem; k++; t = 0; cap = null; } else { t += left; a.f(S, t / cap.d, cap.c); left = 0; break; } }
+    spent = A.slice(0, k).length / A.length; if (k >= A.length) { done = true; seen.add(n); try { localStorage.setItem(LS, JSON.stringify([...seen])); } catch (e) {} hold = voice || cc ? 700 : Math.max(1600, need[n] - total[n]) / speed; if (!cont || n === STEPS.length - 1) hold = Math.min(hold, 300); holdMax = remain() * 1000 / speed + hold; info(); } }
+  if (live()) { if (au.ended) ct = VOICE[n].d; else if (au.getAttribute('src') && !au.seeking) ct = au.currentTime; } else ct = Math.min(VOICE[n].d, ct + dt / 1000 * speed);
+  if (done && playing && remain() <= 0) { hold -= dt; if (hold <= 0) { if (cont && n < STEPS.length - 1) return go(n + 1, true); playing = false; hush(); info(); } }
+  $('#bar').style.width = (done ? 100 : Math.min(100, spent * 100)) + '%'; $('#rest').style.width = done && playing ? Math.max(0, Math.min(100, (remain() * 1000 / speed + hold) / holdMax * 100)) + '%' : '0'; caption();
+}
+function loop() { if (raf) return; last = 0; const f = now => { raf = 0; const dt = last ? Math.min(100, now - last) : 16; last = now; if (playing) step(dt); draw(false, dt); const T = target(); if (playing || view.some((v, i) => Math.abs(v - T[i]) > .4)) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); }
+function toggle() { if (playing) { playing = false; hush(); info(); return; } if (done && remain() <= 0) return go(n === STEPS.length - 1 ? 0 : n + 1, true); const first = !started; playing = started = true; const pr = $('#player').getBoundingClientRect(); if (first && pr.bottom > innerHeight) $('#player').scrollIntoView({ block: 'start' }); say(); info(); loop(); }
+// 固定的內容
+$('#chs').innerHTML = CH.map((c, i) => `<button type="button" aria-pressed="false"><b>${i + 1}</b> ${c}</button>`).join('');
+$$('#chs button').forEach((b, i) => b.onclick = () => go(STEPS.findIndex(s => s.c === i), true));
+$('#all').innerHTML = CH.map((c, i) => `<div><h3>${i + 1}　${c}</h3><ol start="${STEPS.findIndex(s => s.c === i) + 1}">${STEPS.map((s, j) => s.c === i ? `<li><button type="button" title="播放這一步">${esc(s.t)}</button><span>${s.a}</span></li>` : '').join('')}</ol></div>`).join('');
+$$('#all button').forEach((b, i) => b.onclick = () => { go(i, true); $('#player').scrollIntoView({ block: 'start' }); });
+const hl = s => { const d = color(s).replace(/<tspan fill="(.*?)">/g, (m, c) => `<i class="${{ '#a5621b': 'c', '#8a3fb0': 'k', '#1a7a42': 'v', '#0c5fae': 'f', '#b02a20': 'n' }[c]}">`).replace(/<\/tspan>/g, '</i>'); return d; };
+$('#prog').innerHTML = hl(PROGRAM);
+const copier = (id, text) => { const b = $(id); if (!b) return; const name = b.textContent; b.onclick = async () => { let ok = false; try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { const a = document.createElement('textarea'); a.value = text; document.body.append(a); a.select(); try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); } b.textContent = ok ? '已複製' : id === '#copy' ? '請手動選取複製' : '複製失敗，再按一次'; setTimeout(() => b.textContent = name, 2000); }; };
+copier('#copy', PROGRAM); copier('#copyd', TK.DIAGRAM); copier('#copyp', TK.STARTER);
+$('#play').onclick = $('#big').onclick = toggle; $('#prev').onclick = () => go(n - 1, true); $('#next').onclick = () => go(n + 1, true); $('#again').onclick = () => go(n, true);
+$$('#mode button').forEach((b, i) => b.onclick = () => { cont = !i; $$('#mode button').forEach(q => q.setAttribute('aria-pressed', q === b)); });
+$$('#spd button').forEach(b => b.onclick = () => { speed = +b.dataset.s; au.playbackRate = speed; $$('#spd button').forEach(q => q.setAttribute('aria-pressed', q === b)); });
+voice = $('#voice').checked = load('tk-voice'); cc = $('#sub').checked = load('tk-cc'); $('#cc').hidden = !cc;
+$('#voice').onchange = e => { voice = e.target.checked; store('tk-voice', voice); auOK = true; $('#novoice').hidden = true; if (voice && playing) say(); if (!voice) hush(); };
+$('#sub').onchange = e => { cc = e.target.checked; store('tk-cc', cc); $('#cc').hidden = !cc; caption(); };
+$('#whole').onclick = () => { whole = !whole; $('#whole').textContent = whole ? '放大' : '看全部畫面'; loop(); };
+addEventListener('keydown', e => { if (/INPUT|TEXTAREA|BUTTON|A|SUMMARY/.test(e.target.tagName) && e.key === ' ') return; if (e.ctrlKey || e.altKey || e.metaKey) return; if (e.key === ' ') { e.preventDefault(); toggle(); } if (e.key === 'ArrowRight' && n < STEPS.length - 1) go(n + 1, true); if (e.key === 'ArrowLeft' && n) go(n - 1, true); });
+narrow.addEventListener('change', () => draw(true)); addEventListener('pagehide', hush);
+document.addEventListener('visibilitychange', () => { if (document.hidden && playing) toggle(); });
+const h = parseInt(location.hash.slice(1)); go(h >= 1 && h <= STEPS.length ? h - 1 : 0, false);
+addEventListener('hashchange', () => { const q = parseInt(location.hash.slice(1)); if (q >= 1 && q <= STEPS.length && q - 1 !== n) go(q - 1, false); });
+TK.dbg = { go, au, get ct() { return ct; }, get playing() { return playing; }, jump(i, act) { go(i, false); started = true; const A = STEPS[i].acts; A.slice(0, act ?? A.length).forEach(a => run(S, a)); if (act == null) { k = A.length; done = true; } info(); draw(true); }, get S() { return S; }, get n() { return n; } };
+})();
+
+</script></body></html>

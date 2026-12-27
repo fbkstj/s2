@@ -151,7 +151,7 @@ footer{text-align:center;color:var(--mute);font-size:.88rem;padding:20px}
 <section><h2>換你做</h2><div class="two"><div class="ex"><h3><span>練習 1</span>停下來要慶祝</h3><p>輪盤停止之後，停到的那顆燈閃 3 下，每下暗 0.2 秒、亮 0.2 秒，最後保持亮著。</p><details><summary>提示</summary><p>寫在 spin 的最後面，走完格子的 for 之後。再用一個 for 做 3 次，腳位一樣用 pos。</p></details></div>
 <div class="ex"><h3><span>練習 2</span>按一下，來回轉</h3><p>按正轉按鈕：順時針轉一次，停 0.5 秒，再自動逆時針轉一次。反轉按鈕不用改。</p><details><summary>提示</summary><p>spin 可以連續用兩次，中間加一個 delay。if 後面要做的事超過一件，就需要大括號。</p></details></div></div><p class="tip" style="margin-top:12px">參考解答請向老師索取。</p></section>
 <section><h2>全部步驟</h2><p>點標題就會播放那一步。</p><div id="all"></div></section>
-<div class="acts" style="margin-top:30px"><a class="pri" href="https://wokwi.com/projects/new/arduino-uno" target="_blank" rel="noopener">打開 Wokwi</a><a href="./index.html#/wheel">看程式的詳細說明</a><a href="./wokwi-run8.html">先練習：8 顆 LED 單燈移動</a><a href="./index.html">回到 Arduino 快速入門</a></div></main>
+<div class="acts" style="margin-top:30px"><a class="pri" href="https://wokwi.com/projects/new/arduino-uno" target="_blank" rel="noopener">打開 Wokwi</a><a href="./index.html#/wheel">看程式的詳細說明</a><a href="./wokwi-run8.html">先練習：8 顆 LED 單燈移動</a><a href="./tinkercad-wheel.html">Tinkercad 版的電子輪盤</a><a href="./index.html">回到 Arduino 快速入門</a></div></main>
 <footer>115年高一程式設計研習課程</footer>
 <script>
 // Tinkercad 動畫共用：畫面配置和繪圖。專案（燈的顏色、亮燈順序、示意圖）由 tk_light.js、tk_police.js 用 TK.use() 設定（純函式，node 測試也會用到）。
@@ -272,7 +272,7 @@ function layers(S) {
     top: (S.plan != null ? P.plan(S.plan, S) : '') + marks(S)
   };
 }
-G.TK = { use, layers, R, mid, hole, PIN, X, ROW, HEX, T, B, at, LY, FLOW, esc, color, chrome, marks, SCREENS, len, rate: 1 };
+G.TK = { use, layers, R, mid, hole, PIN, X, ROW, HEX, T, B, at, LY, FLOW, esc, color, chrome, marks, SCREENS, len, rate: 1, tkd: { led, res, uno, line } };
 })(typeof window === 'undefined' ? globalThis : window);
 
 // Wokwi 專案共用：真的 Wokwi 座標（2026-12-27 在 wokwi.com 量的），用來畫動畫，也用來產生可以直接貼上的 diagram.json
@@ -707,12 +707,27 @@ void loop() {
 `, `  digitalWrite(pos, HIGH);
   delay(100);
 }`];
-G.PJ = { LEDS, PHASE, T0, SPIN, waits, plan, C, TRY, L };
+// 兩個平台共用的步驟文字
+const TXT = {
+  intro: { t: '先看要做什麼', a: '這是<b>電子輪盤</b>：18 顆 LED 圍成一圈。按「<b>正轉</b>」順時針跑，按「<b>反轉</b>」逆時針跑，越跑越慢，最後<b>隨機</b>停在一顆燈。', w: '就像夜市的轉盤。18 顆燈加上 2 個按鈕，剛好把 Arduino Uno 的 <b>20 支腳全部用完</b>。' },
+  pins: { t: '分配 20 支腳', a: '第 <b>0</b> 腳接正轉按鈕，第 <b>1</b> 腳接反轉按鈕，第 <b>2</b> 到 <b>19</b> 腳接 18 顆 LED。', w: '第 0、1 腳也是電腦上傳程式用的，接 LED 可能會害上傳失敗。改接按鈕就沒關係，上傳的時候不要按就好。因為這兩支腳已經用掉，這個程式<b>不能用 Serial</b>。' },
+  flow: { t: '檢查：電流怎麼走', a: '看第 13 腳這一路：<b>第 13 腳 → LED 正極 → LED 負極 → 灰線 → 電阻 → GND</b>。', w: '每顆燈都走同樣的路，只差從哪一支腳出發。程式把哪一支腳設成 <code>HIGH</code>，電就從那裡出來，那顆燈就亮。' },
+  prep: { t: '準備：pos 和 setup', a: '最上面先寫 <code>int pos = 2;</code>，用來記住<b>現在亮哪一支腳</b>。<code>setup</code> 裡，兩個按鈕設成 <code>INPUT_PULLUP</code>，第 2 到 19 腳用 <code>for</code> 設成 <code>OUTPUT</code>。', w: 'pos 寫在最外面，輪盤停下來也不會忘記停在哪裡，下次就從那裡繼續轉。<code>for</code> 可以一路跑到 19，就是因為 A0 到 A5 是第 14 到 19 腳。' },
+  one: { t: '讓燈走一格', a: '先寫簡單的 <code>loop</code>：關掉現在這顆，<code>pos</code> 加 1，再打開新的那顆，等 0.1 秒。', w: '「走一格」就是這三個動作：<b>關舊的、換號碼、開新的</b>。順序不能換，先換號碼的話，舊的那顆就沒有人去關了。' },
+  wrap: { t: '把頭尾接起來', a: '在換號碼的下面，補一行 <code>if (pos &gt; 19) pos = 2;</code>。', w: '燈排成圓形，<b>號碼卻有頭有尾</b>。pos 變成 20 的時候已經沒有燈了，要馬上拉回 2。反過來走的時候也一樣，小於 2 就要跳到 19。<code>if</code> 後面只做一件事，可以不用大括號。' },
+  dir: { t: '正轉和反轉只差正負號', a: '把 <code>pos + 1</code> 的 1 換成變數 <code>dir</code>。<code>dir</code> 是 <b>1</b>，號碼變大，<b>逆時針</b>。<code>dir</code> 是 <b>-1</b>，號碼變小，<b>順時針</b>。', w: '加 -1 就是減 1，所以同一行程式兩個方向都能用，不必寫兩份。我們把順時針叫做正轉，所以正轉是 -1，反轉是 1。' },
+  loop: { t: 'loop 只負責看按鈕', a: '把剛才的 <code>loop</code> 刪掉，改成兩行：第 0 腳是 <code>LOW</code> 就 <code>spin(-1)</code>，第 1 腳是 <code>LOW</code> 就 <code>spin(1)</code>。', w: '<code>spin</code> 是我們自己取名的副程式，意思是「轉一次」。小括號裡的數字會交給 <code>dir</code>。這樣 <code>loop</code> 很短，一看就懂。' },
+  spin: { t: 'spin：先決定走幾格', a: '接著寫 <code>void spin(int dir)</code>。<code>steps</code> 是總共走幾格，<code>wait</code> 是每格等多久，一開始是 20 毫秒。', w: '<code>randomSeed(millis())</code> 是用<b>按下按鈕的時間</b>當種子。沒有人每次都在同一毫秒按，所以每次結果都不同。以前會讀沒接東西的類比腳，現在 20 支腳都用掉了，就改用時間。' },
+  rand: { t: '為什麼是 36 加亂數', a: '<code>random(18)</code> 會抽出 <b>0 到 17</b> 的一個數字。<b>36 格剛好是兩圈</b>，再多走抽到的格數。', w: '先轉滿兩圈才有輪盤的感覺。多走 0 到 17 格，剛好對到 18 顆燈，所以每顆燈被停到的機會都一樣，很公平。' },
+  steps: { t: '用 for 一格一格走', a: '寫 <code>for</code>，<code>i</code> 從 <code>steps</code> 開始倒數，代表<b>還剩幾格</b>。裡面就是剛才的走一格，再加上 <code>dir</code> 和兩個方向的頭尾。', w: '倒著數的好處是，不管總共走幾格，看 <code>i</code> 就知道還剩多少，要在最後一圈減速就很簡單。最後不要忘記兩個右大括號。' },
+  slow: { t: '越轉越慢', a: '<code>if (i &lt;= 18) wait = wait + 15;</code> 意思是：剩下最後 18 格，每走一格就<b>多等 15 毫秒</b>。', w: '前面每格只等 20 毫秒，快到像一圈光。最後一圈從 35 毫秒，慢慢增加到 290 毫秒，看起來就像真的輪盤被摩擦力拖慢。' }
+};
+G.PJ = { LEDS, PHASE, T0, SPIN, waits, plan, C, TRY, L, TXT };
 })(typeof window === 'undefined' ? globalThis : window);
 
 // 專案：Wokwi 版電子輪盤，正轉、反轉、20 支腳全部用到（產生 學生版/wokwi-wheel.html）
 (function (G) {
-const TK = G.TK, K = G.WRG, { LY, at, R, WIREC } = TK, { LEDS, PHASE, T0, plan, C, TRY, L } = G.PJ, { mv, tap, press, wire, code, write, span, COMMON, finish, wait, set, box, cam, FULL, click } = TK.wk, { P2 } = TK.ring, PROGRAM = C.join('');
+const TK = G.TK, K = G.WRG, { LY, at, R, WIREC } = TK, { LEDS, PHASE, T0, plan, C, TRY, TXT } = G.PJ, { mv, tap, press, wire, code, write, span, COMMON, finish, wait, set, box, cam, FULL, click } = TK.wk, { P2 } = TK.ring, PROGRAM = C.join('');
 TK.use({ key: 'wk-wheel-v1', leds: LEDS, phase: PHASE, plan, rate: 1, check: 'wheel', json: S => S.ready ? JS : null });
 TK.DIAGRAM = G.WKG.text(K.diagram(true)); TK.STARTER = G.WKG.text(K.diagram(false));
 const JS = TK.STARTER.split('\n').map(s => s.length > 60 ? s.slice(0, 59) + '…' : s);
@@ -724,10 +739,10 @@ const rsig = (c, ...pins) => [set({ cam: c }), wait(450), ...pins.flatMap((p, i)
 const TOPR = [570, 118, 400], TOPL = [440, 118, 400], BOTR = [560, 330, 420], BOTL = [440, 350, 400], WORK = [432, 118, 566];
 const hold = (p, a, b, ms) => [...tap('btn' + p), { d: ms, f(S, q) { S.press = q < .12 ? p : null; S.badge = q < 1 && ms > 6000; S.sim = a + (b - a) * q; S.lines = ms > 6000 && q < 1 ? [at(S.sim).line] : []; S.fo = q < .5 ? [672, 240] : [800, 300]; } }];
 finish([
-{ c: 0, t: '先看要做什麼', a: '這是<b>電子輪盤</b>：18 顆 LED 圍成一圈。按「<b>正轉</b>」順時針跑，按「<b>反轉</b>」逆時針跑，越跑越慢，最後<b>隨機</b>停在一顆燈。', w: '就像夜市的轉盤。18 顆燈加上 2 個按鈕，剛好把 Arduino Uno 的 <b>20 支腳全部用完</b>。', acts: () => [set({ x: 960, y: 560 }), ...view(null, 14500, T0[0] - 1500, T0[2] + 5600), wait(300), end, set({ x: 500, y: 380, fo: [500, 330] })] },
+{ c: 0, ...TXT.intro, acts: () => [set({ x: 960, y: 560 }), ...view(null, 14500, T0[0] - 1500, T0[2] + 5600), wait(300), end, set({ x: 500, y: 380, fo: [500, 330] })] },
 M.open, M.card, M.scratch, M.editor,
 { c: 1, t: '數一數有幾支腳', a: '上排右邊的第 <b>0</b> 到 <b>13</b> 腳，一共 14 支。下排右邊的 <b>A0</b> 到 <b>A5</b>，一共 6 支。加起來就是 <b>20 支</b>。', w: 'A0 到 A5 平常用來讀類比訊號，其實也可以用 <code>digitalWrite</code> 控制燈。在程式裡，A0 就是第 <b>14</b> 腳，A5 就是第 <b>19</b> 腳，所以號碼從 0 到 19 是連續的。', acts: () => [...cam(520, 200, 340), mv([700, 330]), ...box([542 + 120, 238, 142, 14], '第 0 到 13 腳：14 支', 5200), ...box([542 + 203, 420, 58, 14], 'A0 到 A5：6 支', 5200, 'up'), ...cam(...FULL)] },
-{ c: 1, t: '分配 20 支腳', a: '第 <b>0</b> 腳接正轉按鈕，第 <b>1</b> 腳接反轉按鈕，第 <b>2</b> 到 <b>19</b> 腳接 18 顆 LED。', w: '第 0、1 腳也是電腦上傳程式用的，接 LED 可能會害上傳失敗。改接按鈕就沒關係，上傳的時候不要按就好。因為這兩支腳已經用掉，這個程式<b>不能用 Serial</b>。', acts: () => [...view('pins', 9000, 0, 1, [300, 260]), wait(3500), end] },
+{ c: 1, ...TXT.pins, acts: () => [...view('pins', 9000, 0, 1, [300, 260]), wait(3500), end] },
 { c: 1, t: '複製輪盤零件', a: '回到<b>這個教學網頁</b>，在動畫的正下方按「<b>複製輪盤零件</b>」。', w: '18 顆燈要排成圓形，用滑鼠很難排準。Wokwi 把電路記在 <b>diagram.json</b> 這個文字檔，貼上寫好的座標，零件就會自動排好。', acts: () => [set({ copy: true }), wait(1500), ...box('copyp', '按這裡', 1800), ...tap('copyp'), wait(1500), set({ copy: null })] },
 { c: 1, t: '貼到 diagram.json', a: '在 Wokwi 點「<b>diagram.json</b>」，再點一下文字的地方。按 <b>Ctrl+A</b> 全選，再按 <b>Ctrl+V</b> 貼上。', w: '右邊馬上出現 18 顆 LED、2 個按鈕和 1 個電阻。畫面太大或太小，點一下右邊空白的地方，再按 <b>F</b>，就會看到全部。', acts: () => [...tap('json', { file: 'json' }), ...tap([240, 300]), ...press('Ctrl+A', { selAll: true }), wait(400), ...press('Ctrl+V', { selAll: false, ready: true }), wait(600), set({ fo: [672, 352] }), wait(2500), ...tap([470, 560]), ...press('F'), wait(800)] },
 { c: 1, t: '圓形是怎麼排的', a: '一圈是 <b>360 度</b>，18 顆燈平分，每顆差 <b>20 度</b>。從右下方開始，<b>逆時針</b>一顆接一顆，就是第 2 腳到第 19 腳。', w: '真的要做的時候，在紙板上畫一個圓，用量角器每 20 度做一個記號，再把 LED 插上去。Arduino 放在圓心，線往四面八方拉，就不會打結。', acts: () => [set({ cam: WORK }), { d: 7500, f(S, p) { S.ang = p * 18.01; const a = K.pol(225, K.ang(2 + Math.min(17, Math.floor(p * 18)))); S.fo = P2(a); } }, wait(1500), set({ ang: null, nums: true }), wait(4500), set({ nums: false }), ...cam(...FULL)] },
@@ -740,17 +755,17 @@ M.open, M.card, M.scratch, M.editor,
 { c: 2, t: '左邊四顆：第 10 到 13 腳', a: '第 <b>10</b>、<b>11</b>、<b>12</b>、<b>13</b> 腳，接到左邊往下的四顆 LED。', w: '這樣上排的腳位就接完燈了。第 13 腳旁邊就是 GND，不要接錯格子。', acts: () => rsig(TOPL, 10, 11, 12, 13) },
 { c: 2, t: '下面六顆：A0 到 A5', a: '換下排。<b>A0</b> 接到左下方那顆 LED，再來 <b>A1</b>、<b>A2</b>、<b>A3</b>、<b>A4</b>、<b>A5</b>，一路往右接。', w: 'A0 的左邊有一小段空格，再過去是電源的腳位。接錯地方，那顆燈會一直亮著，或是都不亮。接完這六條，18 顆燈就圍滿一圈了。', acts: () => [...rsig(BOTL, 14, 15, 16), ...rsig([560, 350, 380], 17, 18, 19)] },
 { c: 2, t: '兩個按鈕：第 0、1 腳', a: '第 <b>0</b> 腳接到下面的「<b>正轉</b>」按鈕，第 <b>1</b> 腳接到上面的「<b>反轉</b>」按鈕，都接<b>左邊上面</b>的腳。', w: '兩條線都從 A5 和第 2 腳那兩顆燈的中間穿出去。灰線在這裡故意留一個缺口，剛好讓線通過。20 條線接完，20 支腳都用上了。', acts: () => rsig(BOTR, 0, 1) },
-{ c: 2, t: '檢查：電流怎麼走', a: '看第 13 腳這一路：<b>第 13 腳 → LED 正極 → LED 負極 → 灰線 → 電阻 → GND</b>。', w: '每顆燈都走同樣的路，只差從哪一支腳出發。程式把哪一支腳設成 <code>HIGH</code>，電就從那裡出來，那顆燈就亮。', acts: () => [...cam(440, 270, 400), mv([800, 470]), { d: 8000, f(S, p) { S.flow = p < 1 ? p * 2.5 : null; S.fo = [560, 400]; } }, ...cam(...FULL)] },
+{ c: 2, ...TXT.flow, acts: () => [...cam(440, 270, 400), mv([800, 470]), { d: 8000, f(S, p) { S.flow = p < 1 ? p * 2.5 : null; S.fo = [560, 400]; } }, ...cam(...FULL)] },
 M.sketch,
-{ c: 3, t: '準備：pos 和 setup', a: '最上面先寫 <code>int pos = 2;</code>，用來記住<b>現在亮哪一支腳</b>。<code>setup</code> 裡，兩個按鈕設成 <code>INPUT_PULLUP</code>，第 2 到 19 腳用 <code>for</code> 設成 <code>OUTPUT</code>。', w: 'pos 寫在最外面，輪盤停下來也不會忘記停在哪裡，下次就從那裡繼續轉。<code>for</code> 可以一路跑到 19，就是因為 A0 到 A5 是第 14 到 19 腳。', acts: () => [...cam(0, 66, 440), code('', C[0], 9000), set({ lines: [1] }), wait(1800), set({ lines: span(4, 5) }), wait(1800), set({ lines: span(6, 8) }), wait(1900), set({ lines: [] })] },
-{ c: 3, t: '讓燈走一格', a: '先寫簡單的 <code>loop</code>：關掉現在這顆，<code>pos</code> 加 1，再打開新的那顆，等 0.1 秒。', w: '「走一格」就是這三個動作：<b>關舊的、換號碼、開新的</b>。順序不能換，先換號碼的話，舊的那顆就沒有人去關了。', acts: () => [...cam(0, 90, 440), code(C[0], TRY[0] + TRY[2], 6500), set({ lines: span(13, 15), fo: [200, LY(14)] }), wait(2600), set({ lines: [] })] },
-{ c: 3, t: '把頭尾接起來', a: '在換號碼的下面，補一行 <code>if (pos &gt; 19) pos = 2;</code>。', w: '燈排成圓形，<b>號碼卻有頭有尾</b>。pos 變成 20 的時候已經沒有燈了，要馬上拉回 2。反過來走的時候也一樣，小於 2 就要跳到 19。<code>if</code> 後面只做一件事，可以不用大括號。', acts: () => [...cam(0, 90, 440), code(C[0] + TRY[0], TRY[1], 2600), set(S => ({ code: C[0] + TRY.join(''), lines: [15] })), wait(1800), set({ lines: [] }), ...cam(...FULL), ...view('wrap', 9500, 0, .999, [715, 300]), end] },
-{ c: 3, t: '正轉和反轉只差正負號', a: '把 <code>pos + 1</code> 的 1 換成變數 <code>dir</code>。<code>dir</code> 是 <b>1</b>，號碼變大，<b>逆時針</b>。<code>dir</code> 是 <b>-1</b>，號碼變小，<b>順時針</b>。', w: '加 -1 就是減 1，所以同一行程式兩個方向都能用，不必寫兩份。我們把順時針叫做正轉，所以正轉是 -1，反轉是 1。', acts: () => [...cam(0, 90, 440), ...box(line(14, 14), '1 換成 dir', 2600), ...cam(...FULL), set({ nums: true }), ...box([612, 270, 120, 30], 'dir = 1：2、3、4，逆時針', 4200, 'up'), ...box([612, 400, 120, 30], 'dir = -1：4、3、2，順時針', 4200), set({ nums: false })] },
-{ c: 3, t: 'loop 只負責看按鈕', a: '把剛才的 <code>loop</code> 刪掉，改成兩行：第 0 腳是 <code>LOW</code> 就 <code>spin(-1)</code>，第 1 腳是 <code>LOW</code> 就 <code>spin(1)</code>。', w: '<code>spin</code> 是我們自己取名的副程式，意思是「轉一次」。小括號裡的數字會交給 <code>dir</code>。這樣 <code>loop</code> 很短，一看就懂。', acts: () => [set({ cam: [0, 90, 440], lines: span(11, 18) }), wait(900), ...press('Delete', { lines: [], code: C[0] }), ...write(C, 1, 90, 5500, 13, 14)] },
-{ c: 3, t: 'spin：先決定走幾格', a: '接著寫 <code>void spin(int dir)</code>。<code>steps</code> 是總共走幾格，<code>wait</code> 是每格等多久，一開始是 20 毫秒。', w: '<code>randomSeed(millis())</code> 是用<b>按下按鈕的時間</b>當種子。沒有人每次都在同一毫秒按，所以每次結果都不同。以前會讀沒接東西的類比腳，現在 20 支腳都用掉了，就改用時間。', acts: () => [...write(C, 2, 150, 7500, 19, 21), set({ lines: [19], fo: [200, LY(18)] }), wait(2500), set({ lines: [] })] },
-{ c: 3, t: '為什麼是 36 加亂數', a: '<code>random(18)</code> 會抽出 <b>0 到 17</b> 的一個數字。<b>36 格剛好是兩圈</b>，再多走抽到的格數。', w: '先轉滿兩圈才有輪盤的感覺。多走 0 到 17 格，剛好對到 18 顆燈，所以每顆燈被停到的機會都一樣，很公平。', acts: () => [...view('rand', 11000, 0, .999), wait(1500), end] },
-{ c: 3, t: '用 for 一格一格走', a: '寫 <code>for</code>，<code>i</code> 從 <code>steps</code> 開始倒數，代表<b>還剩幾格</b>。裡面就是剛才的走一格，再加上 <code>dir</code> 和兩個方向的頭尾。', w: '倒著數的好處是，不管總共走幾格，看 <code>i</code> 就知道還剩多少，要在最後一圈減速就很簡單。最後不要忘記兩個右大括號。', acts: () => [...write(C, 3, 220, 9500, 22, 22), set({ lines: span(23, 27), fo: [200, LY(24)] }), wait(2600), set({ lines: [] })] },
-{ c: 3, t: '越轉越慢', a: '<code>if (i &lt;= 18) wait = wait + 15;</code> 意思是：剩下最後 18 格，每走一格就<b>多等 15 毫秒</b>。', w: '前面每格只等 20 毫秒，快到像一圈光。最後一圈從 35 毫秒，慢慢增加到 290 毫秒，看起來就像真的輪盤被摩擦力拖慢。', acts: () => [set({ cam: [0, 220, 440] }), wait(400), ...box(line(28, 29), '最後 18 格才會加', 2600, 'up'), ...cam(...FULL), ...view('slow', 11000, 0, .999, [600, 320]), wait(1200), end] },
+{ c: 3, ...TXT.prep, acts: () => [...cam(0, 66, 440), code('', C[0], 9000), set({ lines: [1] }), wait(1800), set({ lines: span(4, 5) }), wait(1800), set({ lines: span(6, 8) }), wait(1900), set({ lines: [] })] },
+{ c: 3, ...TXT.one, acts: () => [...cam(0, 90, 440), code(C[0], TRY[0] + TRY[2], 6500), set({ lines: span(13, 15), fo: [200, LY(14)] }), wait(2600), set({ lines: [] })] },
+{ c: 3, ...TXT.wrap, acts: () => [...cam(0, 90, 440), code(C[0] + TRY[0], TRY[1], 2600), set(S => ({ code: C[0] + TRY.join(''), lines: [15] })), wait(1800), set({ lines: [] }), ...cam(...FULL), ...view('wrap', 9500, 0, .999, [715, 300]), end] },
+{ c: 3, ...TXT.dir, acts: () => [...cam(0, 90, 440), ...box(line(14, 14), '1 換成 dir', 2600), ...cam(...FULL), set({ nums: true }), ...box([612, 270, 120, 30], 'dir = 1：2、3、4，逆時針', 4200, 'up'), ...box([612, 400, 120, 30], 'dir = -1：4、3、2，順時針', 4200), set({ nums: false })] },
+{ c: 3, ...TXT.loop, acts: () => [set({ cam: [0, 90, 440], lines: span(11, 18) }), wait(900), ...press('Delete', { lines: [], code: C[0] }), ...write(C, 1, 90, 5500, 13, 14)] },
+{ c: 3, ...TXT.spin, acts: () => [...write(C, 2, 150, 7500, 19, 21), set({ lines: [19], fo: [200, LY(18)] }), wait(2500), set({ lines: [] })] },
+{ c: 3, ...TXT.rand, acts: () => [...view('rand', 11000, 0, .999), wait(1500), end] },
+{ c: 3, ...TXT.steps, acts: () => [...write(C, 3, 220, 9500, 22, 22), set({ lines: span(23, 27), fo: [200, LY(24)] }), wait(2600), set({ lines: [] })] },
+{ c: 3, ...TXT.slow, acts: () => [set({ cam: [0, 220, 440] }), wait(400), ...box(line(28, 29), '最後 18 格才會加', 2600, 'up'), ...cam(...FULL), ...view('slow', 11000, 0, .999, [600, 320]), wait(1200), end] },
 M.start,
 { c: 4, t: '按正轉，看慢動作', a: '按下面的「<b>正轉</b>」。這裡放慢成真的速度的 <b>1/4</b>，右上角可以看到 <code>pos</code>、<code>i</code> 和 <code>wait</code> 一直在變。', w: '<code>i</code> 倒數到 18，<code>wait</code> 才開始變大。光點順時針走，經過第 2 腳就跳到 A5，也就是第 19 腳。慢動作和右上角的數字是動畫加上去的，真的 Wokwi 裡沒有。', acts: () => [...hold(0, T0[0] - 20, T0[1] + 200, 14500), wait(500)] },
 { c: 4, t: '按反轉，看真的速度', a: '按上面的「<b>反轉</b>」。這就是真的速度，不到 4 秒就停下來。多按幾次，看看每次停在哪裡。', w: '轉的時候再按按鈕，不會有反應，因為程式正忙著做 <code>spin</code>。快轉的時候會看到<b>好幾顆一起亮</b>，這是 Wokwi 的 LED 慢慢變暗，加上眼睛的視覺暫留，程式沒有錯。真的 Wokwi 下面可能會跳出<b>奇怪的文字</b>，因為第 1 腳也用來傳文字，不用理它。', acts: () => [...hold(1, T0[2] - 20, T0[3] + 1400, T0[3] + 1420 - T0[2]), wait(800)] },
