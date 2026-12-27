@@ -1376,7 +1376,7 @@ const spot = p => p > 19 ? 2 : p < 2 ? 19 : p;
 const WHEEL = {
   id: 'wheel', after: 5, title: '電子輪盤', sub: '18 顆 LED 圍一圈，正轉、反轉、減速、隨機停止', unit: 4, min: 60, parts: RINGB,
   demo: ['./wokwi-wheel.html', '看動畫：用 Wokwi 接線和寫程式（34 步）', '動畫裡 LED 的位置和這一頁相同，都是從右下方的第 2 腳開始，逆時針數。Tinkercad 的 Arduino 是直的，整圈跟著轉，第 2 腳在最下面，一樣是逆時針數。'],
-  demo2: ['./tinkercad-wheel.html', '看動畫：用 Tinkercad 接線和寫程式（46 步）'],
+  demo2: ['./tinkercad-wheel.html', '看動畫：用 Tinkercad 接線和寫程式（47 步）'],
   goals: ['會用一個變數記住燈的位置，走到頭尾會自己接起來', '會用 1 和 -1 控制方向，把重複的程式寫成函式', '會做出越轉越慢、隨機停止的效果'],
   intro: '這是單燈移動的大升級：18 顆燈排成圓形，按「正轉」順時針跑，按「反轉」逆時針跑，最後隨機停在一顆燈。Arduino Uno 的 <b>20 支腳全部用上</b>。程式只有 30 行左右，這裡分成 8 小步慢慢加。',
   concepts: [{ fn: 'wheel', title: '圓形沒有頭尾，號碼有', html: '燈排成圓形，可以一直繞。可是腳位號碼只有 <b>2 到 19</b>，走到頭或尾的時候，要自己<b>接回去</b>。<br>逆時針，號碼每次<b>加 1</b>；順時針，號碼每次<b>減 1</b>，也就是加 -1。' }],
@@ -2049,7 +2049,7 @@ delay(<b>500</b>);</pre><input type="range" min="200" max="1500" step="50" value
   <h3 style="margin-top:20px">十字路口紅綠燈（學完第 2 課就能做）</h3><p class="acts"><a href="./wokwi-light.html">用 Wokwi 做（33 步）</a><a href="./tinkercad.html">用 Tinkercad 做（38 步）</a></p>
   <h3 style="margin-top:20px">警車警示燈（會用到第 5 課的 for）</h3><p class="acts"><a href="./wokwi-police.html">用 Wokwi 做（35 步）</a><a href="./police.html">用 Tinkercad 做（39 步）</a></p>
   <h3 style="margin-top:20px">8 顆 LED 單燈移動（會用到第 5 課的 for）</h3><p class="acts"><a href="./wokwi-run8.html">用 Wokwi 做（33 步）</a><a href="#/run8">看加強單元的詳細說明</a></p>
-  <h3 style="margin-top:20px">電子輪盤（先做過 8 顆 LED 單燈移動）</h3><p class="acts"><a href="./wokwi-wheel.html">用 Wokwi 做（34 步）</a><a href="./tinkercad-wheel.html">用 Tinkercad 做（46 步）</a><a href="#/wheel">看加強單元的詳細說明</a></p>
+  <h3 style="margin-top:20px">電子輪盤（先做過 8 顆 LED 單燈移動）</h3><p class="acts"><a href="./wokwi-wheel.html">用 Wokwi 做（34 步）</a><a href="./tinkercad-wheel.html">用 Tinkercad 做（47 步）</a><a href="#/wheel">看加強單元的詳細說明</a></p>
   <h2>每一課怎麼學</h2><ol class="how"><li><b>看動畫</b>先懂觀念，動畫都可以自己動手操作。</li><li><b>跑程式</b>用慢動作一行一行看，再自己改數字試試。</li><li><b>看詳細說明</b>還有不懂的地方，點開來看：逐步表格、接線方式和常見錯誤。</li><li><b>小測驗</b>兩題，確認觀念有沒有懂。</li><li><b>寫練習</b>兩題，寫完按「檢查答案」，馬上知道對不對。</li></ol>
   <p class="tip">學習進度只存在這台裝置的瀏覽器裡，換一台電腦就要重新開始。</p>`;
   let ms = 500, acc = 0, on = true; const r = $(main, '.try input'); r.oninput = () => { ms = +r.value; $$(main, '.code2 b').forEach(b => b.textContent = ms); };
