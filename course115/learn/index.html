@@ -1768,7 +1768,7 @@ digitalWrite(13, LOW);
 delay(<b>500</b>);</pre><input type="range" min="200" max="1500" step="50" value="500" aria-label="delay 的毫秒數"></div></section>
   <h2>課程地圖</h2><p>照順序學最輕鬆，後面的課會用到前面教過的東西。每課大約 ${Math.min(...LESSONS.map(L => L.min))} 到 ${Math.max(...LESSONS.map(L => L.min))} 分鐘。</p>
   <ol class="map">${LESSONS.map((L, i) => `<li class="${complete(i + 1) ? 'done' : ''}"><a href="#/${i + 1}"><b>${i + 1}</b><div><strong>${esc(L.title)}</strong><span>${esc(L.sub)}</span></div><small>${complete(i + 1) ? '完成' : `約 ${L.min} 分鐘`}</small></a></li>`).join('')}</ol>
-  <h2>動畫教學：用 Tinkercad 做專案</h2><p>從登入開始，一步一步看怎麼放零件、拉線、寫程式。紅綠燈學完第 2 課就能做；警車燈會用到第 3 課的 for。</p><p class="acts"><a href="./tinkercad.html">十字路口紅綠燈（38 步）</a><a href="./police.html">警車警示燈（39 步）</a></p>
+  <h2>動畫教學：用 Tinkercad 做專案</h2><p>從登入開始，一步一步看怎麼放零件、拉線、寫程式，有中文語音和字幕。紅綠燈學完第 2 課就能做；警車燈會用到第 3 課的 for。</p><p class="acts"><a href="./tinkercad.html">十字路口紅綠燈（38 步）</a><a href="./police.html">警車警示燈（39 步）</a></p>
   <h2>每一課怎麼學</h2><ol class="how"><li><b>看動畫</b>先懂觀念，動畫都可以自己動手操作。</li><li><b>跑程式</b>用慢動作一行一行看，再自己改數字試試。</li><li><b>看詳細說明</b>還有不懂的地方，點開來看：逐步表格、接線方式和常見錯誤。</li><li><b>小測驗</b>兩題，確認觀念有沒有懂。</li><li><b>寫練習</b>兩題，寫完按「檢查答案」，馬上知道對不對。</li></ol>
   <p class="tip">學習進度只存在這台裝置的瀏覽器裡，換一台電腦就要重新開始。</p>`;
   let ms = 500, acc = 0, on = true; const r = $(main, '.try input'); r.oninput = () => { ms = +r.value; $$(main, '.code2 b').forEach(b => b.textContent = ms); };
