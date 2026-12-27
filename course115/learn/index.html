@@ -32,7 +32,7 @@ svg text{font:15px var(--sans);fill:var(--ink)}svg .cap{text-anchor:middle;font-
 .res{fill:#ecd3a4;stroke:#a98548;stroke-width:1.5}.bands{stroke:#8a3d1d;stroke-width:4;fill:none}.board{fill:var(--teal)}.pin{fill:#1c2a35}.bulb{fill:#dde4ea;stroke:#93a4b4;stroke-width:2}.dot{fill:#e09a00;stroke:#fff;stroke-width:2}.pt{fill:var(--navy)}
 .ring{fill:none;stroke:#a9b8c6;stroke-width:3;stroke-dasharray:6 7}.axis{fill:none;stroke:#a9b8c6;stroke-width:2}.line{fill:none;stroke-width:3.5;stroke:var(--teal);stroke-linejoin:round}.line.a{stroke:#b45f00}.head{stroke:#e09a00;stroke-width:2;stroke-dasharray:4 4}
 .fan{fill:var(--teal);stroke:var(--teal);stroke-width:7;stroke-linejoin:round}.nolamp .bulb{opacity:0}.screen{fill:var(--code)}.pkt{fill:#fff1d0;stroke:#e09a00}.pk{font-family:var(--mono)}.scr{stroke:#8ff0b0;stroke-width:3;stroke-linecap:round}
-.btnbase{fill:#33475a}.btncap{fill:#e8eef3;stroke:#93a4b4;stroke-width:2}.btncap.down{fill:var(--amber)}.needle{stroke:var(--red);stroke-width:4;stroke-linecap:round}
+.rnum{fill:#fff;stroke:#c3cfd9}.mid.rn{font-size:13px}.btnbase{fill:#33475a}.btncap{fill:#e8eef3;stroke:#93a4b4;stroke-width:2}.btncap.down{fill:var(--amber)}.needle{stroke:var(--red);stroke-width:4;stroke-linecap:round}
 .row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center}.seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:#e1e8ee;border-radius:10px;padding:4px}.seg button{border:0;background:transparent;font-size:.92rem;padding:6px 12px;min-height:40px}.seg button[aria-pressed=true]{background:var(--card);font-weight:700;box-shadow:0 1px 2px rgba(22,40,60,.25)}
 .sm{font-size:.92rem;padding:6px 12px}.push{background:var(--navy);color:#fff;border:0;border-radius:999px;padding:12px 26px;font-weight:700;user-select:none;-webkit-user-select:none;touch-action:none}.push[data-on="1"]{background:var(--amber);color:var(--ink)}
 .chk{display:inline-flex;gap:8px;align-items:center;min-height:44px}input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal)}.rng{display:grid;gap:2px;width:100%;max-width:420px;font-size:.95rem}input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--teal)}
@@ -303,7 +303,7 @@ class Env {
 const I = v => ({ v, f: false });
 
 class Machine {
-  // buttons：接了按鈕的腳位；pots：接了可變電阻的腳位（A0 = 14）
+  // button：接了按鈕的腳位；buttons：好幾個按鈕，{ 腳位: inputs 裡的名字 }；pots：接了可變電阻的腳位（A0 = 14）
   constructor(src, parts) {
     this.src = src; this.parts = parts || {};
     this.ast = parse(src);
@@ -466,9 +466,10 @@ class Machine {
         note.msg = `${this.pn(v[0])}輸出 ${v[1] ? 'HIGH（5V），燈亮' : 'LOW（0V），燈滅'}`; return I(0);
       case 'digitalRead': {
         argc(1);
-        if (this.parts.button === v[0]) {
-          if (this.mode[v[0]] !== 2) { this.warn(L, `${this.pn(v[0])}沒有設成 INPUT_PULLUP，放開按鈕時會讀到忽高忽低的亂數。`); if (!this.inputs.btn) { this.seed = (this.seed * 1103515245 + 12345) & 0x7fffffff; return I((this.seed >> 16) & 1); } }
-          return I(this.inputs.btn ? 0 : 1);
+        const key = this.parts.button === v[0] ? 'btn' : (this.parts.buttons || {})[v[0]];
+        if (key) {
+          if (this.mode[v[0]] !== 2) { this.warn(L, `${this.pn(v[0])}沒有設成 INPUT_PULLUP，放開按鈕時會讀到忽高忽低的亂數。`); if (!this.inputs[key]) { this.seed = (this.seed * 1103515245 + 12345) & 0x7fffffff; return I((this.seed >> 16) & 1); } }
+          return I(this.inputs[key] ? 0 : 1);
         }
         if (this.mode[v[0]] === 1) return I(this.pins[v[0]] ? 1 : 0);
         return I(this.mode[v[0]] === 2 ? 1 : 0);
@@ -527,10 +528,9 @@ function check(ex, src) {
   try {
     m = simulate(src, parts, dur, input, (t, mc, inp) => {
       const w = want(t, inp); lastWant = w; n++;
-      for (const p of parts.leds || []) {
-        const a = mc.level(p), b = w[p] || 0;
-        if (Math.abs(a - b) > 20) { bad++; run(t, p, a, b); break; }
-      }
+      const diff = v => (parts.leds || []).find(p => Math.abs(mc.level(p) - (v[p] || 0)) > 20), p = diff(w);
+      // slack：燈換得很快的題目，每行程式的時間會累積，慢一點點（最多 slack 毫秒）也算對。只能用在 target 不記狀態的題目
+      if (p !== undefined && !(ex.slack && [ex.slack / 2, ex.slack].some(s => diff(want(Math.max(0, t - s), inp)) === undefined))) { bad++; run(t, p, mc.level(p), w[p] || 0); }
     });
   } catch (e) { if (e instanceof ArdError) return { ok: false, line: e.line, msg: e.message }; throw e; }
   function run(t, p, a, b) {
@@ -1348,6 +1348,93 @@ const BACK_DIR = [
   ['  }', 'if 結束。'],
   ['}', '大括號結束。pin 和 dir 會留著，下一圈接著走。']];
 
+// ---------- 電子輪盤：18 顆燈圍一圈，第 0、1 腳是按鈕，20 支腳全部用到 ----------
+const RING = { leds: Array.from({ length: 18 }, (_, i) => i + 2), ring: true }, RINGB = { ...RING, buttons: { 0: 'btn', 1: 'btn2' }, names: ['正轉', '反轉'] };
+const pinName = p => p > 13 ? `第 ${p} 腳（A${p - 14}）` : `第 ${p} 腳`;
+const R_SETUP = [['void setup() {', 'setup 只跑一次。'], ['  for (int pin = 2; pin <= 19; pin++) {', 'pin 從 2 到 19，共 18 次。14 到 19 就是 A0 到 A5。'], ['    pinMode(pin, OUTPUT);', '第 pin 腳當輸出。'], ['  }', 'for 的大括號結束，18 顆燈都設定好了。']];
+const R_ON = ['  digitalWrite(pos, HIGH);', '先讓第一顆亮著，等一下從這裡出發。'], END = ['}', '大括號結束。'];
+const R_POS = ['int pos = 2;', '現在亮的是第幾腳。寫在最外面，程式才會一直記得。'];
+const R_BTN = [['  pinMode(0, INPUT_PULLUP);', '第 0 腳接正轉按鈕。沒按是 HIGH，按下去是 LOW。'], ['  pinMode(1, INPUT_PULLUP);', '第 1 腳接反轉按鈕，規則相同。']];
+const R_SETUPB = [R_POS, BLANK, R_SETUP[0], ...R_BTN, ...R_SETUP.slice(1), R_ON, END, BLANK];
+const OFF = (n) => [`${n}digitalWrite(pos, LOW);`, '先關掉現在這顆。這時候 pos 還是舊的號碼。'], ON = n => [`${n}digitalWrite(pos, HIGH);`, '打開新的那顆。'];
+const HI = n => [`${n}if (pos > 19) pos = 2;`, '超過最後一顆，就回到第一顆。只做一件事，可以不寫大括號。'], LO = n => [`${n}if (pos < 2) pos = 19;`, '比第一顆還小，就跳到最後一顆。'];
+const RING_FOR = [...R_SETUP, END, BLANK, ['void loop() {', 'loop 一直重複。'], ['  for (int pin = 2; pin <= 19; pin++) {', 'pin 從 2 走到 19，剛好繞一圈。'], ['    digitalWrite(pin, HIGH);', '第 pin 腳亮。'], ['    delay(60);', '亮 0.06 秒。'], ['    digitalWrite(pin, LOW);', '第 pin 腳滅，再換下一顆。'], ['  }', 'for 的大括號結束，繞完一圈。'], ['}', '大括號結束。回到 loop 開頭，又從第 2 腳開始。']];
+const RING_LONG = [['void setup() {', 'setup 只跑一次。'], ...RING.leds.map(p => [`  pinMode(${p}, OUTPUT);`, `${pinName(p)}當輸出。18 顆燈就要寫 18 行。`]), END, BLANK, ['void loop() {', 'loop 一直重複。'], ...RING.leds.flatMap((p, i) => [...(i ? [BLANK] : []), [`  digitalWrite(${p}, HIGH);`, `${pinName(p)}亮。`], ['  delay(60);', '亮 0.06 秒。'], [`  digitalWrite(${p}, LOW);`, `${pinName(p)}滅，${i < 17 ? `下一段換${pinName(p + 1)}` : '繞完一圈了'}。`]]), ['}', '大括號結束，回到 loop 開頭。']];
+const RING_POS = [R_POS, BLANK, ...R_SETUP, R_ON, END, BLANK, ['void loop() {', '現在 loop 每跑一次，燈只走一格。'], OFF('  '), ['  pos = pos + 1;', '號碼加 1，換成下一顆。'], HI('  '), ON('  '), ['  delay(60);', '停 0.06 秒，再走下一格。'], END];
+const RING_DIR = [R_POS, ['int dir = -1;', '每次號碼變多少。-1 是順時針，1 是逆時針。'], BLANK, ...R_SETUP, R_ON, END, BLANK, ['void loop() {', 'loop 每跑一次，燈走一格。'], OFF('  '), ['  pos = pos + dir;', '加上 dir。dir 是 -1，加 -1 就等於減 1。'], HI('  '), LO('  '), ON('  '), ['  delay(60);', '停 0.06 秒，再走下一格。'], END];
+const press = (pin, sign, wrap, n) => [[`  if (digitalRead(${pin}) == LOW) {`, `${n}按鈕被按住了嗎？`], OFF('    '), [`    pos = pos ${sign} 1;`, sign === '-' ? '號碼減 1，順時針走一格。' : '號碼加 1，逆時針走一格。'], wrap('    '), ON('    '), ['    delay(100);', '停 0.1 秒。如果還按著，下一次 loop 會再走一格。'], ['  }', 'if 的大括號結束。']];
+const RING_HOLD = [...R_SETUPB, ['void loop() {', 'loop 一直檢查兩個按鈕。都沒按的時候，燈就停著。'], ...press(0, '-', LO, '正轉'), ...press(1, '+', HI, '反轉'), END];
+const R_LOOP = [['void loop() {', 'loop 只負責看按鈕，很短。'], ['  if (digitalRead(0) == LOW) spin(-1);', '按了正轉，就去做 spin，把 -1 交給 dir。'], ['  if (digitalRead(1) == LOW) spin(1);', '按了反轉，就去做 spin，把 1 交給 dir。'], END, BLANK];
+const R_FN = ['void spin(int dir) {', '自己做的指令，名字叫 spin。dir 會收到小括號裡的數字：-1 順時針，1 逆時針。'], FN_END = ['}', 'spin 做完了，回到 loop 繼續看按鈕。'];
+const R_WALK = [OFF('    '), ['    pos = pos + dir;', '走一格，方向看 dir。'], HI('    '), LO('    '), ON('    ')], F_END = ['  }', 'for 的大括號結束，全部走完了。'];
+const R_WAIT = ['  int wait = 20;', '每一格等多久，一開始是 20 毫秒。寫在 for 的外面，才能一路累積。'], R_SLOW = ['    if (i <= 18) wait = wait + 15;', '剩下最後 18 格，每走一格就多等 15 毫秒。'], R_DELAY = ['    delay(wait);', '照現在的 wait 等待。'];
+const RING_SPIN = [...R_SETUPB, ...R_LOOP, R_FN, ['  for (int i = 36; i > 0; i--) {', 'i 是還剩幾格。從 36 倒數到 1，共 36 格，剛好兩圈。'], ...R_WALK, ['    delay(20);', '每一格都等 20 毫秒，速度不變。'], F_END, FN_END];
+const RING_SLOW = [...R_SETUPB, ...R_LOOP, R_FN, R_WAIT, ['  for (int i = 36; i > 0; i--) {', 'i 是還剩幾格，從 36 倒數到 1。'], ...R_WALK, R_SLOW, R_DELAY, F_END, FN_END];
+const RING_RAND = [...R_SETUPB, ...R_LOOP, R_FN, ['  randomSeed(millis());', '用現在的時間當種子。每次按的時間不同，抽到的數字就不同。'], ['  int steps = 36 + random(18);', 'random(18) 抽出 0 到 17。兩圈再多走這麼多格。'], R_WAIT, ['  for (int i = steps; i > 0; i--) {', 'i 是還剩幾格，從 steps 倒數到 1。'], ...R_WALK, R_SLOW, R_DELAY, F_END, FN_END];
+const spot = p => p > 19 ? 2 : p < 2 ? 19 : p;
+
+const WHEEL = {
+  id: 'wheel', after: 5, title: '電子輪盤', sub: '18 顆 LED 圍一圈，正轉、反轉、減速、隨機停止', unit: 4, min: 60, parts: RINGB,
+  demo: ['./wokwi-wheel.html', '看動畫：用 Wokwi 接線和寫程式（34 步）', '動畫裡 LED 的位置和這一頁相同，都是從右下方的第 2 腳開始，逆時針數。'],
+  goals: ['會用一個變數記住燈的位置，走到頭尾會自己接起來', '會用 1 和 -1 控制方向，把重複的程式寫成函式', '會做出越轉越慢、隨機停止的效果'],
+  intro: '這是單燈移動的大升級：18 顆燈排成圓形，按「正轉」順時針跑，按「反轉」逆時針跑，最後隨機停在一顆燈。Arduino Uno 的 <b>20 支腳全部用上</b>。程式只有 30 行左右，這裡分成 8 小步慢慢加。',
+  concepts: [{ fn: 'wheel', title: '圓形沒有頭尾，號碼有', html: '燈排成圓形，可以一直繞。可是腳位號碼只有 <b>2 到 19</b>，走到頭或尾的時候，要自己<b>接回去</b>。<br>逆時針，號碼每次<b>加 1</b>；順時針，號碼每次<b>減 1</b>，也就是加 -1。' }],
+  steps: [
+    { title: '盤點 20 支腳', html: '先決定每一支腳要接什麼。Arduino Uno 有 14 支數位腳，再加 6 支類比腳，一共 20 支。',
+      after: `${T(['腳位', '接什麼', '為什麼'], [['0', '正轉按鈕', '第 0、1 腳是上傳程式用的，接按鈕比接 LED 安全'], ['1', '反轉按鈕', '同上，上傳時不要按就好'], ['2 到 13', '12 顆 LED', '一般的數位腳位'], ['A0 到 A5', '6 顆 LED', '類比腳位也能當數位輸出，號碼是 14 到 19']])}
+<p>重點是 <b>A0 就是第 14 腳，A5 就是第 19 腳</b>。這樣 18 顆燈的號碼剛好從 2 連到 19，用一個 <code>for</code> 就能全部處理。</p><p>代價是第 0、1 腳被用掉了，這個作品<b>不能用 Serial</b> 印訊息。</p>` },
+    { title: '先轉一圈', html: '和 8 顆 LED 單燈移動一樣，用 <code>for</code> 從第 2 腳跑到第 19 腳。燈排成圓形，跑起來就是在繞圈。', parts: RING, brute: RING_LONG, code: RING_FOR,
+      after: '<p>號碼從小到大，就是<b>逆時針</b>。繞完一圈，<code>loop</code> 又從第 2 腳開始，看起來會一直轉。</p><p>可是這個寫法有個缺點：<b>每次都從第 2 腳開始，到第 19 腳結束</b>。輪盤要能停在任何一顆，下次再從那一顆繼續轉，所以要換個寫法。</p>',
+      tries: ['把 <code>delay(60)</code> 改成 <code>delay(20)</code>，看起來像不像一圈光？', '把 loop 裡的 <code>pin <= 19</code> 改成 <code>pin <= 13</code>，哪幾顆燈不亮了？'] },
+    { title: '記住位置，一次走一格', html: '用變數 <code>pos</code> 記住現在亮哪一顆。每次只走一格：<b>關舊的、換號碼、開新的</b>。', parts: RING, code: RING_POS,
+      after: `<p>跑起來和上一個程式一樣，但是現在隨時可以停下來，因為位置記在 <code>pos</code> 裡。走到最後一顆的時候，是這樣接起來的：</p>${T(['現在的 pos', '加 1 之後', '<code>if (pos &gt; 19) pos = 2;</code>', '亮哪一顆'], [['17', '18', '不成立', '第 18 腳'], ['18', '19', '不成立', '第 19 腳'], ['19', '20', '<b>成立，改成 2</b>', '第 2 腳']])}<p><code>if</code> 後面只有一件事要做，大括號可以省略，寫成一行。</p>`,
+      tries: ['用「慢動作」看 <code>pos</code> 從 19 變成 20，再變成 2。', '把 <code>pos + 1</code> 改成 <code>pos + 3</code>，會亮哪幾顆？先猜再執行。', '刪掉 <code>if (pos > 19) pos = 2;</code> 這一行，轉完一圈會怎麼樣？'] },
+    { title: '用一個變數決定方向', html: '把加 1 的 <b>1</b> 換成變數 <code>dir</code>。<code>dir</code> 是 1 就逆時針，是 -1 就順時針。', parts: RING, code: RING_DIR,
+      after: `<p>順時針會從 2 往下減，所以要多一行 <code>if (pos &lt; 2) pos = 19;</code>。兩行 <code>if</code> 都留著，不管往哪邊轉都不會出錯。</p>${T(['', 'dir', '號碼', '走到頭尾'], [['正轉（順時針）', '-1', '4、3、2、19、18', '小於 2，跳到 19'], ['反轉（逆時針）', '1', '17、18、19、2、3', '大於 19，回到 2']])}<p>哪一邊叫正轉是自己決定的。這裡把<b>順時針</b>叫做正轉。</p>`,
+      tries: ['把 <code>int dir = -1;</code> 改成 <code>int dir = 1;</code>，方向就反過來了。', '把 dir 改成 <code>2</code>，會跳著亮。猜猜看哪些燈永遠不亮？'] },
+    { title: '兩個按鈕，按住才走', html: '第 0 腳是正轉按鈕，第 1 腳是反轉按鈕。按住哪一個，燈就往哪邊走；放開就停住。用「慢動作」的時候，<b>按鈕要按久一點</b>，等到程式讀按鈕那一行。', code: RING_HOLD,
+      after: '<p>放開之後，燈會停在原地，因為 <code>pos</code> 沒有被改掉。</p><p>可是仔細看，兩個 <code>if</code> 裡面<b>幾乎一模一樣</b>，只差加 1 和減 1。以後想改速度，要改兩個地方，很容易漏掉。下一步就來解決它。</p>',
+      tries: ['按住正轉再放開，看看燈停在哪裡，再按反轉。', '兩個按鈕一起按住，會怎麼樣？為什麼？'] },
+    { title: '寫成函式，按一下轉兩圈', html: '把「轉一次」寫成自己的指令，叫做 <code>spin</code>。要往哪邊轉，用小括號裡的數字告訴它。', code: RING_SPIN,
+      after: `<p>自己寫的指令叫做<b>函式</b>，也叫副程式。<code>pinMode</code> 和 <code>delay</code> 也是函式，只是別人先寫好了。</p>${T(['寫在哪裡', '程式', '意思'], [['loop 裡', '<code>spin(-1);</code>', '去做 spin，把 -1 交給它'], ['函式開頭', '<code>void spin(int dir)</code>', '用 dir 收下這個數字'], ['函式裡', '<code>pos = pos + dir;</code>', 'dir 現在是 -1，所以減 1']])}<p>36 格剛好是兩圈（18 × 2），所以現在每次都會停回<b>原來那一顆</b>。<code>i</code> 從大到小倒著數，意思是<b>還剩幾格</b>，下一步就會用到。</p>`,
+      tries: ['把兩個 <code>spin</code> 裡的數字對調，按鈕的方向就交換了。', '把 36 改成 <code>9</code>，按一下會走到哪裡？'] },
+    { title: '越轉越慢', html: '真的輪盤會慢慢停下來。多用一個變數 <code>wait</code> 決定每一格等多久，最後一圈讓它越來越大。', code: RING_SLOW,
+      anim: { fn: 'slow', title: '每一格等多久', html: '長條越高，那一格等得越久。<code>i</code> 還大於 18 的時候，每格都等 20 毫秒；剩下最後 18 格，每走一格就<b>多等 15 毫秒</b>，最後一格要等 290 毫秒。' },
+      after: `${T(['還剩幾格（i）', 'wait 怎麼變', '這一格等多久'], [['36 到 19', '不變', '20 毫秒'], ['18', '20 + 15', '35 毫秒'], ['17', '35 + 15', '50 毫秒'], ['…', '每格多 15', '…'], ['1', '275 + 15', '290 毫秒']])}<p><code>int wait = 20;</code> 要寫在 <code>for</code> 的<b>外面</b>。寫在裡面，每走一格都會變回 20，就不會越來越慢。</p>`,
+      tries: ['把 15 改成 <code>30</code>，最後會更慢。', '把 <code>i <= 18</code> 改成 <code>i <= 5</code>，像不像緊急煞車？'] },
+    { title: '隨機停止（完整程式）', html: '最後讓總共走幾格由<b>亂數</b>決定。這就是動畫教學裡的完整程式。', code: RING_RAND,
+      after: `<p><code>random(18)</code> 會抽出 <b>0 到 17</b> 的一個數字，不會抽到 18。兩圈是 36 格，會回到原來的燈，再多走抽到的格數，就停在別的地方。</p>${T(['抽到', '總共走幾格', '從第 2 腳正轉，停在'], [['0', '36', '第 2 腳（原來那顆）'], ['1', '37', '第 19 腳'], ['7', '43', '第 13 腳'], ['17', '53', '第 3 腳']])}<p>18 個數字剛好對到 18 顆燈，每一顆被停到的機會都一樣。</p><p><code>randomSeed(millis())</code> 用開機到現在的毫秒數當種子。人不可能每次都在同一毫秒按下按鈕，所以每次結果都不一樣。</p>`,
+      tries: ['按 10 次正轉，記下每次停在哪裡。', '把 36 改成 <code>72</code>，會多轉兩圈。', '把 <code>random(18)</code> 改成 <code>random(3)</code>，結果為什麼變得很好猜？'] },
+  ],
+  more: [
+    ['為什麼 18 顆燈只用一個電阻', '<p>以前說每顆 LED 都要有自己的電阻。輪盤是例外，因為<b>任何時候都只亮一顆</b>，電流只會走一條路，18 顆的負極就可以接在一起，共用一個 220Ω 電阻。</p><p>如果同時亮兩顆以上，電流要分給每一顆，都會變暗。要做很多顆同時亮的作品，還是要<b>一顆燈配一個電阻</b>。</p>'],
+    ['第 0、1 腳為什麼不接 LED', '<p>這兩支腳旁邊寫著 RX 和 TX，電腦上傳程式的時候，資料會從這裡經過。接上 LED，訊號可能被影響，上傳就會失敗。</p><p>按鈕沒有按的時候，等於什麼都沒接，不會影響上傳。所以把按鈕放在這裡，<b>上傳的時候不要按</b>就可以了。</p>'],
+    ['轉的時候為什麼按按鈕沒有反應', '<p>程式一次只做一件事。<code>spin</code> 要走完全部的格子才會回到 <code>loop</code>，中間沒有人去看按鈕。</p><p>這裡剛好是好事，轉到一半不會被打斷，按鈕的彈跳也不會造成影響。想要轉到一半還能反應，就要用第 10 課的 <code>millis</code>。</p>'],
+    ['一直按住按鈕會怎麼樣', '<p>轉完回到 <code>loop</code>，如果按鈕還按著，就會馬上再轉一次。</p><p>想要每按一次只轉一次，可以在 <code>spin</code> 的最後加上這一段，等按鈕放開再繼續：</p><pre class="snip">while (digitalRead(0) == LOW || digitalRead(1) == LOW) {\n  delay(10);\n}</pre><p><code>while</code> 的意思是：條件成立就一直重複。</p>'],
+    ['種子是什麼', '<p>Arduino 的亂數其實是<b>算出來的</b>。從同一個種子開始，抽到的數字順序就完全一樣。</p><p>沒有寫 <code>randomSeed</code>，每次重新開機後，第一次都會停在同一顆燈。用按下按鈕的時間當種子，就沒有人猜得到。</p>'],
+    ['號碼繞圈的另一種寫法', '<p>有些人會用餘數 <code>%</code> 來接頭尾。先把燈編成 0 到 17，再換算成腳位：</p><pre class="snip">n = (n + dir + 18) % 18;   // n 是 0 到 17\ndigitalWrite(n + 2, HIGH);</pre><p>加 18 是為了讓 -1 也變成正的。兩種寫法效果相同，用兩行 <code>if</code> 比較容易看懂。</p>'],
+  ],
+  wire: ['先<b>拔掉 USB</b>。在紙板上畫一個圓，每 <b>20 度</b>做一個記號，插上 18 顆 LED。長腳都朝圓心，短腳都朝外。', '18 隻短腳用一條線串成一圈，經過<b>一個 220Ω 電阻</b>接到 GND。', '長腳照順序接第 2 到 13 腳，再接 A0、A1、A2、A3、A4、A5。', '正轉按鈕一邊接第 0 腳，反轉按鈕一邊接第 1 腳，兩個按鈕的另一邊都接 GND。', '線都在紙板背面，從背面看順序會左右相反。如果轉的方向不對，把兩個按鈕的線對調就好。', '<b>上傳程式的時候不要按按鈕</b>。上傳失敗的話，先拔掉第 0、1 腳的線，上傳完再接回去。'],
+  mistakes: [
+    ['pos = pos + dir;\ndigitalWrite(pos, LOW);\ndigitalWrite(pos, HIGH);', 'digitalWrite(pos, LOW);\npos = pos + dir;\ndigitalWrite(pos, HIGH);', '先換了號碼，關到的是新的那顆。舊的那顆沒有人去關，亮著的燈會越來越多。'],
+    ['void loop() {\n  int pos = 2;\n  // …', 'int pos = 2;\n\nvoid loop() {\n  // …', 'pos 寫在 loop 裡面，每次 loop 開始都會變回 2，燈就走不出去。要記住的東西寫在最外面。'],
+    ['for (int i = steps; i > 0; i--) {\n  int wait = 20;', 'int wait = 20;\nfor (int i = steps; i > 0; i--) {', 'wait 寫在 for 裡面，每走一格都變回 20，不會越轉越慢。'],
+    ['int steps = 36 + random(17);', 'int steps = 36 + random(18);', 'random(17) 只會抽到 0 到 16，一共 17 種，有一顆燈永遠不會被停到。'],
+  ],
+  words: [['pos', '現在亮的是第幾腳。寫在最外面，才會一直記得。'], ['dir', '方向。1 是逆時針，-1 是順時針。'], ['頭尾相接', '大於 19 回到 2，小於 2 跳到 19。'], ['void spin(int dir)', '自己寫的函式。小括號裡的 dir 會收到交給它的數字。'], ['random(18)', '抽出 0 到 17 的一個數字，不包含 18。'], ['randomSeed(millis())', '用現在的時間當種子，每次抽到的數字才會不同。'], ['A0 到 A5', '也可以寫成第 14 到 19 腳，能當數位輸出。']],
+  quiz: [
+    { q: '現在 pos 是 2，dir 是 -1。走一格之後，哪一顆燈會亮？', o: ['第 1 腳', '第 19 腳', '第 3 腳'], a: 1, w: '2 加 -1 是 1，比 2 小，所以跳到 19，也就是 A5。' },
+    { q: '走一格的三個動作，正確的順序是什麼？', o: ['關舊的、換號碼、開新的', '換號碼、關舊的、開新的', '開新的、換號碼、關舊的'], a: 0, w: '要在 pos 還是舊號碼的時候關燈。先換號碼，就關不到舊的那顆了。' },
+    { q: '為什麼 18 顆燈可以共用一個電阻？', o: ['LED 都是紅色的', '每次只亮一顆', '電阻比較大'], a: 1, w: '同一時間只有一顆燈有電流通過。如果同時亮很多顆，每顆都會變暗，就要一顆配一個電阻。' },
+  ],
+  ex: [
+    { title: '順時針繞圈', task: '不用按鈕。從第 19 腳開始，順時針一顆一顆亮到第 2 腳，每顆亮 0.08 秒，一直重複。', hint: '改 for 的三個部分：從哪裡開始、什麼情況繼續、每次怎麼變。delay 也要改。', parts: RING, dur: 2880, slack: 20, start: RING_FOR, target: () => t => ({ [19 - every(t, 80) % 18]: 255 }) },
+    { title: '對面兩顆一起轉', task: '不用按鈕。面對面的兩顆燈同時亮，一起逆時針轉：先是第 2 和第 11 腳，再來第 3 和第 12 腳，最後是第 10 和第 19 腳。每次亮 0.1 秒，一直重複。', hint: '18 顆的一半是 9，所以對面那顆就是 pin + 9。想想 pin 最大只能到多少，pin + 9 才不會超過 19。', parts: RING, dur: 2700, slack: 20, start: RING_FOR, target: () => t => { const p = 2 + every(t, 100) % 9; return { [p]: 255, [p + 9]: 255 }; } },
+    { title: '慢慢正轉，快快反轉', task: '按住正轉按鈕，順時針每 0.3 秒走一格。按住反轉按鈕，逆時針每 0.1 秒走一格，而且一次跳兩格。放開就停住。', hint: '兩個 if 分開改。一次跳兩格就是加 2，這樣 pos 可能變成 20 或 21，要減掉 18 才會落在對的燈：if (pos > 19) pos = pos - 18;', parts: RINGB, dur: 6000, start: RING_HOLD, input: t => ({ btn: t >= 500 && t < 2500, btn2: t >= 3000 && t < 5400 }),
+      target: () => { let p = 2, next = 0; return (t, inp) => { if (t >= next && inp && (inp.btn || inp.btn2)) { p = inp.btn ? spot(p - 1) : p + 2 > 19 ? p - 16 : p + 2; next = t + (inp.btn ? 300 : 100); } return { [p]: 255 }; }; } },
+  ],
+};
+
 const UNITS = [{
   id: 'run8', after: 5, title: '8 顆 LED 單燈移動', sub: '右移、左移、來回，從土法煉鋼到 for 迴圈', unit: 4, min: 40, parts: P8,
   demo: ['./wokwi-run8.html', '看動畫：用 Wokwi 接線和寫程式（33 步）', '動畫裡的 Arduino 是橫的，第 2 腳在最右邊，所以同一份程式跑的方向會和這一頁左右相反。'],
@@ -1406,7 +1493,7 @@ ${T(['從土法煉鋼看到的', '填進 for 的哪裡', '寫成'], [['從第 2 
     { title: '兩顆一起右移', task: '相鄰的兩顆燈同時亮，一起往右移：第 2、3 腳，再來第 3、4 腳，最後是第 8、9 腳。每次亮 0.15 秒，一直重複。', hint: '同時控制 pin 和 pin + 1 兩腳，開兩個、等一下、關兩個。想想 pin 最大只能到多少，pin + 1 才不會超過 9。', parts: P8, dur: 3150, start: RIGHT_FOR, target: () => t => { const p = 2 + every(t, 150) % 7; return { [p]: 255, [p + 1]: 255 }; } },
     { title: '慢慢去，快快回', task: '從第 2 腳右移到第 9 腳，每顆亮 0.2 秒；再左移回來，每顆亮 0.08 秒。兩端的燈都只亮一次，不可以頓一下，一直重複。', hint: '下面放的是還沒修正的來回程式。先修好左移的頭尾兩個數字，再分別改兩個 delay。', parts: P8, dur: 6240, start: BACK_1, target: () => t => { const u = t % 2080; return { [u < 1600 ? 2 + every(u, 200) : 8 - every(u - 1600, 80)]: 255 }; } },
   ],
-}];
+}, WHEEL];
 G.UNITS = UNITS;
 })(typeof window === 'undefined' ? globalThis : window);
 
@@ -1683,6 +1770,23 @@ const C = {
     draw();
     return (t, dt) => { acc += dt; if (acc < 320) return; acc = 0; at[0] = (at[0] + 1) % A.length; at[1] = (at[1] + 1) % B.length; draw(); };
   },
+
+  wheel(root) {
+    const xy = (p, r) => { const a = (20 - (p - 2) * 20) * Math.PI / 180; return [150 + r * Math.cos(a), 150 + r * Math.sin(a)].map(v => +v.toFixed(1)); }, P = Array.from({ length: 18 }, (_, i) => i + 2);
+    let dir = 1, pos = 14, acc = 0;
+    root.innerHTML = `<svg viewBox="0 0 300 300" role="img" aria-label="18 顆 LED 圍成一圈，一次亮一顆" style="max-width:300px">${P.map(p => { const [x, y] = xy(p, 122), [a, b] = xy(p, 92); return led(x, y, 13, p, '#ff4b3e') + `<text x="${a}" y="${b + 5}" class="cap">${p}</text>`; }).join('')}<text x="150" y="146" class="cap">pos</text><text x="150" y="178" class="num" data-v></text></svg><div class="forline code one" data-f></div><p class="msg" data-m aria-live="off"></p>` + seg('d', ['逆時針（dir = 1）', '順時針（dir = -1）']);
+    const draw = w => { P.forEach(p => lit(root, p, p === pos ? 1 : 0)); $(root, '[data-v]').textContent = pos; $(root, '[data-f]').textContent = w ? (dir > 0 ? 'if (pos > 19) pos = 2;' : 'if (pos < 2) pos = 19;') : 'pos = pos + dir;'; $(root, '[data-m]').textContent = w ? (dir > 0 ? '19 加 1 是 20，沒有這顆燈，回到 2' : '2 減 1 是 1，不是燈，跳到 19') : `號碼${dir > 0 ? '加' : '減'} 1，變成 ${pos}`; };
+    onSeg(root, 'd', i => { dir = i ? -1 : 1; pos = i ? 6 : 14; acc = 0; draw(); }); draw();
+    return (t, dt) => { acc += dt; const edge = pos === (dir > 0 ? 2 : 19); if (acc < (edge ? 1900 : 700)) return; acc = 0; pos += dir; const w = pos > 19 || pos < 2; if (w) pos = dir > 0 ? 2 : 19; draw(w); };
+  },
+
+  slow(root) {
+    const W = []; let w = 20; for (let i = 24; i > 0; i--) { if (i <= 18) w += 15; W.push([i, w]); }
+    let k = 0, acc = 0;
+    root.innerHTML = svg(420, 190, '最後 18 格，每一格等的時間越來越長', W.map(([i, v], q) => `<rect data-b="${q}" x="${10 + q * 16.8}" y="${(160 - v * .5).toFixed(1)}" width="13" height="${v * .5}" rx="2" fill="#c3cfd9"/>`).join('') + '<path d="M6 161H414" class="axis"/>' + [24, 18, 10, 1].map(i => `<text x="${16.5 + (24 - i) * 16.8}" y="180" class="cap">${i}</text>`).join('')) + '<div class="fstate"><div class="cell"><small>i</small><b data-i></b></div><div class="cell"><small>wait</small><b data-w></b></div></div><p class="msg" data-m aria-live="off"></p>';
+    const draw = () => { const [i, v] = W[k]; $$(root, '[data-b]').forEach((e, q) => e.setAttribute('fill', q === k ? '#d92d20' : q > k ? '#c3cfd9' : W[q][0] > 18 ? '#2b6a9b' : '#e09a00')); $(root, '[data-i]').textContent = i; $(root, '[data-w]').textContent = v; $(root, '[data-m]').textContent = i > 18 ? '還早，每格固定等 20 毫秒' : `剩 ${i} 格，多等 15 毫秒`; };
+    draw(); return (t, dt) => { acc += dt; if (acc < (k === W.length - 1 ? 2200 : 260 + W[k][1] * 2)) return; acc = 0; k = (k + 1) % W.length; draw(); };
+  },
 };
 G.CONCEPTS = C; G.holdBtn = hold;
 })(window);
@@ -1716,7 +1820,7 @@ function tick(now) {
 requestAnimationFrame(t => { last = t; tick(t); });
 
 // ---------- 程式碼上色 ----------
-const RE = /(\/\/.*)|("(?:[^"\\\n]|\\.)*"?)|\b(void|int|long|unsigned|const|byte|bool|boolean|float|char|if|else|for|while|return|break|continue)\b|\b(HIGH|LOW|INPUT_PULLUP|INPUT|OUTPUT|A[0-5]|true|false)\b|\b(pinMode|digitalWrite|digitalRead|analogRead|analogWrite|delay|millis|Serial|begin|println|print|map|setup|loop)\b|\b(\d+)\b/g;
+const RE = /(\/\/.*)|("(?:[^"\\\n]|\\.)*"?)|\b(void|int|long|unsigned|const|byte|bool|boolean|float|char|if|else|for|while|return|break|continue)\b|\b(HIGH|LOW|INPUT_PULLUP|INPUT|OUTPUT|A[0-5]|true|false)\b|\b(pinMode|digitalWrite|digitalRead|analogRead|analogWrite|delay|millis|randomSeed|random|Serial|begin|println|print|map|setup|loop)\b|\b(\d+)\b/g;
 function paint(line) {
   let out = '', p = 0;
   line.replace(RE, (m, c, s, k, v, f, n, at) => { out += esc(line.slice(p, at)) + `<span class="${c ? 'c' : s ? 's' : k ? 'k' : v ? 'v' : f ? 'f' : 'n'}">${esc(m)}</span>`; p = at + m.length; return m; });
@@ -1724,7 +1828,20 @@ function paint(line) {
 }
 
 // ---------- 電路圖 ----------
+// 圓形：第 2 腳在右下方，逆時針數到 A5，和 Wokwi 動畫的位置相同。按鈕畫在圓心。
+function ringBoard(parts) {
+  const xy = (p, r) => { const a = (20 - (p - 2) * 20) * Math.PI / 180; return [180 + r * Math.cos(a), 180 + r * Math.sin(a)].map(v => +v.toFixed(1)); };
+  const lamps = parts.leds.map(p => { const [x, y] = xy(p, 148), [tx, ty] = xy(p, 112), [ax, ay] = xy(p, 94), [bx, by] = xy(p, 133); return `<path d="M${ax} ${ay}L${bx} ${by}" class="wire" data-w="${p}"/><circle class="glow" data-g="${p}" cx="${x}" cy="${y}" r="30" fill="#ff4b3e" opacity="0"/><circle cx="${x}" cy="${y}" r="17" class="bulb"/><circle data-l="${p}" cx="${x}" cy="${y}" r="17" fill="#ff4b3e" opacity="0"/><circle cx="${tx}" cy="${ty}" r="15" class="rnum"/><text x="${tx}" y="${ty + 5}" class="mid rn">${p > 13 ? 'A' + (p - 14) : p}</text>`; }).join('');
+  const B = Object.entries(parts.buttons || {}), caps = B.map(([p, k], i) => { const x = 180 + (i ? 38 : -38); return `<rect x="${x - 24}" y="146" width="48" height="48" rx="7" class="btnbase"/><circle cx="${x}" cy="170" r="16" class="btncap" data-cap="${k}"/><text x="${x}" y="215" class="mid rn inv">${parts.names[i]}</text>`; }).join('');
+  const el = h(`<svg class="board-svg" viewBox="0 0 360 360" role="img" aria-label="18 顆 LED 圍成圓形的電路示意圖"><circle cx="180" cy="180" r="92" class="board"/>${lamps}${caps || '<text x="180" y="186" class="mid inv">Arduino</text>'}</svg>`), eye = {};
+  el.update = (level, inp, dt) => {
+    for (const p of parts.leds) { const v = level(p) / 255, k = Math.min(1, dt / 45); eye[p] = (eye[p] || 0) + (v - (eye[p] || 0)) * k; if (Math.abs(eye[p] - v) < .01) eye[p] = v; $(el, `[data-l="${p}"]`).setAttribute('opacity', eye[p].toFixed(2)); $(el, `[data-g="${p}"]`).setAttribute('opacity', (eye[p] * .3).toFixed(2)); $(el, `[data-w="${p}"]`).classList.toggle('live', eye[p] > .08); }
+    B.forEach(([, k]) => $(el, `[data-cap="${k}"]`).classList.toggle('down', !!inp[k]));
+  };
+  return el;
+}
 function board(parts) {
+  if (parts.ring) return ringBoard(parts);
   const it = [...(parts.leds || []).map(p => ['led', p])];
   if (parts.button) it.push(['btn', parts.button]);
   if (parts.pot) it.push(['pot', 'A' + (parts.pot - 14)]);
@@ -1754,6 +1871,8 @@ function board(parts) {
 function controls(parts, inp) {
   const d = h('<div class="ctrls"></div>');
   if (parts.button) { const b = h('<button type="button" class="push">按住按鈕</button>'); holdBtn(b, v => { inp.btn = v; }); d.append(b); }
+  if (parts.buttons) { const r = h('<div class="row"></div>'); Object.values(parts.buttons).forEach((k, i) => { const b = h(`<button type="button" class="push">按${parts.names[i]}</button>`); let tm; holdBtn(b, v => { clearTimeout(tm); if (v) inp[k] = true; else tm = setTimeout(() => { inp[k] = false; }, 60); }); r.append(b);   // 點一下很短，多留 60 毫秒，程式才讀得到
+ }); d.append(r); }
   if (parts.pot) { const l = h('<label class="rng">轉動可變電阻<input type="range" min="0" max="1023" value="512"></label>'); $(l, 'input').oninput = e => { inp.pot = +e.target.value; }; d.append(l); }
   return d;
 }
@@ -1857,7 +1976,7 @@ const others = me => $$(document, '.sim').forEach(s => s !== me && s.pause && s.
 function demo(e) {
   const inp = { btn: false, pot: 512 }, bd = board(e.parts), el = h('<div class="demo"><div class="dhead"><b>目標效果</b><button type="button">▶ 播放</button></div></div>');
   el.append(bd, controls(e.parts, inp)); if (e.parts.serial) el.append(h('<pre class="serdemo" aria-label="目標的序列埠輸出"></pre>'));
-  if (e.parts.button) el.append(h('<p class="tip">播放後，按住上面的按鈕試試看。</p>')); if (e.parts.pot) el.append(h('<p class="tip">播放後，拉動可變電阻試試看。</p>'));
+  if (e.parts.button || e.parts.buttons) el.append(h('<p class="tip">播放後，按住上面的按鈕試試看。</p>')); if (e.parts.pot) el.append(h('<p class="tip">播放後，拉動可變電阻試試看。</p>'));
   let f = null, t = 0, w = {}; const b = $(el, '.dhead button');
   b.onclick = () => { if (f) { f = null; w = {}; } else { f = e.target(); t = 0; } b.textContent = f ? '■ 停止' : '▶ 播放'; };
   frames.push({ sim: true, run(dt) { if (f) { t += dt; w = f(t, inp) || {}; } bd.update(p => w[p] || 0, inp, dt); const s = $(el, '.serdemo'); if (s) s.textContent = (w.ser || []).slice(-5).join('\n') || (f ? '' : '按播放看看會印出什麼'); } });
@@ -1925,10 +2044,11 @@ delay(<b>500</b>);</pre><input type="range" min="200" max="1500" step="50" value
   <ol class="map">${LESSONS.map((L, i) => `<li class="${complete(i + 1) ? 'done' : ''}"><a href="#/${i + 1}"><b>${i + 1}</b><div><strong>${esc(L.title)}</strong><span>${esc(L.sub)}</span></div><small>${complete(i + 1) ? '完成' : `約 ${L.min} 分鐘`}</small></a></li>`).join('')}</ol>
   <h2>加強單元</h2><p>同一個主題多練一點，從最直接的寫法，一步一步改到更好。</p>
   <ol class="map">${UNITS.map(U => { const ok = unitParts(U).every(Boolean); return `<li class="${ok ? 'done' : ''}"><a href="#/${U.id}"><b>＋</b><div><strong>${esc(U.title)}</strong><span>${esc(U.sub)}（學完第 ${U.after} 課就能做）</span></div><small>${ok ? '完成' : `約 ${U.min} 分鐘`}</small></a></li>`; }).join('')}</ol>
-  <h2>動畫教學：跟著做三個專案</h2><p>一步一步看怎麼放零件、拉線、寫程式，有中文語音和字幕。紅綠燈和警車燈有兩個平台的版本，選一個就好：<b>Wokwi</b> 不用登入，打開就能做；<b>Tinkercad</b> 要登入，零件畫得比較像真的。</p>
+  <h2>動畫教學：跟著做四個專案</h2><p>一步一步看怎麼放零件、拉線、寫程式，有中文語音和字幕。紅綠燈和警車燈有兩個平台的版本，選一個就好：<b>Wokwi</b> 不用登入，打開就能做；<b>Tinkercad</b> 要登入，零件畫得比較像真的。</p>
   <h3 style="margin-top:20px">十字路口紅綠燈（學完第 2 課就能做）</h3><p class="acts"><a href="./wokwi-light.html">用 Wokwi 做（33 步）</a><a href="./tinkercad.html">用 Tinkercad 做（38 步）</a></p>
   <h3 style="margin-top:20px">警車警示燈（會用到第 5 課的 for）</h3><p class="acts"><a href="./wokwi-police.html">用 Wokwi 做（35 步）</a><a href="./police.html">用 Tinkercad 做（39 步）</a></p>
   <h3 style="margin-top:20px">8 顆 LED 單燈移動（會用到第 5 課的 for）</h3><p class="acts"><a href="./wokwi-run8.html">用 Wokwi 做（33 步）</a><a href="#/run8">看加強單元的詳細說明</a></p>
+  <h3 style="margin-top:20px">電子輪盤（先做過 8 顆 LED 單燈移動）</h3><p class="acts"><a href="./wokwi-wheel.html">用 Wokwi 做（34 步）</a><a href="#/wheel">看加強單元的詳細說明</a></p>
   <h2>每一課怎麼學</h2><ol class="how"><li><b>看動畫</b>先懂觀念，動畫都可以自己動手操作。</li><li><b>跑程式</b>用慢動作一行一行看，再自己改數字試試。</li><li><b>看詳細說明</b>還有不懂的地方，點開來看：逐步表格、接線方式和常見錯誤。</li><li><b>小測驗</b>兩題，確認觀念有沒有懂。</li><li><b>寫練習</b>兩題，寫完按「檢查答案」，馬上知道對不對。</li></ol>
   <p class="tip">學習進度只存在這台裝置的瀏覽器裡，換一台電腦就要重新開始。</p>`;
   let ms = 500, acc = 0, on = true; const r = $(main, '.try input'); r.oninput = () => { ms = +r.value; $$(main, '.code2 b').forEach(b => b.textContent = ms); };
@@ -1978,14 +2098,14 @@ function lesson(n) {
   main.append(h(`<section id="end"><p></p><div class="acts">${n > 1 ? `<a href="#/${n - 1}">上一課</a>` : ''}<a href="${UNIT(L.unit)}" target="_blank" rel="noopener">看老師的教學影片（單元 ${L.unit}）</a>${extra}${n < LESSONS.length ? `<a class="pri" href="#/${n + 1}">下一課：${esc(LESSONS[n].title)}</a>` : '<a class="pri" href="#/tools">看工具箱與進階方向</a>'}</div></section>`)); drawEnd(); jumps();
 }
 function unit(U) {
-  const mb = header(U, '加強單元'), mk = (code, key) => sim({ parts: U.parts, src: code.map(c => c[0]).join('\n'), notes: code, key, slow: true, pace: 1000 });
+  const mb = header(U, '加強單元'), mk = (code, key, ps) => sim({ parts: ps || U.parts, src: code.map(c => c[0]).join('\n'), notes: code, key, slow: true, pace: 1000 });
   U.steps.forEach((p, i) => {
     const s = h(`<section class="stage"><h2>${esc(p.title)}</h2><p class="lead">${p.html}</p></section>`);
     if (p.brute) {
       const d = h(`<details class="brute"><summary>先看土法煉鋼的寫法（loop 裡有 ${p.brute.filter(c => /^  (digitalWrite|delay)/.test(c[0])).length} 行）</summary></details>`);
-      d.addEventListener('toggle', () => { const o = $(d, '.sim'); if (d.open && !o) d.append(mk(p.brute, `${U.id}-b${i}`)); else if (!d.open && o) o.pause(); }); s.append(d);
+      d.addEventListener('toggle', () => { const o = $(d, '.sim'); if (d.open && !o) d.append(mk(p.brute, `${U.id}-b${i}`, p.parts)); else if (!d.open && o) o.pause(); }); s.append(d);
     }
-    if (p.code) s.append(mk(p.code, `${U.id}-s${i}`));
+    if (p.code) s.append(mk(p.code, `${U.id}-s${i}`, p.parts));
     if (p.after) s.append(h(`<div class="after">${p.after}</div>`));
     if (p.anim) s.append(concept(p.anim));
     if (p.tries) s.append(triesBox(p.tries)); main.append(s);
