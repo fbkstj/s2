@@ -81,11 +81,17 @@ footer{text-align:center;color:var(--mute);font-size:.88rem;padding:20px}
 @media (max-width:959px){.wrap{display:block}#nav{position:sticky;top:0;z-index:5;display:flex;gap:4px;overflow-x:auto;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line);max-height:none}#nav ol{display:flex;gap:4px;margin:0}#nav a{white-space:nowrap;background:var(--card)}#nav li span{display:none}#nav li a[aria-current] span{display:inline}#main{padding:20px 16px 60px}}
 @media (max-width:760px){.concept,.sim,.hero,.trio,.mist>div{grid-template-columns:minmax(0,1fr)}.concept{padding:16px;gap:16px}.escroll{max-height:290px}.side{order:4;border-top:1px solid var(--line)}.say{order:2}.run{order:3}.words>div{grid-template-columns:minmax(0,1fr)}.ex{padding:16px 12px}.run .seg{margin-left:0}.run button{flex:1 1 auto}.chk-row{flex-direction:column;align-items:stretch}.sorter li{padding:8px 4px}.say{min-height:112px}}
 @media (max-width:420px){.sorter button{padding:8px 10px}}
+/* 自學教材的語音講解。只放進 index.html，動畫頁不用 */
+.ear{font-size:.92rem;padding:6px 14px;min-height:40px;color:var(--teal);border-color:#a9cfd1;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.ear[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}.sh{flex-wrap:wrap}.sh .ear{margin-right:auto}.more .ear{justify-self:start}.more .body{display:grid;gap:10px;min-width:0}
+.hear{background:#fff1d0!important;box-shadow:0 0 0 6px #fff1d0;border-radius:6px}.concept.hear,.mist>div.hear,.words>div.hear{box-shadow:0 0 0 3px var(--amber);border-radius:12px}tr.hear{box-shadow:inset 5px 0 0 var(--amber);border-radius:0}
+.earbar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:9;width:min(860px,calc(100% - 24px));display:flex;align-items:center;gap:8px;background:var(--navy);color:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 6px 24px rgba(22,40,60,.35)}.earbar[hidden]{display:none}.earbar p{flex:1;min-width:0;line-height:1.4}.earbar p b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.earbar small{font-size:.86rem;color:#cfe0ff}.earbar button{flex:none;background:transparent;border-color:#6f8db0;color:#fff;padding:8px 12px}.earbar button.pri{background:var(--amber);border-color:var(--amber);color:var(--ink)}.earbar button.pri:hover:not(:disabled){background:#ffc04d}.earbar button:disabled{opacity:.45}body.hearing{padding-bottom:110px}
+@media (max-width:760px){.earbar{flex-wrap:wrap;gap:6px}.earbar p{order:-1;flex:1 0 100%;padding-right:48px}.earbar button{padding:8px;white-space:nowrap}.earbar [data-p]{flex:1 0 auto}.earbar [data-x]{position:absolute;top:8px;right:10px;min-width:44px}}
 </style></head><body>
 <div class="top"><strong><a href="#/">Arduino 快速入門</a></strong><span><a href="https://fbkstj.github.io/s2/course115/">115年高一程式設計研習課程</a></span></div>
 <div class="wrap"><nav id="nav" aria-label="課程"></nav><main id="main" tabindex="-1"><noscript>這份教材需要開啟瀏覽器的 JavaScript 才能使用。</noscript></main></div>
 <footer>115年高一程式設計研習課程</footer>
 <script>
+LEARN_VOICE = {"1-c":["12bd08750e",57.28,[["I",0],["K0",14.27],["K1",28.25],["K2",43.03]]],"1-m0":["0fd37cc863",27.07,[["M0",0],["M1",12.85]]],"1-m1":["12455d0ab3",28.33,[["M0",0],["M1",7.64],["M2",13.95],["M3",19.1]]],"1-m2":["634f8319e3",39.4,[["M0",0],["M1",6.06],["M2",13.61],["M3",21.46],["M4",29.01]]],"1-m3":["3baefdfc0c",22.76,[["M0",0],["M1",16.27]]],"1-k":["c57de815ac",18.55,[["D0",0],["D1",7.12],["D2",12.44]]],"2-c":["2f6d23f29e",46.59,[["I",0],["K0",15.62],["K1",27.59]]],"2-sim":["4ad909d07b",59.51,[["C1",0],["C2",9.05],["C3",14.49],["C5",18.97],["C6",23.91],["C7",28.07],["C8",34.69],["C9",39],["C10",44.86],["T0",49.35],["T1",55.56]]],"2-m0":["12c812fea9",46.41,[["M0",0],["M1",9.99],["M2",18.56],["M3",25.91],["M4",31.2],["M5",39.24]]],"2-m1":["a4c153dbdd",48.15,[["M0",0],["M1",6.01],["M2",12.35],["M3",18.65],["M4",24.36],["M5",30.56],["M6",36.23],["M7",41.88]]],"2-m2":["220cc42950",33.96,[["M0",0],["M1",12.67],["M2",19.66]]],"2-m3":["e5a91f0bfa",14.09,[["M0",0]]],"2-sim2":["8b99e0f122",42.14,[["L",0],["C1",9.63],["C2",15.89],["C3",18.12],["C6",20.53],["C7",22.55],["C8",25.11],["C9",26.74],["C10",28.08],["C11",32.45],["C12",35.14],["C13",37.27],["C14",38.61]]],"2-w":["752a300268",25.13,[["W0",0],["W1",4.76],["W2",12.06],["W3",18.35]]],"2-x":["f8f5707ba8",20.88,[["X0",0],["X1",7.8],["X2",14.27]]],"2-k":["835da94bf7",21.65,[["D0",0],["D1",6.77],["D2",11.67],["D3",17.05]]],"3-c":["3f9d9a1fe6",45.33,[["I",0],["K0",14.95],["K1",30.62]]],"3-sim":["35c69b664b",53.5,[["C1",0],["C3",12.77],["C4",15],["C7",22.9],["C8",24.93],["C9",29.08],["C10",34.77],["C11",38.3],["T0",42.36],["T1",48.69]]],"3-m0":["6db8f1afda",25.45,[["M0",0],["M1",6.36],["M2",9.8],["M3",13.37],["M4",16.38]]],"3-m1":["603220d652",47.76,[["M0",0],["M1",12.3],["M2",18.82],["M3",23.79],["M4",30.17],["M5",37.22]]],"3-m2":["b76bf727aa",23.62,[["M0",0],["M1",8.68],["M2",12.62],["M3",18.26]]],"3-m3":["52815b96fb",25.93,[["M0",0],["M1",12.23]]],"3-sim2":["ceb24d483c",44.51,[["L",0],["C1",13.33],["C2",15.25],["C4",17.23],["C5",21.45],["C6",23.91],["C7",26.28],["C8",28.57],["C9",31.88],["C12",41.27]]],"3-w":["db6cb3d8ea",16.25,[["W0",0],["W1",3.79],["W2",10.49]]],"3-x":["ac34931f98",14.95,[["X0",0],["X1",6.54],["X2",12.18]]],"3-k":["3de311797e",23.6,[["D0",0],["D1",10.43],["D2",14.68],["D3",19.17]]],"4-c":["1aef0ba2ff",49.53,[["I",0],["K0",13.64],["K1",33.77]]],"4-sim":["9e846bd3ff",51.09,[["C1",0],["C2",5.09],["C3",13.34],["C6",16.46],["C7",20.78],["C8",28.37],["C9",33.91],["C10",35.25],["C11",39.82],["T0",41.16],["T1",47.39]]],"4-m0":["eaaffa2f6a",29.22,[["M0",0],["M1",16.2]]],"4-m1":["aa89b6f745",36.67,[["M0",0],["M1",7.37],["M2",13.15],["M3",18.64],["M4",24.29],["M5",30.65]]],"4-m2":["4943b4e7fd",18.81,[["M0",0],["M1",9.2],["M2",13.25]]],"4-m3":["a2954d9f22",34.54,[["M0",0],["M1",11.18],["M2",20.09],["M3",29.06]]],"4-sim2":["46a35b1e4f",32.49,[["L",0],["C1",10.65],["C3",12.62],["C4",14.85],["C7",17.31],["C8",19.33],["C9",21.73],["C10",23.12],["C11",28.53],["C13",31.05]]],"4-w":["ba19326a5c",25.87,[["W0",0],["W1",8.12],["W2",15.43],["W3",21.24]]],"4-x":["0453d24909",22.4,[["X0",0],["X1",9.15],["X2",16.76]]],"4-k":["c7180efebc",27.75,[["D0",0],["D1",3.96],["D2",11.83],["D3",16.96],["D4",21.9]]],"5-c":["e3608436c6",32.81,[["I",0],["K0",14.33]]],"5-sim":["fbe137e925",46.67,[["C1",0],["C2",5.09],["C5",7.5],["C6",9.53],["C7",20.05],["C8",21.39],["C9",23.35],["C10",24.69],["C12",30.84],["T0",35.62],["T1",42.62]]],"5-m0":["533365cf0c",48.39,[["M0",0],["M1",7.83],["M2",16.54],["M3",25.39],["M4",34.4],["M5",42.22]]],"5-m1":["eed4608459",18.75,[["M0",0],["M1",10.22]]],"5-m2":["3c3ee0bd25",22.89,[["M0",0],["M1",9.93],["M2",17.14]]],"5-m3":["4ff7a6276b",19.08,[["M0",0],["M1",9.96]]],"5-sim2":["faf222720a",43.6,[["L",0],["C1",11.51],["C2",13.74],["C5",16.15],["C6",18.17],["C7",27.8],["C8",29.14],["C9",34.85],["C10",36.19],["C12",40.7]]],"5-w":["107d26fb3c",8.15,[["W0",0]]],"5-x":["951c85daaa",18.01,[["X0",0],["X1",5.04],["X2",12.52]]],"5-k":["f53c8f491e",21.59,[["D0",0],["D1",6.95],["D2",10.84],["D3",16.1]]],"6-c":["d29967045e",35.8,[["I",0],["K0",16.85]]],"6-sim":["f5ed9e766b",55.58,[["C1",0],["C3",9.63],["C4",11.86],["C5",16.1],["C9",23.12],["C10",25.14],["C11",28.34],["C12",30.22],["C13",32.39],["T0",37.66],["T1",46.91]]],"6-m0":["b4c70f4694",21.61,[["M0",0],["M1",12.9]]],"6-m1":["6d8c2a69ef",46.33,[["M0",0],["M1",9.55],["M2",16.82],["M3",24.2],["M4",32],["M5",39.94]]],"6-m2":["7a2f97a2f3",11.31,[["M0",0],["M1",6.64]]],"6-m3":["04a9d74f8d",26.2,[["M0",0],["M1",15.88]]],"6-sim2":["1fb9d50ab5",36.73,[["L",0],["C1",12.14],["C3",15.81],["C4",18.04],["C7",20.45],["C8",22.48],["C9",24.85],["C10",26.19],["C11",28.83],["C12",30.17],["C14",33.79]]],"6-w":["624f285019",26.37,[["W0",0],["W1",6.51],["W2",13.86],["W3",20.04]]],"6-x":["f8eb50b477",15.76,[["X0",0],["X1",4.67],["X2",11.86]]],"6-k":["7f04e00627",16.72,[["D0",0],["D1",5.57],["D2",11.28]]],"7-c":["31022e5ccb",31.43,[["I",0],["K0",14.91]]],"7-sim":["f3c10d65bb",37.81,[["C1",0],["C2",5.09],["C3",10.2],["C5",15.26],["C6",17.28],["C7",23.3],["C8",25.88],["T0",28.44],["T1",34.73]]],"7-m0":["254d865e8d",28.28,[["M0",0],["M1",19.36]]],"7-m1":["0dc4629048",26.14,[["M0",0],["M1",12.26]]],"7-m2":["641b943373",15.8,[["M0",0],["M1",7.13]]],"7-m3":["461dd93192",36.14,[["M0",0],["M1",8.62],["M2",14.23],["M3",19.72],["M4",25.22]]],"7-sim2":["ea6e4a7e85",35.09,[["L",0],["C1",12.17],["C2",14.4],["C5",16.81],["C6",18.83],["C7",26.24],["C8",27.58],["C9",30.52],["C10",31.86]]],"7-w":["3f125f25e9",18.91,[["W0",0],["W1",3.73],["W2",13.21]]],"7-x":["b08bd2efef",17.62,[["X0",0],["X1",5.57],["X2",9.55]]],"7-k":["d9727b93d5",25.51,[["D0",0],["D1",8.28],["D2",18.22]]],"8-c":["468d2136b1",31.06,[["I",0],["K0",17.32]]],"8-sim":["b47872799c",56.29,[["C1",0],["C2",5.09],["C5",14.69],["C6",16.72],["C7",24.36],["C8",27.39],["C10",31.14],["C11",36.63],["C12",39.66],["T0",43.41],["T1",50.58]]],"8-m0":["b1eaf9507a",19.77,[["M0",0],["M1",11.82]]],"8-m1":["77591a2c28",55.39,[["M0",0],["M1",9.89],["M2",18.02],["M3",26.25],["M4",34.66],["M5",42.84]]],"8-m2":["937ba233b0",21.28,[["M0",0],["M1",10.56]]],"8-m3":["d812f3d52d",18.29,[["M0",0],["M1",10.44]]],"8-m4":["3eab653e75",15.67,[["M0",0]]],"8-sim2":["dbb49994da",30.58,[["L",0],["C1",9.45],["C3",16.7],["C4",18.93],["C7",21.09],["C8",23.11],["C9",26.37],["C10",28.86]]],"8-w":["cced9c5710",14.59,[["W0",0],["W1",7.1]]],"8-x":["416d6efba3",19.69,[["X0",0],["X1",7.03],["X2",12.94]]],"8-k":["60e9c0dc2a",24.42,[["D0",0],["D1",9.08],["D2",17.03]]],"9-c":["0ddbbb00bd",50.87,[["I",0],["K0",20.04],["K1",35.65]]],"9-sim":["1ad5542059",62.93,[["C1",0],["C2",6.9],["C4",13.03],["C5",15.26],["C6",19.62],["C9",21.74],["C10",23.77],["C11",26.45],["C12",34.2],["C13",39.02],["C15",41.55],["C16",46.43],["T0",50.56],["T1",57.79]]],"9-m0":["f1513e9929",53.15,[["M0",0],["M1",7.53],["M2",14.58],["M3",22.52],["M4",29.96],["M5",37.3],["M6",44.41]]],"9-m1":["e0fdc59080",15.18,[["M0",0]]],"9-m2":["a7781231fe",28.43,[["M0",0],["M1",10.05],["M2",16.36],["M3",22.04]]],"9-m3":["1f4a81d5a3",22.71,[["M0",0],["M1",16.79]]],"9-sim2":["1a97be70f1",60.06,[["L",0],["C1",13.77],["C2",18.37],["C3",22.06],["C5",24.62],["C6",26.85],["C7",28.91],["C10",32.85],["C11",34.87],["C12",37.55],["C13",40.14],["C14",42.1],["C15",47],["C17",50.75],["C19",53.35],["C20",56.82]]],"9-w":["0b1ae34238",17.08,[["W0",0],["W1",10.34]]],"9-x":["fd081d4521",21.65,[["X0",0],["X1",7.86],["X2",12.66]]],"9-k":["a6fbe47371",15.75,[["D0",0],["D1",5.11],["D2",9.54]]],"10-c":["8dba567f18",29.5,[["I",0],["K0",17.76]]],"10-sim":["a5ff5193e9",71.09,[["C1",0],["C2",10.81],["C4",13.42],["C5",15.65],["C6",17.71],["C7",20.84],["C10",23.74],["C11",27.63],["C12",36.18],["C13",40.24],["C14",42.55],["C16",46.05],["C17",52.84],["C18",55.84],["C19",57.21],["T0",59.47],["T1",66.74]]],"10-m0":["87c4a90d90",24.35,[["M0",0],["M1",8.13],["M2",20.3]]],"10-m1":["1693d9c68a",57.92,[["M0",0],["M1",5.11],["M2",15.14],["M3",26.47],["M4",37.21],["M5",47.62]]],"10-m2":["30c5b5e0a9",23.3,[["M0",0],["M1",11.61]]],"10-m3":["a3e5e302de",20.3,[["M0",0],["M1",13.61]]],"10-m4":["23b3c4d1fa",17.32,[["M0",0]]],"10-sim2":["42d2797837",40.65,[["L",0],["C1",11.02],["C2",13.8],["C4",16.55],["C5",18.78],["C6",20.84],["C9",22.97],["C10",26],["C11",28.03],["C12",31],["C14",32.52],["C15",35.92],["C17",38.5]]],"10-w":["ca4d96a0bb",22.13,[["W0",0],["W1",7.31],["W2",14.59]]],"10-x":["f47259aa8e",21.92,[["X0",0],["X1",5.98],["X2",15.03]]],"10-k":["49cf1f175c",16.51,[["D0",0],["D1",5.25],["D2",11.61]]],"run8-c":["b57d9b68a8",38.23,[["I",0],["K0",18.99]]],"run8-s0":["32f51e9915",82.72,[["L",0],["C1",13.52],["C2",18.61],["C3",23.31],["C12",28.02],["C13",30.04],["C14",31.77],["C15",35.83],["C17",39.38],["C18",41.19],["C19",45.25],["C43",48.8],["A0",52.76],["T0",66.56],["T1",74.63]]],"run8-s1":["07a29c13f7",48.25,[["L",0],["A0",7.05],["A1",15.13],["A2",26.64],["A3",33.96],["A4",41.59]]],"run8-s2":["203cdd3fc0",108.29,[["L",0],["C2",12.43],["C3",21.36],["C8",25.29],["C9",31.18],["C10",32.94],["C11",35.11],["A0",39.78],["A1",49.4],["A2",58.33],["A3",67.4],["A4",69.91],["A5",78.82],["T0",88.33],["T1",97.43],["T2",102.84]]],"run8-s3":["357bc37cf3",66.15,[["L",0],["C8",10.38],["C11",19.94],["A0",24.68],["A1",30.89],["A2",37.71],["A3",43.78],["T0",51.67],["T1",59.9]]],"run8-s4":["72df2c48b4",67.14,[["L",0],["C8",13.26],["C11",20.42],["C13",25.09],["C18",31.67],["A0",39.2],["N",53.37]]],"run8-s5":["a12d603a18",74.96,[["L",0],["C8",10.84],["C13",19.13],["A0",26.34],["A1",31.82],["A2",37.21],["A3",43.66],["A4",53.6],["T0",61.33],["T1",69.76]]],"run8-s6":["bb83b0c84b",97.19,[["L",0],["C1",15.54],["C2",25.63],["C5",30.31],["C6",35.09],["C10",37.25],["C11",40.88],["C12",42.64],["C13",44.81],["C14",46.63],["C15",52.23],["C16",54.5],["C18",56.86],["C19",59.14],["C21",61.5],["A0",67.49],["T0",84.4],["T1",91.86]]],"run8-m0":["db710d4ea2",42.22,[["M0",0],["M1",9.28],["M2",16.3],["M3",23.26],["M4",30.54]]],"run8-m1":["3bfbefcd8d",19.57,[["M0",0],["M1",8.52]]],"run8-m2":["8b2d98f8f4",16.61,[["M0",0],["M1",8.95]]],"run8-m3":["1a81d972d2",21.98,[["M0",0],["M1",9.67]]],"run8-m4":["9891812898",16.06,[["M0",0]]],"run8-m5":["c19e5309de",21.19,[["M0",0],["M1",14.19]]],"run8-w":["db9a42fc8d",46.2,[["W0",0],["W1",8.8],["W2",20],["W3",26.21],["W4",38.86]]],"run8-x":["046335d2fb",34.46,[["X0",0],["X1",8.24],["X2",17.61],["X3",25.88]]],"run8-k":["f9896daab3",30.73,[["D0",0],["D1",7.92],["D2",13.52],["D3",20.11],["D4",25.67]]],"wheel-c":["bf87fa0a8b",46.85,[["I",0],["K0",27.19]]],"wheel-s0":["cf306e4493",62.1,[["L",0],["A0",11.55],["A1",21.67],["A2",29.5],["A3",36],["A4",45.22],["A5",56.72]]],"wheel-s1":["f210273f73",79.22,[["L",0],["C1",11.32],["C2",16.41],["C3",23.12],["C7",25.31],["C8",27.34],["C9",31.09],["C10",32.85],["C11",35.02],["C13",38.15],["A0",43.96],["A1",52.84],["T0",66.36],["T1",73.43]]],"wheel-s2":["5d10ff4b5b",126.15,[["L",0],["C1",11.99],["C7",22.05],["C10",26.29],["C11",30.11],["C12",35.87],["C13",39.06],["C14",46.3],["C15",48.47],["A0",52.05],["A1",64.04],["A2",75.6],["A3",87.17],["A4",99.5],["T0",105.3],["T1",112.5],["T2",119.33]]],"wheel-s3":["8e2d648cc2",88.03,[["L",0],["C2",10.31],["C11",19.86],["C13",23.08],["C15",28.99],["A0",32.75],["A1",45.13],["A2",56.77],["A3",68.12],["T0",74.58],["T1",82.28]]],"wheel-s4":["27150eee59",119.76,[["L",0],["C4",18.26],["C5",27.44],["C12",31.14],["C13",37.21],["C14",39.86],["C15",45.62],["C16",49.1],["C17",52.86],["C18",55.03],["C20",61.23],["C21",63.91],["C22",69.67],["C23",73.07],["C24",80.31],["C25",82.48],["A0",88.68],["A1",94.08],["T0",107.88],["T1",115.08]]],"wheel-s5":["76d0704b6f",108.24,[["L",0],["C12",11.94],["C13",18.73],["C14",23.38],["C17",27.9],["C18",37.17],["C20",44.69],["C24",47.8],["A0",51.65],["A1",60.78],["A2",67.4],["A3",74.84],["A4",84.19],["T0",97.54],["T1",104.49]]],"wheel-s6":["e4f04aa477",106.06,[["L",0],["C18",10.8],["C19",21.91],["C25",26.11],["C26",31.06],["A0",33.43],["A1",40.22],["A2",48.59],["A3",57.1],["A4",60.17],["A5",69.17],["N",78.26],["T0",95.12],["T1",100.88]]],"wheel-s7":["6fd312165b",109.72,[["L",0],["C18",10.45],["C19",21.21],["C21",27.12],["A0",31.05],["A1",44.11],["A2",53.1],["A3",61.14],["A4",69.24],["A5",77.26],["A6",83.33],["T0",94.91],["T1",100.84],["T2",105.08]]],"wheel-s8":["17c178cee2",157.79,[["L",0],["C11",30.53],["C12",39.64],["C13",42.5],["C14",46.99],["C15",48.75],["C16",50.92],["C18",54.05],["C19",59.29],["C20",61.06],["C21",63.22],["C23",66.36],["C24",70.96],["C29",76.27],["A0",81.01],["A1",87.41],["A2",97.35],["A3",106.91],["A4",119.06],["A5",126.52],["A6",139.6],["T0",147.46],["T1",153.99]]],"wheel-s9":["17bbc3392a",91.43,[["L",0],["C13",17.14],["C14",25.69],["C17",31.36],["C22",33.51],["C23",36.78],["C29",40.61],["C30",43.88],["A0",47.71],["A1",53.7],["A2",62.32],["A3",72.75],["T0",80.11],["T1",86.58]]],"wheel-s10":["a6a85cb635",163.21,[["L",0],["C5",19.11],["C36",26.39],["C39",29.31],["C44",34.01],["C51",39.29],["A0",44.38],["A1",57.61],["A2",70.52],["A3",83.03],["A4",85.4],["A5",95.78],["A6",106.16],["A7",114.78],["A8",127.08],["A9",136.52],["T0",145.27],["T1",153.25],["T2",158.5]]],"wheel-m0":["a43c98720c",29.29,[["M0",0],["M1",18.84]]],"wheel-m1":["93f5213325",26.19,[["M0",0],["M1",15.91]]],"wheel-m2":["d61f0eebe8",23.77,[["M0",0],["M1",12.35]]],"wheel-m3":["62647b9cf8",19.29,[["M0",0],["M1",8.38],["M2",15.66]]],"wheel-m4":["8b7060469c",21.27,[["M0",0],["M1",10.97]]],"wheel-m5":["4c4efda11f",19.24,[["M0",0],["M1",11.28]]],"wheel-w":["b95b8edec0",54.49,[["W0",0],["W1",11.82],["W2",19.13],["W3",27.32],["W4",35.43],["W5",45.09]]],"wheel-x":["9cf7be4983",34.08,[["X0",0],["X1",9.35],["X2",19.68],["X3",26.49]]],"wheel-k":["45e02f0719",43.78,[["D0",0],["D1",6.85],["D2",12.63],["D3",17.85],["D4",25.89],["D5",31.41],["D6",38.39]]]};
 // 迷你 Arduino 模擬器：只支援本教材用到的語法，錯誤訊息用學生看得懂的中文。
 (function (G) {
 'use strict';
@@ -1952,10 +1958,10 @@ function sim(o) { // {parts, src, notes, key, slow}
   $(el, '[data-play]').onclick = () => {
     if (play) { play = false; btns(); return; }
     if (!m && !start()) { btns(); return; }
-    others(el); play = true; btns();
+    others(el); hush(); play = true; btns();
     if (speed === 'full') speak('執行中', '現在是真實速度。想知道每一行在做什麼，請切到「慢動作」。', '');
   };
-  $(el, '[data-step]').onclick = () => { if (!m && !start()) { btns(); return; } play = false; m.t += wait || 100; wait = 0; const y = step(); if (y) show(y); btns(); };
+  $(el, '[data-step]').onclick = () => { hush(); if (!m && !start()) { btns(); return; } play = false; m.t += wait || 100; wait = 0; const y = step(); if (y) show(y); btns(); };
   $(el, '[data-stop]').onclick = () => { stop(); idle(); };
   $$(el, '[data-v]').forEach(b => b.onclick = () => { speed = b.dataset.v; holdT = 0; btns(); if (play && speed === 'full') { setCur(0); speak('執行中', '現在是真實速度。想知道每一行在做什麼，請切到「慢動作」。', ''); } });
   $(el, '[data-reset]').onclick = () => { ta.value = o.src; delete store.code[o.key]; save(); stop(); idle(); if (o.onEdit) o.onEdit(); };
@@ -1965,6 +1971,8 @@ function sim(o) { // {parts, src, notes, key, slow}
   const peek = () => { if (play) return; const n = ta.value.slice(0, ta.selectionStart).split('\n').length, t = note(n); if (t) speak(`第 ${n} 行`, t, ''); };
   ta.onclick = peek; ta.onkeyup = e => { if (e.key.startsWith('Arrow')) peek(); };
   el.pause = () => { if (play) { play = false; btns(); } };
+  // 語音講解：n 是第幾行，0 是講完了。學生改過的那一行就不標示
+  el.mark = n => { if (m) stop(); if (!n) { setCur(0); idle(); return null; } const t = o.notes && o.notes[n - 1] && ta.value.split('\n')[n - 1] === o.notes[n - 1][0] ? o.notes[n - 1][1] : ''; setCur(t ? n : 0); if (!t) return null; speak(`第 ${n} 行`, t, ''); return lines()[n - 1]; };
   el.code = () => ta.value; el.err = err;
 
   frames.push({ sim: true, run(dt) {
@@ -2045,6 +2053,50 @@ function exercise(e, L, id, n) {
 }
 const notes = L => L.sim.code;
 
+// ---------- 語音講解 ----------
+// LEARN_VOICE 由 build.js 放進來：{ 段落: [檔名, 秒數, [[位置, 開始秒數], …]] }。位置的意思看 narr.js。
+const VOICE = window.LEARN_VOICE || {}, au = new Audio(), RATES = [1, 1.25, 1.5, 0.8]; let ear = null; au.preload = 'none';
+const bar = h(`<div class="earbar" role="region" aria-label="語音講解" hidden><button type="button" class="pri" data-p>⏸ 暫停</button><button type="button" data-b aria-label="上一句">⏮</button><button type="button" data-n aria-label="下一句">⏭</button><p><b></b><small></small></p><button type="button" data-r></button><button type="button" data-next>下一段</button><button type="button" data-x aria-label="關閉語音">✕</button></div>`); document.body.append(bar);
+const mmss = s => { s = Math.round(s); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const rate = () => { au.playbackRate = au.defaultPlaybackRate = store.rate || 1; $(bar, '[data-r]').textContent = `${store.rate || 1} 倍速`; };
+const blocksOf = r => r ? $$(r, 'p,li,tbody tr') : [];   // 順序要和 narr.js 的 blocks 相同
+function spot(root, at) {   // 講稿的位置 → 畫面上的元素
+  const k = at[0], n = +at.slice(1); if (k === 'C') { const s = $$(root, '.sim').find(x => !x.closest('.brute')); return s && s.mark(n); }
+  return { I: () => $(main, '.intro'), L: () => $(root, '.lead'), K: () => $$(root, '.concept')[n], N: () => $(root, '.concept'), A: () => blocksOf($(root, '.after'))[n], M: () => blocksOf($(root, '.body'))[n], T: () => $$(root, '.tries li')[n], W: () => $$(root, '.wirel>li')[n], X: () => $$(root, '.mist>div')[n], D: () => $$(root, '.words>div')[n] }[k]();
+}
+const unmark = () => { $$(main, '.hear').forEach(e => e.classList.remove('hear')); };
+function beat() {   // 現在唸到第幾句，標出來
+  if (!ear || au.error) return; const c = VOICE[ear.key][2]; let i = 0; while (i + 1 < c.length && c[i + 1][1] <= au.currentTime + .02) i++;
+  if (i === ear.i) return; const was = ear.code; ear.code = c[i][0][0] === 'C'; ear.i = i; unmark(); const e = spot(ear.root, c[i][0]);
+  if (was && !ear.code) $$(ear.root, '.sim').forEach(s => s.mark && !s.closest('.brute') && s.mark(0));
+  $(bar, 'small').textContent = `第 ${i + 1} 句，共 ${c.length} 句${!e && c[i][0][0] === 'C' ? '（這一行改過了，按「還原」才會標示）' : ''}`; if (!e) return;
+  if (c[i][0][0] !== 'C') e.classList.add('hear');
+  let r = e.getBoundingClientRect(); if (c[i][0][0] === 'C') { const y = $(e.closest('.sim'), '.say').getBoundingClientRect(); r = { top: r.top, bottom: Math.max(r.bottom, y.bottom), height: Math.max(r.bottom, y.bottom) - r.top }; }
+  const top = innerWidth < 960 ? 90 : 20, low = innerHeight - bar.offsetHeight - 16;
+  if (r.top < top || r.bottom > low) scrollTo({ top: Math.max(0, r.height > low - top ? r.top + scrollY - top - 10 : r.top + scrollY - (top + low - r.height) / 2), behavior: still ? 'auto' : 'smooth' });
+}
+function earBtns() { const on = ear && !au.paused; $(bar, '[data-p]').textContent = on ? '⏸ 暫停' : '▶ 繼續'; $$(main, '.ear').forEach(b => { const me = ear && ear.btn === b; b.textContent = me && on ? '⏸ 暫停' : me ? '▶ 繼續聽' : `🔊 聽講解 ${mmss(VOICE[b.dataset.k][1])}`; b.setAttribute('aria-pressed', !!me); }); }
+function hush() { if (ear && !au.paused) au.pause(); }
+function earOff() { if (!ear) return; const { root: r, code } = ear; ear = null; au.pause(); unmark(); if (code) $$(r, '.sim').forEach(s => s.mark && !s.closest('.brute') && s.mark(0)); bar.hidden = true; document.body.classList.remove('hearing'); earBtns(); }
+function earFail(e) { if (e && e.name === 'AbortError') return; if (!ear) return; au.pause(); earBtns(); $(bar, 'small').textContent = '語音載入失敗，請檢查網路，再按「繼續」。'; }
+function earPlay(b) {
+  if (ear && ear.btn === b) { if (au.paused) { if (au.ended) { au.currentTime = 0; ear.i = -1; } if (au.error) au.load(); au.play().catch(earFail); } else au.pause(); return; }
+  earOff(); const key = b.dataset.k, d = b.closest('details'); if (d) d.open = true; $$(document, '.sim').forEach(s => s.pause && s.pause());
+  ear = { key, btn: b, root: b.root, i: -1 }; bar.hidden = false; document.body.classList.add('hearing'); $(bar, 'b').textContent = b.dataset.t; $(bar, 'small').textContent = '';
+  const all = $$(main, '.ear'); $(bar, '[data-next]').disabled = all.indexOf(b) === all.length - 1; $(bar, '[data-next]').classList.remove('pri');
+  au.src = `audio/learn/${VOICE[key][0]}.mp3`; rate(); au.play().catch(earFail); earBtns();
+}
+function earBtn(root, key, title) { if (!VOICE[key]) return ''; const b = h('<button type="button" class="ear"></button>'); b.dataset.k = key; b.dataset.t = title; b.root = root; b.textContent = `🔊 聽講解 ${mmss(VOICE[key][1])}`; b.onclick = () => earPlay(b); return b; }
+// 把段落的標題和「聽講解」排在同一列
+function voiced(s, key) { const t = $(s, 'h2'); let r = t.closest('.sh'); if (!r) { r = h('<div class="sh"></div>'); t.replaceWith(r); r.append(t); } const b = earBtn(s, key, t.textContent); if (b) t.after(b); return s; }
+setInterval(() => { if (ear && !au.paused) beat(); }, 80);
+au.onplay = () => { $$(document, '.sim').forEach(s => s.pause && s.pause()); $(bar, '[data-next]').classList.remove('pri'); earBtns(); }; au.onpause = earBtns; au.onerror = () => earFail();
+au.onended = () => { earBtns(); $(bar, 'small').textContent = '這一段講完了。'; $(bar, '[data-next]').classList.add('pri'); };
+const hop = n => { const c = VOICE[ear.key][2], i = Math.max(0, Math.min(c.length - 1, Math.max(0, ear.i) + n)); au.currentTime = c[i][1] + .03; ear.i = -1; beat(); };
+$(bar, '[data-p]').onclick = () => ear && earPlay(ear.btn); $(bar, '[data-b]').onclick = () => ear && hop(-1); $(bar, '[data-n]').onclick = () => ear && hop(1); $(bar, '[data-x]').onclick = earOff;
+$(bar, '[data-r]').onclick = () => { store.rate = RATES[(RATES.indexOf(store.rate || 1) + 1) % RATES.length]; save(); rate(); };
+$(bar, '[data-next]').onclick = () => { const a = $$(main, '.ear'), b = ear && a[a.indexOf(ear.btn) + 1]; if (b) earPlay(b); };
+
 // ---------- 頁面 ----------
 const main = document.getElementById('main'), nav = document.getElementById('nav');
 let page = 'home';
@@ -2076,6 +2128,7 @@ delay(<b>500</b>);</pre><input type="range" min="200" max="1500" step="50" value
   <h3 style="margin-top:20px">8 顆 LED 單燈移動（會用到第 5 課的 for）</h3><p class="acts"><a href="./wokwi-run8.html">用 Wokwi 做（33 步）</a><a href="#/run8">看加強單元的詳細說明</a></p>
   <h3 style="margin-top:20px">電子輪盤（先做過 8 顆 LED 單燈移動）</h3><p class="acts"><a href="./wokwi-wheel.html">用 Wokwi 做（34 步）</a><a href="./tinkercad-wheel.html">用 Tinkercad 做（47 步）</a><a href="#/wheel">看加強單元的詳細說明</a></p>
   <h2>每一課怎麼學</h2><ol class="how"><li><b>看動畫</b>先懂觀念，動畫都可以自己動手操作。</li><li><b>跑程式</b>用慢動作一行一行看，再自己改數字試試。</li><li><b>看詳細說明</b>還有不懂的地方，點開來看：逐步表格、接線方式和常見錯誤。</li><li><b>小測驗</b>兩題，確認觀念有沒有懂。</li><li><b>寫練習</b>兩題，寫完按「檢查答案」，馬上知道對不對。</li></ol>
+  <p>不想自己讀的時候，按每一段標題旁邊的「🔊 聽講解」，有中文語音，唸到哪裡就標出哪裡。</p>
   <p class="tip">學習進度只存在這台裝置的瀏覽器裡，換一台電腦就要重新開始。</p>`;
   let ms = 500, acc = 0, on = true; const r = $(main, '.try input'); r.oninput = () => { ms = +r.value; $$(main, '.code2 b').forEach(b => b.textContent = ms); };
   const set = () => { $(main, '[data-hl]').setAttribute('opacity', on ? 1 : 0); $(main, '.try .glow').setAttribute('opacity', on ? .28 : 0); }; set();
@@ -2087,13 +2140,14 @@ function concept(c) {
   f(clock, 0); frames.push({ run: f }); return s;
 }
 const triesBox = a => h(`<div class="tries"><h3>動手改改看</h3><ul>${a.map(t => `<li>${t.replace(/<(?!\/?code>)/g, '&lt;')}</li>`).join('')}</ul></div>`);
-function header(L, tag) {
+function header(L, tag, id) {
   const mb = motionBtn();
   main.innerHTML = `<header class="lh"><p>${tag}，約 ${L.min} 分鐘</p><h1>${esc(L.title)}</h1><ul>${L.goals.map(g => `<li>${esc(g)}</li>`).join('')}</ul></header><p class="intro">${L.intro}</p><div class="jump" role="group" aria-label="跳到這一課的段落"></div><section id="c"><div class="sh"><h2>先懂觀念</h2></div></section>`;
-  $(main, '.sh').append(mb); for (const c of L.concepts) $(main, '#c').append(concept(c)); return mb;
+  $(main, '.sh').append(mb); for (const c of L.concepts) $(main, '#c').append(concept(c)); voiced($(main, '#c'), `${id}-c`); return mb;
 }
-function moreSec(L) {
-  const s = h(`<section><div class="sh"><h2>詳細說明</h2><button type="button" class="motion">全部展開</button></div><div class="more">${L.more.map(([a, b], i) => `<details ${i ? '' : 'open'}><summary>${esc(a)}</summary><div>${b}</div></details>`).join('')}</div></section>`), ds = $$(s, 'details'), b = $(s, '.motion');
+function moreSec(L, id) {
+  const s = h(`<section><div class="sh"><h2>詳細說明</h2><button type="button" class="motion">全部展開</button></div><div class="more">${L.more.map(([a, b], i) => `<details ${i ? '' : 'open'}><summary>${esc(a)}</summary><div><div class="body">${b}</div></div></details>`).join('')}</div></section>`), ds = $$(s, 'details'), b = $(s, '.motion');
+  ds.forEach((d, i) => { const b = earBtn(d, `${id}-m${i}`, L.more[i][0]); if (b) $(d, 'summary').nextElementSibling.prepend(b); });
   const lab = () => { b.textContent = ds.every(d => d.open) ? '全部收起' : '全部展開'; };
   b.onclick = () => { const v = !ds.every(d => d.open); ds.forEach(d => { d.open = v; }); lab(); }; ds.forEach(d => d.addEventListener('toggle', lab)); return s;
 }
@@ -2106,25 +2160,25 @@ function jumps() {
   $$(main, 'section > h2, .sh > h2').forEach(x => { const b = h('<button type="button"></button>'); b.textContent = x.textContent.split('：')[0]; b.onclick = () => { const y = x.getBoundingClientRect().top + scrollY - (innerWidth < 960 ? 84 : 20); scrollTo({ top: y, behavior: still ? 'auto' : 'smooth' }); }; $(main, '.jump').append(b); });
 }
 function lesson(n) {
-  const L = LESSONS[n - 1]; header(L, `第 ${n} 課`).draw();
+  const L = LESSONS[n - 1]; header(L, `第 ${n} 課`, n).draw();
   if (L.sim) {
-    const s = h('<section><h2>看程式怎麼跑</h2></section>'); s.append(sim({ parts: L.sim.parts, src: L.sim.code.map(c => c[0]).join('\n'), notes: notes(L), key: `${n}-sim`, slow: true }), triesBox(L.sim.tries)); main.append(s);
+    const s = h('<section><h2>看程式怎麼跑</h2></section>'); s.append(sim({ parts: L.sim.parts, src: L.sim.code.map(c => c[0]).join('\n'), notes: notes(L), key: `${n}-sim`, slow: true }), triesBox(L.sim.tries)); main.append(voiced(s, `${n}-sim`));
   }
-  if (L.more) main.append(moreSec(L));
+  if (L.more) main.append(moreSec(L, n));
   if (L.ex2) {
     const s = h(`<section><h2>再看一個例子：${esc(L.ex2.title)}</h2><p class="lead">${esc(L.ex2.intro)}</p></section>`);
-    s.append(sim({ parts: L.ex2.parts, src: L.ex2.code.map(c => c[0]).join('\n'), notes: L.ex2.code, key: `${n}-sim2`, slow: true })); main.append(s);
+    s.append(sim({ parts: L.ex2.parts, src: L.ex2.code.map(c => c[0]).join('\n'), notes: L.ex2.code, key: `${n}-sim2`, slow: true })); main.append(voiced(s, `${n}-sim2`));
   }
-  if (L.wire) main.append(wireSec(L));
-  if (L.mistakes && L.mistakes.length) main.append(mistSec(L));
-  main.append(wordSec(L, '這一課的重點'), quizSec(L, n));
+  if (L.wire) main.append(voiced(wireSec(L), `${n}-w`));
+  if (L.mistakes && L.mistakes.length) main.append(voiced(mistSec(L), `${n}-x`));
+  main.append(voiced(wordSec(L, '這一課的重點'), `${n}-k`), quizSec(L, n));
   const e = h('<section><h2>練習</h2></section>'); L.ex.forEach((x, i) => e.append(x.type === 'sort' ? sorter(x, `${n}-e${i}`, i + 1) : exercise(x, L, `${n}-e${i}`, i + 1)));
   if (L.sim) e.append(askTip()); main.append(e);
   const extra = UNITS.filter(U => U.after === n).map(U => `<a href="#/${U.id}">加強單元：${esc(U.title)}</a>`).join('');
   main.append(h(`<section id="end"><p></p><div class="acts">${n > 1 ? `<a href="#/${n - 1}">上一課</a>` : ''}<a href="${UNIT(L.unit)}" target="_blank" rel="noopener">看老師的教學影片（單元 ${L.unit}）</a>${extra}${n < LESSONS.length ? `<a class="pri" href="#/${n + 1}">下一課：${esc(LESSONS[n].title)}</a>` : '<a class="pri" href="#/tools">看工具箱與進階方向</a>'}</div></section>`)); drawEnd(); jumps();
 }
 function unit(U) {
-  const mb = header(U, '加強單元'), mk = (code, key, ps) => sim({ parts: ps || U.parts, src: code.map(c => c[0]).join('\n'), notes: code, key, slow: true, pace: 1000 });
+  const mb = header(U, '加強單元', U.id), mk = (code, key, ps) => sim({ parts: ps || U.parts, src: code.map(c => c[0]).join('\n'), notes: code, key, slow: true, pace: 1000 });
   [...U.steps, ...(U.alt ? U.alt.steps : [])].forEach((p, i) => {
     if (U.alt && i === U.steps.length) main.append(h(`<section class="altsol" id="alt"><h2>${esc(U.alt.title)}</h2><p class="lead">${U.alt.html}</p></section>`));
     const s = h(`<section class="stage"><h2>${esc(p.title)}</h2><p class="lead">${p.html}</p></section>`);
@@ -2135,11 +2189,11 @@ function unit(U) {
     if (p.code) s.append(mk(p.code, `${U.id}-s${i}`, p.parts));
     if (p.after) s.append(h(`<div class="after">${p.after}</div>`));
     if (p.anim) s.append(concept(p.anim));
-    if (p.tries) s.append(triesBox(p.tries)); main.append(s);
+    if (p.tries) s.append(triesBox(p.tries)); main.append(voiced(s, `${U.id}-s${i}`));
   });
   mb.draw();
-  const wr = wireSec(U); if (U.demo) wr.append(h(`<p class="acts"><a href="${U.demo[0]}">${U.demo[1]}</a>${U.demo2 ? `<a href="${U.demo2[0]}">${U.demo2[1]}</a>` : ''}</p>`), h(`<p class="tip">${U.demo[2]}</p>`));
-  main.append(moreSec(U), wr, mistSec(U), wordSec(U, '這個單元的重點'), quizSec(U, U.id));
+  const wr = voiced(wireSec(U), `${U.id}-w`); if (U.demo) wr.append(h(`<p class="acts"><a href="${U.demo[0]}">${U.demo[1]}</a>${U.demo2 ? `<a href="${U.demo2[0]}">${U.demo2[1]}</a>` : ''}</p>`), h(`<p class="tip">${U.demo[2]}</p>`));
+  main.append(moreSec(U, U.id), wr, voiced(mistSec(U), `${U.id}-x`), voiced(wordSec(U, '這個單元的重點'), `${U.id}-k`), quizSec(U, U.id));
   const e = h('<section><h2>練習</h2></section>'); U.ex.forEach((x, i) => e.append(exercise(x, { sim: { code: x.start } }, `${U.id}-e${i}`, i + 1))); e.append(askTip()); main.append(e);
   main.append(h(`<section id="end"><p></p><div class="acts"><a href="#/${U.after}">回到第 ${U.after} 課</a>${U.demo ? `<a href="${U.demo[0]}">${U.demo[1]}</a>` : ''}<a href="${UNIT(U.unit)}" target="_blank" rel="noopener">看老師的教學影片（單元 ${U.unit}）</a>${U.after < LESSONS.length ? `<a class="pri" href="#/${U.after + 1}">第 ${U.after + 1} 課：${esc(LESSONS[U.after].title)}</a>` : ''}</div></section>`)); drawEnd(); jumps();
 }
@@ -2152,7 +2206,7 @@ function tools() {
   <section><h2>學完 10 課之後</h2><dl class="words">${T.more.map(([a, c, b, u]) => `<div><dt>${esc(a)}<code>${esc(c)}</code></dt><dd>${esc(b)}${u ? ` <a href="${UNIT(u)}" target="_blank" rel="noopener">看單元 ${u}</a>` : ''}</dd></div>`).join('')}</dl></section>`;
 }
 function route() {
-  const k = location.hash.replace(/^#\/?/, ''), n = +k; frames = [];
+  const k = location.hash.replace(/^#\/?/, ''), n = +k; earOff(); frames = [];
   const U = UNITS.find(x => x.id === k);
   page = k === 'tools' ? 'tools' : U ? U.id : n >= 1 && n <= LESSONS.length ? n : 'home';
   if (page === 'home') home(); else if (page === 'tools') tools(); else if (U) unit(U); else lesson(page);
