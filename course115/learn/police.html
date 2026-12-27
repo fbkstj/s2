@@ -98,7 +98,7 @@ footer{text-align:center;color:var(--mute);font-size:.88rem;padding:20px}
 </style></head><body>
 <div class="top"><strong><a href="./index.html">Arduino 快速入門</a></strong><span><a href="https://fbkstj.github.io/s2/course115/">115年高一程式設計研習課程</a></span></div>
 <main class="pg"><h1>動畫教學：用 Tinkercad 做警車警示燈</h1>
-<p>做出警車車頂的燈：左邊四顆藍燈、右邊四顆紅燈，緊緊排成一條，左右交錯快閃。從登入、放零件、拉線到寫程式，每一步都有動畫。程式會用到 <a href="./index.html#/3">第 3 課的 for 迴圈</a>。</p>
+<p>做出警車車頂的燈：左邊四顆藍燈、右邊四顆紅燈，緊緊排成一條，左右交錯快閃。從登入、放零件、拉線到寫程式，每一步都有動畫。程式會用到 <a href="./index.html#/5">第 5 課的 for 迴圈</a>。</p>
 <p class="tip">第 1 步和模擬的最後會有快速閃光。看閃光會不舒服的話，請不要播放這兩步，看下面的文字和表格就好。</p>
 <div id="chs" role="group" aria-label="章節"></div>
 <div id="player"><div class="vw"><div class="st"><svg id="stage" viewBox="0 0 1000 600" role="img" aria-label="Tinkercad 操作示意動畫，下方有文字說明"></svg><button type="button" id="big" class="pri">▶ 開始播放<small>有語音和字幕</small></button><button type="button" id="whole">看全部畫面</button></div>
@@ -135,7 +135,7 @@ footer{text-align:center;color:var(--mute);font-size:.88rem;padding:20px}
 <section><h2>換你做</h2><div class="two"><div class="ex"><h3><span>練習 1</span>換一種節奏</h3><p>把亮和滅的時間都改成 0.08 秒，藍燈和紅燈都改成閃 5 次再換邊。</p><details><summary>提示</summary><p>0.08 秒是 80 毫秒。次數看 for 小括號裡的 <code>i &lt; 3</code>。</p></details></div>
 <div class="ex"><h3><span>練習 2</span>最後八顆一起亮</h3><p>紅燈閃完之後，八顆燈一起亮 0.5 秒，再一起滅 0.5 秒，然後回到藍燈重新開始。</p><details><summary>提示</summary><p>寫在第二個 for 的右大括號後面、loop 的右大括號前面。只做一次，所以不用 for。</p></details></div></div><p class="tip" style="margin-top:12px">參考解答請向老師索取。</p></section>
 <section><h2>全部步驟</h2><p>點標題就會播放那一步。</p><div id="all"></div></section>
-<div class="acts" style="margin-top:30px"><a class="pri" href="https://www.tinkercad.com/" target="_blank" rel="noopener">打開 Tinkercad</a><a href="./tinkercad.html">另一個動畫：十字路口紅綠燈</a><a href="./index.html">回到 Arduino 快速入門</a></div></main>
+<div class="acts" style="margin-top:30px"><a class="pri" href="https://www.tinkercad.com/" target="_blank" rel="noopener">打開 Tinkercad</a><a href="./tinkercad.html">另一個動畫：十字路口紅綠燈</a><a href="./wokwi-police.html">Wokwi 版的警車燈</a><a href="./index.html">回到 Arduino 快速入門</a></div></main>
 <footer>115年高一程式設計研習課程</footer>
 <script>
 // Tinkercad 動畫共用：畫面配置和繪圖。專案（燈的顏色、亮燈順序、示意圖）由 tk_light.js、tk_police.js 用 TK.use() 設定（純函式，node 測試也會用到）。
@@ -242,8 +242,10 @@ function use(p) {
   LEDS.forEach((l, i) => { const x = 224 - i * 6, y = 221 - i * 6, h = hole(l.c + 1, 'A'); WIRES['k' + l.pin] = { c: '黑色', p: [hole(l.c, 'J'), hole(l.c, '-b')] }; WIRES[l.pin] = { c: l.color, p: [PIN[l.pin], [x, PIN[l.pin][1]], [x, y], [h[0], y], h] }; });
   Object.assign(G.TK, { P, LEDS, WIRES });
 }
+// 橘色框、說明文字、點擊的圈圈
+const marks = S => { const box = S.box; return (box ? `<rect x="${box[0] - 4}" y="${box[1] - 4}" width="${box[2] + 8}" height="${box[3] + 8}" rx="8" fill="none" stroke="#ff8a00" stroke-width="${box[2] < 60 ? 2 : 3.500}"/>` + (box[4] ? (() => { const small = box[2] < 60, fs = small ? 9 : 15, w = [...box[4]].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? fs : fs * .6), 0) + fs, cx = Math.min(Math.max(box[0] + box[2] / 2, w / 2 + 6), 994 - w / 2), up = box[5] === 'up', y = box[5] === 'in' ? box[1] + box[3] / 2 - fs : up ? box[1] - 9 - fs * 1.700 : box[1] + box[3] + 9; return `<rect x="${cx - w / 2}" y="${y}" width="${w}" height="${fs * 1.700}" rx="${fs / 3}" fill="#16283c"/>${T(cx, y + fs * 1.200, box[4], { s: fs, m: 1, f: '#fff', b: 1 })}`; })() : '') : '') + (S.click ? `<circle cx="${S.x}" cy="${S.y}" r="${(4 + 18 * S.click).toFixed(1)}" fill="none" stroke="#ff8a00" stroke-width="3" opacity="${(1 - S.click).toFixed(2)}"/>` : ''); };
 function layers(S) {
-  const ed = S.scr === 'editor', lit = S.sim != null ? at(S.sim).on : [], isOn = c => LEDS.some(l => l.c === c && lit.includes(l.pin)), box = S.box;
+  const ed = S.scr === 'editor', lit = S.sim != null ? at(S.sim).on : [], isOn = c => LEDS.some(l => l.c === c && lit.includes(l.pin));
   const order = { uno: 0, bb: 0, res: 1, led: 2 };
   return {
     bg: chrome(S) + SCREENS[S.scr](S),
@@ -251,10 +253,10 @@ function layers(S) {
     parts: ed ? S.parts.filter(p => order[p.t] === 1).map(p => SHAPE[p.t](p)).join('') + S.wires.map(k => line(WIRES[k].p, WIRES[k].c)).join('') + (S.wip ? line([...S.wip.p, [S.x, S.y]], S.wip.c) : '') + S.parts.filter(p => p.t === 'led').map(p => SHAPE.led(p, isOn(p.c))).join('') + overlay(S) + (S.selP || []).map(([t, c]) => `<rect x="${X(c) - 6}" y="${t === 'led' ? 353 : 307}" width="${t === 'led' ? 22 : 12}" height="${t === 'led' ? 31 : 44}" rx="3" fill="none" stroke="#1477d1" stroke-width="2"/>`).join('') + (S.tags ? [[P.tags[0], (P.tagx || [335, 475])[0]], [P.tags[1], (P.tagx || [335, 475])[1]]].map(([t, x]) => B([x - (P.tagw || 112) / 2, 449, P.tagw || 112, 17], '#16283c', { r: 5 }) + T(x, 461.500, t, { s: 11, m: 1, f: '#fff', b: 1 })).join('') : '') + (S.sim != null ? P.draw(322, 472, .82, S.sim) : '') + (S.badge ? B([176, 498, 134, 58], '#fff1d0', { r: 8, k: '#e09a00', w: 1.5 }) + T(243, 522, `i = ${at(S.sim).rep}`, { s: 18, m: 1, b: 1 }) + T(243, 545, `第 ${at(S.sim).rep + 1} 次`, { s: 14, m: 1 }) : '') : '',
     drag: ed && S.drag ? `<g opacity=".85">${ghost({ ...S.drag, x: S.x + (S.drag.dx || 0), y: S.y + (S.drag.dy || 0) })}</g>` : '',
     ui: ed ? bars(S) + (S.panel === 'code' ? codePanel(S) : partsPanel(S)) + (S.prop ? propBox(S.prop) : '') + (S.pal ? B([182, 100, 146, 62], '#fff', { k: '#b9c6d2' }) + COLORS.map(c => B(R['c_' + c], HEX[c], { r: 3, k: c === S.color ? '#16283c' : '#fff', w: 2 })).join('') : '') : '',
-    top: (S.plan != null ? P.plan(S.plan, S) : '') + (box ? `<rect x="${box[0] - 4}" y="${box[1] - 4}" width="${box[2] + 8}" height="${box[3] + 8}" rx="8" fill="none" stroke="#ff8a00" stroke-width="${box[2] < 60 ? 2 : 3.500}"/>` + (box[4] ? (() => { const small = box[2] < 60, fs = small ? 9 : 15, w = [...box[4]].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? fs : fs * .6), 0) + fs, cx = Math.min(Math.max(box[0] + box[2] / 2, w / 2 + 6), 994 - w / 2), up = box[5] === 'up', y = box[5] === 'in' ? box[1] + box[3] / 2 - fs : up ? box[1] - 9 - fs * 1.700 : box[1] + box[3] + 9; return `<rect x="${cx - w / 2}" y="${y}" width="${w}" height="${fs * 1.700}" rx="${fs / 3}" fill="#16283c"/>${T(cx, y + fs * 1.200, box[4], { s: fs, m: 1, f: '#fff', b: 1 })}`; })() : '') : '') + (S.click ? `<circle cx="${S.x}" cy="${S.y}" r="${(4 + 18 * S.click).toFixed(1)}" fill="none" stroke="#ff8a00" stroke-width="3" opacity="${(1 - S.click).toFixed(2)}"/>` : '')
+    top: (S.plan != null ? P.plan(S.plan, S) : '') + marks(S)
   };
 }
-G.TK = { use, layers, R, mid, hole, PIN, X, ROW, HEX, T, B, at, LY, FLOW, esc, color, rate: 1 };
+G.TK = { use, layers, R, mid, hole, PIN, X, ROW, HEX, T, B, at, LY, FLOW, esc, color, chrome, marks, SCREENS, len, rate: 1 };
 })(typeof window === 'undefined' ? globalThis : window);
 
 // Tinkercad 動畫共用：動作函式和每個專案都一樣的步驟。動作 = {d 毫秒, i(S) 起始值, f(S,p,c)}，p=1 就是做完的樣子，所以可以跳到任何一步。
@@ -323,27 +325,28 @@ start: { c: 5, t: '按「開始模擬」', a: '按上面的「<b>開始模擬</b
 stop: { c: 5, t: '停止模擬，再修改', a: '要改電路或程式，先按「<b>停止模擬</b>」。', w: '模擬的時候不能改。作品會自動存檔，下次在「您的設計」就找得到。', acts: () => [...tap('sim', { sim: null, lines: [] }), wait(700), ...box('title', '自動存在這個名字', 1800)] }
 });
 const run = (S, a) => { const c = a.i && a.i(S); a.f(S, 1, c); };
-function finish(STEPS, PROGRAM) {
+function finish(STEPS, PROGRAM, init0 = init, CH0 = CH) {
   STEPS.forEach(s => s.acts = s.acts().flat(9));
-  const stateAt = n => { const S = init(); for (let i = 0; i < n; i++) STEPS[i].acts.forEach(a => run(S, a)); return S; };
-  Object.assign(G.TK, { CH, STEPS, PROGRAM, init, run, stateAt });
+  const stateAt = n => { const S = init0(); for (let i = 0; i < n; i++) STEPS[i].acts.forEach(a => run(S, a)); return S; };
+  Object.assign(G.TK, { CH: CH0, STEPS, PROGRAM, init: init0, run, stateAt });
 }
 // 旁白文字：「怎麼做」＋「為什麼」，tts.py、build.js 和測試都用這個
 G.TK.plain = s => (s.a + s.w).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-G.TK.kit = { FULL, WORK, NEAR, wait, set, mv, click, tap, box, cam, code, place, recolor, wire, pickColor, ledAt, pasteRes, sig, show, stage, COMMON, finish };
+G.TK.kit = { ease, type, FULL, WORK, NEAR, wait, set, mv, click, tap, box, cam, code, place, recolor, wire, pickColor, ledAt, pasteRes, sig, show, stage, COMMON, finish };
 })(typeof window === 'undefined' ? globalThis : window);
 
-// 專案：警車警示燈（產生 學生版/police.html）
+// 警車警示燈：亮燈順序、警車示意圖、程式。Tinkercad 版藍燈在左邊；Wokwi 版的 Uno 是橫的，藍燈放右邊線才不會交叉（flip）。
 (function (G) {
-const { T, B, HEX, X, ROW, LY, at } = G.TK, { FULL, WORK, NEAR, wait, set, mv, click, tap, box, cam, code, recolor, ledAt, wire, sig, show, COMMON, finish } = G.TK.kit;
-// 八顆燈緊緊相連：左邊藍燈 2～5，右邊紅燈 6～9。c 是負極那一格，正極在右邊一格，下一顆接著插，中間不留空格。
-const LEDS = [2, 3, 4, 5, 6, 7, 8, 9].map((pin, i) => ({ pin, c: 4 + i * 2, color: i < 4 ? '藍色' : '紅色', dir: i < 4 ? '左邊' : '右邊' }));
+const { T, B, HEX, at } = G.TK;
+G.PJ = flip => {
+const LB = flip ? '右邊' : '左邊', LR = flip ? '左邊' : '右邊';
+const LEDS = [2, 3, 4, 5, 6, 7, 8, 9].map((pin, i) => ({ pin, color: i < 4 ? '藍色' : '紅色', dir: i < 4 ? LB : LR }));
 const L4 = [2, 3, 4, 5], R4 = [6, 7, 8, 9], MS = 50, SLOW = 8;
 const PHASE = [0, 1, 2].flatMap(i => [[MS, L4, 14, '藍燈亮', i], [MS, [], 19, '藍燈滅', i]]).concat([0, 1, 2].flatMap(i => [[MS, R4, 27, '紅燈亮', i], [MS, [], 32, '紅燈滅', i]]));
 const DOT = { 藍色: '#5b9bff', 紅色: '#ff5146' };
 // 警車正面示意圖（200 × 150），車頂八格燈連成一條，和八顆 LED 一一對應
 function car(x, y, k, t) {
-  const on = at(t).on, lamps = LEDS.map((l, i) => { const o = on.includes(l.pin), lx = 52 + i * 12; return `${o ? `<rect x="${lx - 3}" y="17" width="18" height="21" rx="6" fill="${DOT[l.color]}" opacity=".4"/>` : ''}<rect x="${lx}" y="21" width="12" height="13" fill="${o ? DOT[l.color] : l.color === '藍色' ? '#1b3566' : '#5e1f1c'}" stroke="#0f1a24" stroke-width=".6"/>${o ? `<rect x="${lx + 3}" y="24" width="6" height="7" rx="2" fill="#fff" opacity=".85"/>` : ''}`; }).join('');
+  const on = at(t).on, lamps = LEDS.map((l, i) => { const o = on.includes(l.pin), lx = 52 + (flip ? 7 - i : i) * 12; return `${o ? `<rect x="${lx - 3}" y="17" width="18" height="21" rx="6" fill="${DOT[l.color]}" opacity=".4"/>` : ''}<rect x="${lx}" y="21" width="12" height="13" fill="${o ? DOT[l.color] : l.color === '藍色' ? '#1b3566' : '#5e1f1c'}" stroke="#0f1a24" stroke-width=".6"/>${o ? `<rect x="${lx + 3}" y="24" width="6" height="7" rx="2" fill="#fff" opacity=".85"/>` : ''}`; }).join('');
   return `<svg x="${x}" y="${y}" width="${200 * k}" height="${150 * k}" viewBox="0 0 200 150"><rect width="200" height="150" rx="8" fill="#22313f"/><path d="M0 128H200V142a8 8 0 0 1 -8 8H8a8 8 0 0 1 -8 -8z" fill="#46535f"/>
   <rect x="50" y="18" width="100" height="19" rx="5" fill="#0f1a24"/>${lamps}<path d="M66 37h68v4H66z" fill="#8b98a4"/>
   <path d="M42 112h22v22a3 3 0 0 1 -3 3H45a3 3 0 0 1 -3 -3zM136 112h22v22a3 3 0 0 1 -3 3h-16a3 3 0 0 1 -3 -3z" fill="#11181f"/>
@@ -357,9 +360,7 @@ const plan = (t, S) => { const o = at(t), W = 33, x0 = 552, cell = (i, y, side, 
   ${T(496, 142, '一格是 0.05 秒', { s: 17, b: 1 })}${T(496, 192, '藍燈', { s: 17, b: 1 })}${T(496, 246, '紅燈', { s: 17, b: 1 })}${PHASE.map((q, i) => cell(i, 166, 2, '藍色') + cell(i, 220, 6, '紅色')).join('')}
   ${T(x0 + 3 * W - 2, 290, '藍燈閃 3 次', { s: 15, m: 1 })}${T(x0 + 9 * W - 2, 290, '紅燈閃 3 次', { s: 15, m: 1 })}
   ${B([496, 320, 448, 46], '#fff', { r: 8, k: '#d5dee6' })}${T(514, 350, S.real ? '太快了，看不清楚順序，等一下放慢看' : `現在：${o.name}，第 ${o.rep + 1} 次`, { s: 18, b: 1 })}
-  ${T(496, 400, '左邊藍燈：第 2～5 腳', { s: 15 })}${T(730, 400, '右邊紅燈：第 6～9 腳', { s: 15 })}`; };
-G.TK.use({ key: 'tk-police-v1', leds: LEDS, phase: PHASE, draw: car, plan, rate: 1 / SLOW, lh: 13.1, tight: true, tags: ['藍燈 2～5', '紅燈 6～9'], tagx: [327, 407], tagw: 74, opts: ['紅色', '黃色', '綠色', '藍色'], check: '2藍色,3藍色,4藍色,5藍色,6紅色,7紅色,8紅色,9紅色' });
-
+  ${T(496, 400, `${LB}藍燈：第 2～5 腳`, { s: 15 })}${T(730, 400, `${LR}紅燈：第 6～9 腳`, { s: 15 })}`; };
 const C = [`void setup() {
   for (int p = 2; p <= 9; p++) {
     pinMode(p, OUTPUT);   // 2～5 藍燈，6～9 紅燈
@@ -367,7 +368,7 @@ const C = [`void setup() {
 }
 `, `
 void loop() {
-  // 左邊藍燈快閃 3 次
+  // ${LB}藍燈快閃 3 次
   for (int i = 0; i < 3; i++) {
     digitalWrite(2, HIGH);
     digitalWrite(3, HIGH);
@@ -380,7 +381,7 @@ void loop() {
     digitalWrite(5, LOW);
     delay(50);
   }
-`, `  // 右邊紅燈快閃 3 次
+`, `  // ${LR}紅燈快閃 3 次
   for (int i = 0; i < 3; i++) {
     digitalWrite(6, HIGH);
     digitalWrite(7, HIGH);
@@ -394,6 +395,27 @@ void loop() {
     delay(50);
   }
 }`];
+// 兩個平台共用的步驟文字
+const TXT = {
+  think: { t: '先想好怎麼閃', a: '閃一次就是<b>亮 0.05 秒、滅 0.05 秒</b>。藍燈做 3 次，馬上換紅燈做 3 次。', w: '時間越短，看起來越急。藍燈在閃的時候，紅燈都是滅的，藍燈閃完才輪到紅燈，所以會有左右交錯的感覺。' },
+  setup: { t: 'setup：用 for 設定八個腳位', a: '寫 <code>setup()</code>。用 <code>for</code> 讓 <code>p</code> 從 <b>2</b> 跑到 <b>9</b>，每個腳位都設成 <code>OUTPUT</code>。', w: '八個腳位連號，用 <code>for</code> 就不用寫八行 <code>pinMode</code>。<code>p &lt;= 9</code> 有等號，所以第 9 腳也會設定到。' },
+  on: { t: '藍燈亮 0.05 秒', a: '寫 <code>loop()</code>，再寫 <code>for</code>。大括號裡面，把第 <b>2、3、4、5</b> 腳都打開，等 0.05 秒。', w: '<code>for (int i = 0; i &lt; 3; i++)</code> 是「重複 3 次」。<code>delay(50)</code> 是等 50 毫秒，也就是 0.05 秒。' },
+  off: { t: '藍燈滅 0.05 秒', a: '把第 <b>2、3、4、5</b> 腳都關掉，<b>再等 0.05 秒</b>。最後用右大括號 <code>}</code> 結束 for。', w: '關掉之後也要等。少了這個 <code>delay</code>，燈一關就馬上又打開，眼睛看不出它有滅，就不像在閃。' },
+  loop: { t: 'for 怎麼重複 3 次', a: '看橘色框框：大括號裡面的程式會跑 <b>3 次</b>，<code>i</code> 是 <b>0、1、2</b>。', w: '每跑完一次，<code>i++</code> 會讓 i 加 1。i 變成 3 的時候，「i 小於 3」不成立，就離開 for，往下面走。' },
+  red: { t: '紅燈也快閃 3 次', a: '寫法和藍燈一樣，只把 <b>2、3、4、5</b> 換成 <b>6、7、8、9</b>。可以複製上面的 for，貼上後再改數字。最後不要忘記 <code>loop()</code> 的右大括號 <code>}</code>。', w: '貼上後八行都要改，漏改一行就會有燈亮錯邊。跑到最後一行，<code>loop()</code> 會從藍燈重新開始，所以會一直輪流閃。' }
+};
+return { LEDS, PHASE, MS, SLOW, draw: car, plan, C, TXT };
+};
+})(typeof window === 'undefined' ? globalThis : window);
+
+// 專案：警車警示燈（產生 學生版/police.html）
+(function (G) {
+const { T, B, HEX, X, ROW, LY, at } = G.TK, { FULL, WORK, NEAR, wait, set, mv, click, tap, box, cam, code, recolor, ledAt, wire, sig, show, COMMON, finish } = G.TK.kit;
+// 八顆燈緊緊相連：左邊藍燈 2～5，右邊紅燈 6～9。c 是負極那一格，正極在右邊一格，下一顆接著插，中間不留空格。
+const LEDS = [2, 3, 4, 5, 6, 7, 8, 9].map((pin, i) => ({ pin, c: 4 + i * 2, color: i < 4 ? '藍色' : '紅色', dir: i < 4 ? '左邊' : '右邊' }));
+const { PHASE, MS, SLOW, draw: car, plan, C, TXT } = G.PJ(false);   // 亮燈順序、示意圖、程式在 pj_police.js
+G.TK.use({ key: 'tk-police-v1', leds: LEDS, phase: PHASE, draw: car, plan, rate: 1 / SLOW, lh: 13.1, tight: true, tags: ['藍燈 2～5', '紅燈 6～9'], tagx: [327, 407], tagw: 74, opts: ['紅色', '黃色', '綠色', '藍色'], check: '2藍色,3藍色,4藍色,5藍色,6紅色,7紅色,8紅色,9紅色' });
+
 const PROGRAM = C.join(''), M = COMMON('警車警示燈'), CYC = MS * 12;
 const real = d => ({ d, f(S, q) { S.plan = q * d; S.real = q < 1; S.fo = [255, 285]; } });   // 真的速度
 const slow = (n, f) => show(CYC * n * SLOW, 0, CYC * n - 1, f);
@@ -421,12 +443,12 @@ M.black, M.gnd,
 { c: 3, t: '右邊另外三顆：第 7、8、9 腳', a: '一樣用紅線，第 <b>7</b> 腳拉到 <b>A15</b>，第 <b>8</b> 腳拉到 <b>A17</b>，第 <b>9</b> 腳拉到 <b>A19</b>。', w: '這樣電路就接完了，總共 17 條線：黑色 9 條，藍色 4 條，紅色 4 條。', acts: () => [7, 8, 9].flatMap(q => sig(q, false)) },
 { c: 3, t: '檢查：電流怎麼走', a: '看第一顆藍燈這一路：<b>第 2 腳 → 電阻 → LED 正極 → LED 負極 → GND</b>。', w: '電要繞一圈回到 GND 才會亮，中間有一個地方斷掉就不亮。另外七顆燈的走法一樣。', acts: () => [...cam(...WORK), mv([590, 480]), { d: 8000, f(S, p) { S.flow = p < 1 ? p * 2.5 : null; S.fo = [[215, 330], [260, 260], [300, 330], [290, 390], [180, 440]][Math.min(4, Math.floor(p * 5))]; } }, ...cam(...FULL)] },
 M.code, M.text, M.clear,
-{ c: 4, t: '先想好怎麼閃', a: '閃一次就是<b>亮 0.05 秒、滅 0.05 秒</b>。藍燈做 3 次，馬上換紅燈做 3 次。', w: '時間越短，看起來越急。藍燈在閃的時候，紅燈都是滅的，藍燈閃完才輪到紅燈，所以會有左右交錯的感覺。', acts: () => [set({ x: 960, y: 560 }), slow(2, .3), wait(300), set({ plan: null, x: 930, fo: [700, 200] })] },
-{ c: 4, t: 'setup：用 for 設定八個腳位', a: '寫 <code>setup()</code>。用 <code>for</code> 讓 <code>p</code> 從 <b>2</b> 跑到 <b>9</b>，每個腳位都設成 <code>OUTPUT</code>。', w: '八個腳位連號，用 <code>for</code> 就不用寫八行 <code>pinMode</code>。<code>p &lt;= 9</code> 有等號，所以第 9 腳也會設定到。', acts: () => [...cam(560, 120, 440), code('', C[0], 6000), set({ lines: lines(2, 4) }), wait(1900), set({ lines: [] })] },
-{ c: 4, t: '藍燈亮 0.05 秒', a: '寫 <code>loop()</code>，再寫 <code>for</code>。大括號裡面，把第 <b>2、3、4、5</b> 腳都打開，等 0.05 秒。', w: '<code>for (int i = 0; i &lt; 3; i++)</code> 是「重複 3 次」。<code>delay(50)</code> 是等 50 毫秒，也就是 0.05 秒。', acts: () => write(1, 150, 6500, 8, 14) },
-{ c: 4, t: '藍燈滅 0.05 秒', a: '把第 <b>2、3、4、5</b> 腳都關掉，<b>再等 0.05 秒</b>。最後用右大括號 <code>}</code> 結束 for。', w: '關掉之後也要等。少了這個 <code>delay</code>，燈一關就馬上又打開，眼睛看不出它有滅，就不像在閃。', acts: () => write(2, 215, 5000, 15, 20) },
-{ c: 4, t: 'for 怎麼重複 3 次', a: '看橘色框框：大括號裡面的程式會跑 <b>3 次</b>，<code>i</code> 是 <b>0、1、2</b>。', w: '每跑完一次，<code>i++</code> 會讓 i 加 1。i 變成 3 的時候，「i 小於 3」不成立，就離開 for，往下面走。', acts: () => [set({ cam: [560, 190, 440] }), ...[0, 1, 2].flatMap(i => [set({ lines: [9] }), wait(700), set({ lines: [] }), ...box([...area(10, 19)], `i = ${i}，跑第 ${i + 1} 次`, 1700)]), set({ lines: [9] }), ...box([...area(9, 9)], 'i = 3，離開 for', 2200, 'up'), set({ lines: [] })] },
-{ c: 4, t: '紅燈也快閃 3 次', a: '寫法和藍燈一樣，只把 <b>2、3、4、5</b> 換成 <b>6、7、8、9</b>。可以複製上面的 for，貼上後再改數字。最後不要忘記 <code>loop()</code> 的右大括號 <code>}</code>。', w: '貼上後八行都要改，漏改一行就會有燈亮錯邊。跑到最後一行，<code>loop()</code> 會從藍燈重新開始，所以會一直輪流閃。', acts: () => [...write(3, 334, 8000, 21, 33), ...cam(...FULL)] },
+{ c: 4, ...TXT.think, acts: () => [set({ x: 960, y: 560 }), slow(2, .3), wait(300), set({ plan: null, x: 930, fo: [700, 200] })] },
+{ c: 4, ...TXT.setup, acts: () => [...cam(560, 120, 440), code('', C[0], 6000), set({ lines: lines(2, 4) }), wait(1900), set({ lines: [] })] },
+{ c: 4, ...TXT.on, acts: () => write(1, 150, 6500, 8, 14) },
+{ c: 4, ...TXT.off, acts: () => write(2, 215, 5000, 15, 20) },
+{ c: 4, ...TXT.loop, acts: () => [set({ cam: [560, 190, 440] }), ...[0, 1, 2].flatMap(i => [set({ lines: [9] }), wait(700), set({ lines: [] }), ...box([...area(10, 19)], `i = ${i}，跑第 ${i + 1} 次`, 1700)]), set({ lines: [9] }), ...box([...area(9, 9)], 'i = 3，離開 for', 2200, 'up'), set({ lines: [] })] },
+{ c: 4, ...TXT.red, acts: () => [...write(3, 334, 8000, 21, 33), ...cam(...FULL)] },
 M.start,
 { c: 5, t: '用慢動作看一次', a: '這裡放慢成真的速度的 <b>1/8</b>。黃色底是程式正在等的那一行，左下角是現在的 <code>i</code>。', w: '燈亮的時候停在第一個 <code>delay</code>，燈滅的時候停在第二個。慢動作、警車、黃色底都是動畫加上去的，真的 Tinkercad 裡沒有。<b>下一步會換成真的速度，燈會閃得很快</b>，看閃光會不舒服的話，請先按暫停。', acts: () => [mv([590, 560]), { d: 9600, f(S, p) { S.badge = p < 1; S.sim = 187.5 + p * 1200; S.lines = [at(S.sim).line]; S.fo = [336, 440]; } }] },
 { c: 5, t: '真的速度', a: '這就是正常速度：0.6 秒就跑完一輪，藍燈 3 下、紅燈 3 下，像警車一樣<b>交錯快閃</b>。', w: '燈會閃，是因為每次亮和滅都只等 0.05 秒。Tinkercad 在比較慢的電腦上，可能會閃得慢一點，這是正常的。', acts: () => [set({ lines: [] }), { d: 8000, f(S, p) { S.sim = 1387.5 + p * 8000; S.fo = [390, 440]; } }] },
@@ -485,7 +507,8 @@ $('#all').innerHTML = CH.map((c, i) => `<div><h3>${i + 1}　${c}</h3><ol start="
 $$('#all button').forEach((b, i) => b.onclick = () => { go(i, true); $('#player').scrollIntoView({ block: 'start' }); });
 const hl = s => { const d = color(s).replace(/<tspan fill="(.*?)">/g, (m, c) => `<i class="${{ '#a5621b': 'c', '#8a3fb0': 'k', '#1a7a42': 'v', '#0c5fae': 'f', '#b02a20': 'n' }[c]}">`).replace(/<\/tspan>/g, '</i>'); return d; };
 $('#prog').innerHTML = hl(PROGRAM);
-$('#copy').onclick = async () => { let ok = false; try { await navigator.clipboard.writeText(PROGRAM); ok = true; } catch (e) { const a = document.createElement('textarea'); a.value = PROGRAM; document.body.append(a); a.select(); try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); } $('#copy').textContent = ok ? '已複製' : '請手動選取複製'; setTimeout(() => $('#copy').textContent = '複製程式', 2000); };
+const copier = (id, text) => { const b = $(id); if (!b) return; const name = b.textContent; b.onclick = async () => { let ok = false; try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { const a = document.createElement('textarea'); a.value = text; document.body.append(a); a.select(); try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); } b.textContent = ok ? '已複製' : id === '#copy' ? '請手動選取複製' : '複製失敗，再按一次'; setTimeout(() => b.textContent = name, 2000); }; };
+copier('#copy', PROGRAM); copier('#copyd', TK.DIAGRAM);
 $('#play').onclick = $('#big').onclick = toggle; $('#prev').onclick = () => go(n - 1, true); $('#next').onclick = () => go(n + 1, true); $('#again').onclick = () => go(n, true);
 $$('#mode button').forEach((b, i) => b.onclick = () => { cont = !i; $$('#mode button').forEach(q => q.setAttribute('aria-pressed', q === b)); });
 $$('#spd button').forEach(b => b.onclick = () => { speed = +b.dataset.s; au.playbackRate = speed; $$('#spd button').forEach(q => q.setAttribute('aria-pressed', q === b)); });
