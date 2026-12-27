@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Arduino 快速入門</title><meta name="description" content="給高一學生的 Arduino 自學教材：10 堂短課，有動畫、逐行講解和線上練習。">
+<title>Arduino 快速入門</title><meta name="description" content="給高一學生的 Arduino 自學教材：10 堂短課和加強單元，有動畫、逐行講解和線上練習。">
 <style>
 :root{--ink:#16283c;--mute:#53657a;--bg:#f3f6f8;--card:#fff;--line:#d5dee6;--navy:#1f3a5f;--teal:#00747c;--teal-l:#e0f2f2;--amber:#ffb020;--red:#c62f24;--green:#1a7a42;--code:#13222e;
 --sans:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;--mono:Consolas,"Cascadia Mono",Menlo,"Noto Sans TC","Microsoft JhengHei",monospace}
@@ -74,9 +74,12 @@ svg text{font:15px var(--sans);fill:var(--ink)}svg .cap{text-anchor:middle;font-
 .mist{display:grid;gap:12px}.mist>div{background:var(--card);border-radius:12px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.mist p{grid-column:1/-1}.mist pre span{display:block;font:700 13px/1.6 var(--sans)}.mist .bad{box-shadow:inset 0 4px 0 #ff7a6e}.mist .bad span{color:#ff9c92}.mist .good{box-shadow:inset 0 4px 0 #5fd08c}.mist .good span{color:#8ff0b0}
 .uno [data-k]{cursor:pointer;outline:0}.hdr{fill:#1c2a35}.hole{fill:#5d7383}.chip{fill:#22313d}.metal{fill:#cfd8df;stroke:#8fa0ae}.rst{fill:#c62f24}.ledL{fill:var(--amber)}.sel{fill:rgba(255,176,32,.18);stroke:var(--amber);stroke-width:4;pointer-events:none}.uno [data-k]:focus-visible{outline:3px solid #fff}
 .unot{background:#fff6e0;border-radius:10px;padding:10px 16px;width:100%;max-width:500px;min-height:96px;line-height:1.6}.unot b{color:#7a4c00}
+.snip b{color:var(--amber)}.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.after{margin-top:16px;display:grid;gap:12px;min-width:0}.after>p{max-width:46em}.after>*{min-width:0}.after .tw{margin:0}.after td:first-child{font-family:inherit}.after td code{font-size:.95em}.stage .concept{margin:16px 0 0}@media (min-width:761px){.stage .escroll{max-height:460px}}
+.brute{background:var(--card);border-radius:12px;margin-bottom:14px}.brute summary{cursor:pointer;font-weight:700;color:var(--teal);padding:11px 20px;min-height:44px}.brute .sim{border-width:1px 0 0;border-radius:0 0 12px 12px}.forline.one{line-height:1.6;text-align:center;font-size:.95rem;padding:10px}
+.ends{width:100%;max-width:480px;display:grid;gap:8px;justify-items:center}.ends+.ends{border-top:1px solid var(--line);padding-top:14px}.lamps .amb{background:var(--amber);box-shadow:0 0 0 5px rgba(255,176,32,.3)}.strip{display:flex;gap:3px;width:100%}.strip span{flex:1;text-align:center;font:700 .9rem/1.9 var(--mono);border-radius:4px;background:#dde4ea}.strip .dup{background:#fbd3cf;color:var(--red)}.strip .now{background:var(--amber);color:var(--ink)}
 footer{text-align:center;color:var(--mute);font-size:.88rem;padding:20px}
 @media (max-width:959px){.wrap{display:block}#nav{position:sticky;top:0;z-index:5;display:flex;gap:4px;overflow-x:auto;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line);max-height:none}#nav ol{display:flex;gap:4px;margin:0}#nav a{white-space:nowrap;background:var(--card)}#nav li span{display:none}#nav li a[aria-current] span{display:inline}#main{padding:20px 16px 60px}}
-@media (max-width:760px){.concept,.sim,.hero,.mist>div{grid-template-columns:minmax(0,1fr)}.concept{padding:16px;gap:16px}.escroll{max-height:290px}.side{order:4;border-top:1px solid var(--line)}.say{order:2}.run{order:3}.words>div{grid-template-columns:minmax(0,1fr)}.ex{padding:16px 12px}.run .seg{margin-left:0}.run button{flex:1 1 auto}.chk-row{flex-direction:column;align-items:stretch}.sorter li{padding:8px 4px}.say{min-height:112px}}
+@media (max-width:760px){.concept,.sim,.hero,.trio,.mist>div{grid-template-columns:minmax(0,1fr)}.concept{padding:16px;gap:16px}.escroll{max-height:290px}.side{order:4;border-top:1px solid var(--line)}.say{order:2}.run{order:3}.words>div{grid-template-columns:minmax(0,1fr)}.ex{padding:16px 12px}.run .seg{margin-left:0}.run button{flex:1 1 auto}.chk-row{flex-direction:column;align-items:stretch}.sorter li{padding:8px 4px}.say{min-height:112px}}
 @media (max-width:420px){.sorter button{padding:8px 10px}}
 </style></head><body>
 <div class="top"><strong><a href="#/">Arduino 快速入門</a></strong><span><a href="https://fbkstj.github.io/s2/course115/">115年高一程式設計研習課程</a></span></div>
@@ -1276,6 +1279,137 @@ X.forEach((x, i) => Object.assign(G.LESSONS[i], x));
 G.LESSONS[0].concepts.splice(1, 0, { fn: 'uno', title: '認識 Arduino Uno 這塊板子', html: '點一下板子上的零件，看看它是做什麼的。先認得<b>數位腳位</b>、<b>類比腳位</b>和 <b>GND</b> 這三個地方，後面的課都會用到。' });
 })(typeof window === 'undefined' ? globalThis : window);
 
+// 加強單元：接在某一課後面的延伸練習，不佔 10 課的編號。網址是 #/單元 id。
+// steps：{ title, html, brute（收合的土法煉鋼版）, code, after, tries, anim }；code 每一項是 [程式, 這一行的講解]
+(function (G) {
+'use strict';
+const every = (t, ms) => Math.floor(t / ms);
+const T = (head, rows) => `<div class="tw"><table><thead><tr>${head.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const P8 = { leds: [2, 3, 4, 5, 6, 7, 8, 9] };
+const range = (a, b) => Array.from({ length: Math.abs(b - a) + 1 }, (_, i) => a < b ? a + i : a - i);
+const BLANK = ['', ''];
+
+// ---------- 土法煉鋼：一顆燈三行，照順序一直寫 ----------
+const SETUP_LONG = [['void setup() {', 'setup 只跑一次。'], ...P8.leds.map(p => [`  pinMode(${p}, OUTPUT);`, `第 ${p} 腳當輸出。8 顆燈就要寫 8 行。`]), ['}', '大括號結束。'], BLANK];
+const SETUP_FOR = [
+  ['void setup() {', 'setup 只跑一次。'],
+  ['  for (int pin = 2; pin <= 9; pin++) {', 'pin 從 2 開始，每次加 1，到 9 為止，共 8 次。'],
+  ['    pinMode(pin, OUTPUT);', 'pin 是多少，就把第幾腳設成輸出。'],
+  ['  }', 'for 的大括號結束，8 顆燈都設定好了。'],
+  ['}', '大括號結束。'], BLANK];
+function long(seq, end) {
+  const c = [...SETUP_LONG, ['void loop() {', 'loop 一直重複。']];
+  seq.forEach((p, i) => {
+    if (i) c.push(BLANK);
+    const n = seq[i + 1];
+    c.push([`  digitalWrite(${p}, HIGH);`, `第 ${p} 腳亮。`], ['  delay(150);', '停 0.15 秒，眼睛才看得到它亮。'],
+      [`  digitalWrite(${p}, LOW);`, n === undefined ? `第 ${p} 腳滅。${end}` : n === p ? `第 ${p} 腳滅，可是下一段又是第 ${p} 腳。` : `第 ${p} 腳滅，下一段換第 ${n} 腳。`]);
+  });
+  return [...c, ['}', '大括號結束，回到 loop 開頭。']];
+}
+const body = (dir) => [
+  ['    digitalWrite(pin, HIGH);', '第 pin 腳亮。'],
+  ['    delay(150);', '亮 0.15 秒。'],
+  ['    digitalWrite(pin, LOW);', `第 pin 腳滅。做完回到 for，pin ${dir}。`]];
+
+const RIGHT_FOR = [...SETUP_FOR, ['void loop() {', 'loop 一直重複。'],
+  ['  for (int pin = 2; pin <= 9; pin++) {', 'pin 從 2 開始；只要小於或等於 9 就做；每做完一次加 1。'], ...body('加 1'),
+  ['  }', 'for 的大括號結束。'], ['}', '大括號結束，再從第 2 腳開始跑。']];
+const LEFT_FOR = [...SETUP_FOR, ['void loop() {', 'loop 一直重複。'],
+  ['  for (int pin = 9; pin >= 2; pin--) {', 'pin 從 9 開始；只要大於或等於 2 就做；每做完一次減 1。'], ...body('減 1'),
+  ['  }', 'for 的大括號結束。'], ['}', '大括號結束，再從第 9 腳開始跑。']];
+const BACK_1 = [...SETUP_FOR, ['void loop() {', 'loop 一直重複。'],
+  ['  for (int pin = 2; pin <= 9; pin++) {', '第一個 for 負責右移：2 跑到 9。'], ...body('加 1'),
+  ['  }', '右移結束，往下走到第二個 for。'],
+  ['  for (int pin = 9; pin >= 2; pin--) {', '第二個 for 負責左移：9 跑到 2。注意第 9 腳剛剛才亮過。'], ...body('減 1'),
+  ['  }', '左移結束。'], ['}', '大括號結束。回到開頭又從第 2 腳開始，第 2 腳也會連續亮兩次。']];
+const BACK_2 = [...SETUP_FOR, ['void loop() {', 'loop 一直重複。'],
+  ['  for (int pin = 2; pin <= 9; pin++) {', '右移：2 跑到 9，兩端都由這個 for 負責。'], ...body('加 1'),
+  ['  }', '右移結束。'],
+  ['  for (int pin = 8; pin >= 3; pin--) {', '左移：第 9 腳亮過了，從 8 開始；第 2 腳留給下一輪，到 3 就停。'], ...body('減 1'),
+  ['  }', '左移結束。'], ['}', '大括號結束，下一輪從第 2 腳開始，剛好接上。']];
+const BACK_DIR = [
+  ['int pin = 2;', '現在亮哪一腳。寫在最上面，loop 重複時才不會忘記。'],
+  ['int dir = 1;', '往哪個方向走：1 是往右，-1 是往左。'], BLANK,
+  ['void setup() {', 'setup 只跑一次。'],
+  ['  for (int p = 2; p <= 9; p++) {', '這裡用另一個名字 p，才不會和上面的 pin 搞混。'],
+  ['    pinMode(p, OUTPUT);', '第 p 腳當輸出。'],
+  ['  }', 'for 的大括號結束。'], ['}', '大括號結束。'], BLANK,
+  ['void loop() {', '這次 loop 每跑一圈，燈只走一步。'],
+  ['  digitalWrite(pin, HIGH);', '第 pin 腳亮。'],
+  ['  delay(150);', '亮 0.15 秒。'],
+  ['  digitalWrite(pin, LOW);', '第 pin 腳滅。'],
+  ['  pin = pin + dir;', '走一步。dir 是 1 就加 1，是 -1 就減 1。'],
+  ['  if (pin == 9) {', '走到最右邊了嗎？'],
+  ['    dir = -1;', '下一步開始往左。'],
+  ['  }', 'if 結束。'],
+  ['  if (pin == 2) {', '走到最左邊了嗎？'],
+  ['    dir = 1;', '下一步開始往右。'],
+  ['  }', 'if 結束。'],
+  ['}', '大括號結束。pin 和 dir 會留著，下一圈接著走。']];
+
+const UNITS = [{
+  id: 'run8', after: 5, title: '8 顆 LED 單燈移動', sub: '右移、左移、來回，從土法煉鋼到 for 迴圈', unit: 4, min: 40, parts: P8,
+  demo: ['./wokwi-run8.html', '看動畫：用 Wokwi 接線和寫程式（33 步）', '動畫裡的 Arduino 是橫的，第 2 腳在最右邊，所以同一份程式跑的方向會和這一頁左右相反。'],
+  goals: ['會用最直接的方法，寫出單燈右移、左移', '會從重複的程式找出規律，改成 for', '會做左右來回，而且兩端不會多停一下'],
+  intro: '一次只亮一顆，亮的位置一直換，看起來就像燈在移動。這一單元先用<b>土法煉鋼</b>，一行一行老實寫，再一步一步縮短成 <code>for</code> 迴圈。建議先學完第 5 課。',
+  concepts: [{ fn: 'run8', title: '移動其實是「換一顆亮」', html: '燈沒有真的在動。程式只做三件事：<b>開一顆、等一下、關掉</b>，然後換隔壁那顆。<br>這裡第 2 腳在最左邊、第 9 腳在最右邊，所以號碼<b>變大是右移</b>，<b>變小是左移</b>。' }],
+  steps: [
+    { title: '右移（土法煉鋼）', html: '什麼技巧都不用，想到什麼就寫什麼。第 2 腳開、等、關，第 3 腳開、等、關，一直寫到第 9 腳。', code: long(range(2, 9), '8 顆都輪過了。'),
+      after: '<p>這樣寫沒有錯，而且很容易看懂。麻煩的是 8 顆燈在 loop 裡就要 <b>24 行</b>。想改速度，得改 8 個 <code>delay</code>，漏掉一個，燈就會忽快忽慢。</p>',
+      tries: ['用「慢動作」看完前三顆燈，確認每顆燈都是同樣的三個動作。', '只把其中一個 <code>delay(150)</code> 改成 <code>delay(800)</code>，再用真實速度執行，看看漏改會變成什麼樣子。'] },
+    { title: '找出規律', html: '把前三顆燈的程式排在一起，找找看哪裡不一樣。',
+      after: `<div class="trio"><pre class="snip">digitalWrite(<b>2</b>, HIGH);\ndelay(150);\ndigitalWrite(<b>2</b>, LOW);</pre><pre class="snip">digitalWrite(<b>3</b>, HIGH);\ndelay(150);\ndigitalWrite(<b>3</b>, LOW);</pre><pre class="snip">digitalWrite(<b>4</b>, HIGH);\ndelay(150);\ndigitalWrite(<b>4</b>, LOW);</pre></div>
+<p>只有<b>腳位號碼</b>不同，而且每次剛好加 1。會變的數字，就可以換成變數：</p>
+<pre class="snip">int <b>pin</b> = 2;\n\ndigitalWrite(<b>pin</b>, HIGH);   // 第 1 次，pin 是 2\ndelay(150);\ndigitalWrite(<b>pin</b>, LOW);\npin = pin + 1;\n\ndigitalWrite(<b>pin</b>, HIGH);   // 第 2 次，pin 是 3\ndelay(150);\ndigitalWrite(<b>pin</b>, LOW);\npin = pin + 1;</pre>
+<p>現在每一段都<b>一模一樣</b>了。一模一樣的程式要重複 8 次，就是 <code>for</code> 最拿手的事。把三個線索填進 for 的三個部分：</p>
+${T(['從土法煉鋼看到的', '填進 for 的哪裡', '寫成'], [['從第 2 腳開始', '從哪裡開始', '<code>int pin = 2</code>'], ['到第 9 腳為止', '什麼情況繼續', '<code>pin &lt;= 9</code>'], ['每次號碼加 1', '每做完一次怎麼變', '<code>pin++</code>']])}` },
+    { title: '右移（for 迴圈）', html: '效果和土法煉鋼完全相同，loop 裡的 24 行指令變成 5 行，setup 的 8 行 <code>pinMode</code> 也能用同樣的方法縮短。', code: RIGHT_FOR,
+      after: `<p>第 5 課的變數叫 <code>i</code>，這裡取名 <code>pin</code>，因為它就是腳位號碼。名字可以自己取，看得懂最重要。</p>${T(['第幾次', 'pin', 'pin &lt;= 9', '結果'], [['1', '2', '成立', '第 2 腳亮一下，pin 變 3'], ['2', '3', '成立', '第 3 腳亮一下，pin 變 4'], ['…', '…', '…', '…'], ['8', '9', '成立', '第 9 腳亮一下，pin 變 10'], ['9', '10', '不成立', '離開 for，回到 loop 開頭重來']])}`,
+      tries: ['把 <code>delay(150)</code> 改成 <code>delay(60)</code>。只改一個地方，8 顆燈一起變快。', '把 loop 裡的 <code>pin <= 9</code> 改成 <code>pin < 9</code>，哪一顆燈不見了？', '把 <code>digitalWrite(pin, LOW);</code> 整行刪掉，看看燈還會不會「移動」。'] },
+    { title: '左移', html: '方向相反，從第 9 腳跑回第 2 腳。中間的三行完全不用改，只要改 for 的三個部分。', brute: long(range(9, 2), '8 顆都輪過了。'), code: LEFT_FOR,
+      after: T(['for 的部分', '右移', '左移'], [['從哪裡開始', '<code>int pin = 2</code>', '<code>int pin = 9</code>'], ['什麼情況繼續', '<code>pin &lt;= 9</code>', '<code>pin &gt;= 2</code>'], ['每做完一次怎麼變', '<code>pin++</code>', '<code>pin--</code>']]) + '<p>三個地方要<b>一起改</b>。只改其中一個，迴圈可能一次都不做，或停不下來。</p>',
+      tries: ['只把 loop 裡的 <code>pin >= 2</code> 改成 <code>pin <= 2</code>，燈為什麼都不亮了？', '把 <code>pin--</code> 改成 <code>pin = pin - 3</code>，會亮哪幾顆？先猜再執行。'] },
+    { title: '來回移動', html: '右移做完接著左移，就會來回。最直接的做法是把兩個 for 放在一起，先執行看看，注意<b>最左和最右</b>那兩顆燈。', brute: long([...range(2, 9), ...range(9, 2)], '下一輪又從第 2 腳開始。'), code: BACK_1,
+      after: '<p>有沒有發現燈到兩端會<b>頓一下</b>？第 9 腳在第一個 for 的最後亮一次，又在第二個 for 的開頭再亮一次，連在一起就亮了兩倍的時間。第 2 腳也一樣。</p>',
+      anim: { fn: 'ends', title: '兩端為什麼會頓一下', html: '數字是亮燈的順序。上面那排的 <b>9 接 9</b>、<b>2 接 2</b> 是重複的；下面那排拿掉重複，每顆燈亮的時間就一樣長。' } },
+    { title: '來回移動（修正兩端）', html: '兩端交給右移負責，左移只跑中間的 8 到 3。只改第二個 for 的兩個數字。', code: BACK_2,
+      after: `${T(['', '第一版', '修正後'], [['右移的 for', '2 到 9', '2 到 9'], ['左移的 for', '9 到 2', '<b>8 到 3</b>'], ['來回一趟亮幾次', '16 次', '14 次'], ['一趟的時間', '16 × 0.15 = 2.4 秒', '14 × 0.15 = 2.1 秒']])}<p>這一版如果用土法煉鋼寫，loop 裡要 14 × 3 = <b>42 行</b>；用 for 只要 10 行。</p>`,
+      tries: ['把第二個 for 的 <code>delay(150)</code> 改成 <code>delay(50)</code>，去和回的速度就不同了。', '改成只在第 4 到第 7 腳之間來回，總共要改哪幾個數字？'] },
+    { title: '進階寫法（記住方向）', html: '還有一種想法：不要分成去和回，只記住<b>現在在哪裡</b>和<b>往哪邊走</b>，碰到牆壁就轉彎。這裡用到第 3 課的變數和第 4 課的 if。', code: BACK_DIR,
+      after: '<p>效果和上一個程式相同。差別是 loop 每一圈只走一步，走完就回到開頭，以後想加按鈕來換方向，每走一步都有機會檢查按鈕。只要來回移動的話，用兩個 for 就很好。</p>',
+      tries: ['用「慢動作」執行，看 <code>pin</code> 走到 9 的時候，<code>dir</code> 怎麼變。', '把最上面的 <code>int pin = 2;</code> 改成 <code>int pin = 5;</code>，燈會從哪裡出發？'] },
+  ],
+  more: [
+    ['土法煉鋼和 for 怎麼選', `${T(['想做的事', '土法煉鋼', 'for 迴圈'], [['右移的 loop 有幾行', '24 行', '5 行'], ['修正後的來回有幾行', '42 行', '10 行'], ['改速度', '每個 delay 都要改', '每個 for 改 1 個數字'], ['看懂它', '從上往下讀就懂', '要先懂 pin 怎麼變']])}<p>土法煉鋼不是壞方法。沒有頭緒時，先老實寫出兩三顆燈，確定會動，再找規律改成 for，比一開始就硬想 for 容易得多。</p>`],
+    ['用 <= 還是 <', '<p><code>pin &lt;= 9</code> 和 <code>pin &lt; 10</code> 的結果相同，都會做到第 9 腳。</p><p>這裡用 <code>&lt;= 9</code>，因為 9 就是最後一顆燈的腳位，比較好懂。最容易錯的是寫成 <code>pin &lt; 9</code>，最後一顆就不會亮。</p>'],
+    ['從 0 開始數的寫法', `<p>很多人習慣讓 <code>i</code> 從 0 數到 7，代表「第幾顆」，再換算成腳位：</p><pre class="snip">for (int i = 0; i &lt; 8; i++) {\n  digitalWrite(i + 2, HIGH);   // 右移：2、3、4 … 9\n  delay(150);\n  digitalWrite(i + 2, LOW);\n}</pre><p>把兩個 <code>i + 2</code> 都換成 <code>9 - i</code>，就變成左移：i 是 0 時亮第 9 腳，i 是 7 時亮第 2 腳。</p>`],
+    ['把速度變成一個變數', '<p>來回移動有兩個 delay。在最上面放一個變數，就只要改一個地方：</p><pre class="snip">int wait = 150;   // 每顆燈亮多久\n\n// 兩個 for 裡面都寫\ndelay(wait);</pre><p>試試 300、150、60、20。數字太小時，眼睛跟不上，會覺得 8 顆燈好像一起微微亮著，這叫做<b>視覺暫留</b>。</p>'],
+    ['為什麼從第 2 腳開始接', '<p>第 0 和第 1 腳是 Arduino 和電腦傳資料用的（板子上寫 RX、TX）。接了別的東西，上傳程式可能會失敗，所以通常從第 2 腳開始用。</p>'],
+    ['腳位沒有連號怎麼辦', '<p>這裡的 for 能成功，是因為 2 到 9 剛好連號。如果燈接在 3、5、6、10 這種跳來跳去的腳位，pin 加 1 就不對了。</p><p>解法是第 6 課的<b>陣列</b>：把腳位照順序放進一排盒子，再用 for 一格一格拿出來。</p>'],
+  ],
+  wire: ['先<b>拔掉 USB</b>。準備 8 顆 LED 和 8 顆 220Ω 電阻，每顆燈都要有自己的電阻。', '從左到右排好 8 顆燈，依序接第 2、3、4、5、6、7、8、9 腳：腳位 → 電阻 → LED 長腳。', '8 隻短腳都接到麵包板的藍色長條，再用一條線接到 GND。', '通電後如果移動的方向相反，表示燈的順序排反了，也可能是你從板子的另一邊看。程式沒有錯，把接線或 for 的方向對調就好。', '有一顆跳過沒亮時，先檢查那顆燈的長短腳，再檢查它的線有沒有插在對的腳位。'],
+  mistakes: [
+    ['digitalWrite(pin, HIGH);\ndelay(150);', 'digitalWrite(pin, HIGH);\ndelay(150);\ndigitalWrite(pin, LOW);', '忘了關燈。燈會一顆一顆增加，最後 8 顆全亮，就不是單燈移動了。'],
+    ['digitalWrite(pin, HIGH);\ndigitalWrite(pin, LOW);\ndelay(150);', 'digitalWrite(pin, HIGH);\ndelay(150);\ndigitalWrite(pin, LOW);', 'delay 放錯位置。燈一開就馬上關，幾乎看不到亮。要先等，再關。'],
+    ['for (int pin = 9; pin <= 2; pin--) {', 'for (int pin = 9; pin >= 2; pin--) {', '左移時忘了改條件。9 一開始就沒有小於等於 2，所以一次都不做。'],
+    ['for (int pin = 9; pin >= 2; pin++) {', 'for (int pin = 9; pin >= 2; pin--) {', '忘了改成減 1。pin 會一直變大，永遠大於 2，程式就卡在這個 for 裡出不來。'],
+  ],
+  words: [['土法煉鋼', '不用技巧，把每一步都老實寫出來。適合剛開始想的時候。'], ['pin++　右移', '腳位號碼越來越大（第 2 腳在左邊時）。'], ['pin--　左移', '腳位號碼越來越小，條件也要改成 >=。'], ['來回', '右移的 for 加上左移的 for，左移要去掉頭尾兩顆。'], ['開、等、關', '單燈移動的三個動作，順序不能換。']],
+  quiz: [
+    { q: '第 2 腳在最左邊。要讓燈從第 9 腳左移到第 2 腳，哪一個 for 是對的？', o: ['for (int pin = 9; pin >= 2; pin--)', 'for (int pin = 9; pin <= 2; pin--)', 'for (int pin = 2; pin <= 9; pin++)'], a: 0, w: '從 9 開始、大於等於 2 就繼續、每次減 1。第二個一次都不會做，第三個是右移。' },
+    { q: '右移時寫成 for (int pin = 2; pin < 9; pin++)，會怎麼樣？', o: ['第 2 腳不會亮', '第 9 腳不會亮', '8 顆都會亮'], a: 1, w: 'pin 變成 9 的時候，9 < 9 不成立，就離開了，所以最後一顆沒有輪到。' },
+    { q: '來回移動時，左移的 for 為什麼從 8 開始，不從 9 開始？', o: ['第 9 腳壞了', '這樣程式比較短', '第 9 腳剛剛亮過，再亮一次會頓一下'], a: 2, w: '右移的最後一顆就是第 9 腳。左移再從 9 開始，它就會連續亮兩次，看起來停比較久。' },
+  ],
+  ex: [
+    { title: '左移，而且隔一顆', task: '燈從右邊往左邊跳，只亮第 9、7、5、3 腳，每顆亮 0.2 秒，一直重複。', hint: '從左移的 for 想起：開始是 9，每次改成減 2（pin = pin - 2），做到 3 為止。別忘了改 delay。', parts: P8, dur: 3200, start: RIGHT_FOR, target: () => t => ({ [9 - 2 * (every(t, 200) % 4)]: 255 }) },
+    { title: '兩顆一起右移', task: '相鄰的兩顆燈同時亮，一起往右移：第 2、3 腳，再來第 3、4 腳，最後是第 8、9 腳。每次亮 0.15 秒，一直重複。', hint: '同時控制 pin 和 pin + 1 兩腳，開兩個、等一下、關兩個。想想 pin 最大只能到多少，pin + 1 才不會超過 9。', parts: P8, dur: 3150, start: RIGHT_FOR, target: () => t => { const p = 2 + every(t, 150) % 7; return { [p]: 255, [p + 1]: 255 }; } },
+    { title: '慢慢去，快快回', task: '從第 2 腳右移到第 9 腳，每顆亮 0.2 秒；再左移回來，每顆亮 0.08 秒。兩端的燈都只亮一次，不可以頓一下，一直重複。', hint: '下面放的是還沒修正的來回程式。先修好左移的頭尾兩個數字，再分別改兩個 delay。', parts: P8, dur: 6240, start: BACK_1, target: () => t => { const u = t % 2080; return { [u < 1600 ? 2 + every(u, 200) : 8 - every(u - 1600, 80)]: 255 }; } },
+  ],
+}];
+G.UNITS = UNITS;
+})(typeof window === 'undefined' ? globalThis : window);
+
 // 觀念動畫。每個函式收到容器，回傳 frame(t, dt)：t 是動畫時間（毫秒）。
 (function (G) {
 'use strict';
@@ -1531,6 +1665,24 @@ const C = {
       $(root, '[data-m="m"]').textContent = on ? '看到了，馬上亮！' : '一直看時鐘，也一直看按鈕';
     };
   },
+
+  run8(root) {
+    const M = [['右移', [2, 3, 4, 5, 6, 7, 8, 9], () => 'for (int pin = 2; pin <= 9; pin++)'], ['左移', [9, 8, 7, 6, 5, 4, 3, 2], () => 'for (int pin = 9; pin >= 2; pin--)'], ['來回', [2, 3, 4, 5, 6, 7, 8, 9, 8, 7, 6, 5, 4, 3], i => i < 8 ? 'for (int pin = 2; pin <= 9; pin++)' : 'for (int pin = 8; pin >= 3; pin--)']];
+    let k = 0, i = 0, acc = 0;
+    root.innerHTML = svg(420, 96, '八顆 LED 輪流亮，一次只亮一顆', M[0][1].map((p, q) => led(35 + q * 50, 40, 17, p, '#ffb020') + `<text x="${35 + q * 50}" y="88" class="cap">${p}</text>`).join('')) + '<div class="forline code one" data-f></div><p class="msg" data-m aria-live="off"></p>' + seg('d', M.map(m => m[0]));
+    const draw = () => { const s = M[k][1], p = s[i], n = s[(i + 1) % s.length]; M[0][1].forEach(x => lit(root, x, x === p ? 1 : 0)); $(root, '[data-f]').textContent = M[k][2](i); $(root, '[data-m]').textContent = `pin = ${p}，第 ${p} 腳亮，下一顆是第 ${n} 腳`; };
+    onSeg(root, 'd', x => { k = x; i = 0; acc = 0; draw(); }); draw();
+    return (t, dt) => { acc += dt; if (acc < 700) return; acc = 0; i = (i + 1) % M[k][1].length; draw(); };
+  },
+
+  ends(root) {
+    const up = [2, 3, 4, 5, 6, 7, 8, 9], A = [...up, ...[...up].reverse()], B = [...up, 8, 7, 6, 5, 4, 3], at = [0, 0]; let acc = 0;
+    const row = (s, q, name) => `<div class="ends"><b>${name}</b><div class="lamps" data-r="${q}">${up.map(() => '<i></i>').join('')}</div><div class="strip" data-s="${q}">${s.map((p, i) => `<span class="${p === s[(i + 1) % s.length] || p === s[(i + s.length - 1) % s.length] ? 'dup' : ''}">${p}</span>`).join('')}</div></div>`;
+    root.innerHTML = row(A, 0, '第一版：左移從 9 跑到 2') + row(B, 1, '修正後：左移從 8 跑到 3');
+    const draw = () => [A, B].forEach((s, q) => { $$(root, `[data-r="${q}"] i`).forEach((e, j) => e.classList.toggle('amb', up[j] === s[at[q]])); $$(root, `[data-s="${q}"] span`).forEach((e, j) => e.classList.toggle('now', j === at[q])); });
+    draw();
+    return (t, dt) => { acc += dt; if (acc < 320) return; acc = 0; at[0] = (at[0] + 1) % A.length; at[1] = (at[1] + 1) % B.length; draw(); };
+  },
 };
 G.CONCEPTS = C; G.holdBtn = hold;
 })(window);
@@ -1550,6 +1702,7 @@ try { store = Object.assign(store, JSON.parse(localStorage.getItem(KEY) || '{}')
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* 同上 */ } };
 const parts4 = n => ['q0', 'q1', 'e0', 'e1'].map(k => !!store.done[`${n}-${k}`]);
 const complete = n => parts4(n).every(Boolean);
+const unitParts = U => [...U.quiz.map((_, i) => `q${i}`), ...U.ex.map((_, i) => `e${i}`)].map(k => !!store.done[`${U.id}-${k}`]);
 function mark(id) { if (store.done[id]) return; store.done[id] = 1; save(); drawNav(); drawEnd(); }
 
 // ---------- 動畫時鐘 ----------
@@ -1739,7 +1892,7 @@ function exercise(e, L, id, n) {
       if (r.ok) { fb.textContent = '通過！和目標效果一樣。'; fb.className = 'fb ok'; mark(id); }
       else { if (r.line) s.err({ line: r.line, message: r.msg }); fb.textContent = (r.line ? `第 ${r.line} 行：` : '') + r.msg + (r.warn ? `（提醒：${r.warn.msg}）` : ''); fb.className = 'fb ng'; }
     };
-    el.append(h('<p class="tip">下面先放了這一課的範例，把它改成題目要的樣子。</p>'), s, row);
+    el.append(h('<p class="tip">下面先放了學過的範例，把它改成題目要的樣子。</p>'), s, row);
     if (store.done[id]) { fb.textContent = '這一題已經通過了。'; fb.className = 'fb ok'; }
   };
   $(el, '[data-open]').onclick = open; if (store.code[id]) open();
@@ -1751,10 +1904,12 @@ const notes = L => L.sim.code;
 const main = document.getElementById('main'), nav = document.getElementById('nav');
 let page = 'home';
 function drawNav() {
-  nav.innerHTML = `<a href="#/" ${page === 'home' ? 'aria-current="page"' : ''}>課程地圖</a><ol>${LESSONS.map((L, i) => `<li><a href="#/${i + 1}" ${page === i + 1 ? 'aria-current="page"' : ''}><b>${i + 1}</b><span>${esc(L.title)}</span><i class="p4" aria-label="完成 ${parts4(i + 1).filter(Boolean).length} / 4">${parts4(i + 1).map(d => `<u class="${d ? 'd' : ''}"></u>`).join('')}</i></a></li>`).join('')}</ol><a href="#/tools" ${page === 'tools' ? 'aria-current="page"' : ''}>工具箱與查表</a>`;
+  nav.innerHTML = `<a href="#/" ${page === 'home' ? 'aria-current="page"' : ''}>課程地圖</a><ol>${LESSONS.map((L, i) => `<li><a href="#/${i + 1}" ${page === i + 1 ? 'aria-current="page"' : ''}><b>${i + 1}</b><span>${esc(L.title)}</span><i class="p4" aria-label="完成 ${parts4(i + 1).filter(Boolean).length} / 4">${parts4(i + 1).map(d => `<u class="${d ? 'd' : ''}"></u>`).join('')}</i></a></li>`).join('')}</ol>${UNITS.map(U => `<a href="#/${U.id}" ${page === U.id ? 'aria-current="page"' : ''}>加強：${esc(U.title)}</a>`).join('')}<a href="#/tools" ${page === 'tools' ? 'aria-current="page"' : ''}>工具箱與查表</a>`;
   const c = $(nav, '[aria-current]'); if (c && innerWidth < 960) nav.scrollLeft = c.offsetLeft - 40;
 }
-function drawEnd() { const e = document.getElementById('end'); if (e && typeof page === 'number') { const n = parts4(page).filter(Boolean).length; $(e, 'p').textContent = n === 4 ? '這一課全部完成了，做得好！' : `小測驗和練習完成了 ${n} / 4。沒做完也可以先往下看。`; } }
+function drawEnd() { const e = document.getElementById('end'), U = UNITS.find(x => x.id === page);
+  if (e && U) { const d = unitParts(U), n = d.filter(Boolean).length; $(e, 'p').textContent = n === d.length ? '這個單元全部完成了，做得好！' : `小測驗和練習完成了 ${n} / ${d.length}。`; }
+  if (e && typeof page === 'number') { const n = parts4(page).filter(Boolean).length; $(e, 'p').textContent = n === 4 ? '這一課全部完成了，做得好！' : `小測驗和練習完成了 ${n} / 4。沒做完也可以先往下看。`; } }
 function motionBtn() {
   const b = h('<button type="button" class="motion"></button>'), d = () => { b.textContent = still ? '▶ 播放動畫' : '⏸ 暫停動畫'; $$(main, '.anim').forEach(a => still ? a.dataset.still = 1 : delete a.dataset.still); };
   b.onclick = () => { still = !still; d(); }; b.draw = d; return b;
@@ -1768,45 +1923,78 @@ digitalWrite(13, LOW);
 delay(<b>500</b>);</pre><input type="range" min="200" max="1500" step="50" value="500" aria-label="delay 的毫秒數"></div></section>
   <h2>課程地圖</h2><p>照順序學最輕鬆，後面的課會用到前面教過的東西。每課大約 ${Math.min(...LESSONS.map(L => L.min))} 到 ${Math.max(...LESSONS.map(L => L.min))} 分鐘。</p>
   <ol class="map">${LESSONS.map((L, i) => `<li class="${complete(i + 1) ? 'done' : ''}"><a href="#/${i + 1}"><b>${i + 1}</b><div><strong>${esc(L.title)}</strong><span>${esc(L.sub)}</span></div><small>${complete(i + 1) ? '完成' : `約 ${L.min} 分鐘`}</small></a></li>`).join('')}</ol>
-  <h2>動畫教學：跟著做兩個專案</h2><p>一步一步看怎麼放零件、拉線、寫程式，有中文語音和字幕。同一個專案有兩個平台的版本，選一個就好：<b>Wokwi</b> 不用登入，打開就能做；<b>Tinkercad</b> 要登入，零件畫得比較像真的。</p>
+  <h2>加強單元</h2><p>同一個主題多練一點，從最直接的寫法，一步一步改到更好。</p>
+  <ol class="map">${UNITS.map(U => { const ok = unitParts(U).every(Boolean); return `<li class="${ok ? 'done' : ''}"><a href="#/${U.id}"><b>＋</b><div><strong>${esc(U.title)}</strong><span>${esc(U.sub)}（學完第 ${U.after} 課就能做）</span></div><small>${ok ? '完成' : `約 ${U.min} 分鐘`}</small></a></li>`; }).join('')}</ol>
+  <h2>動畫教學：跟著做三個專案</h2><p>一步一步看怎麼放零件、拉線、寫程式，有中文語音和字幕。紅綠燈和警車燈有兩個平台的版本，選一個就好：<b>Wokwi</b> 不用登入，打開就能做；<b>Tinkercad</b> 要登入，零件畫得比較像真的。</p>
   <h3 style="margin-top:20px">十字路口紅綠燈（學完第 2 課就能做）</h3><p class="acts"><a href="./wokwi-light.html">用 Wokwi 做（33 步）</a><a href="./tinkercad.html">用 Tinkercad 做（38 步）</a></p>
   <h3 style="margin-top:20px">警車警示燈（會用到第 5 課的 for）</h3><p class="acts"><a href="./wokwi-police.html">用 Wokwi 做（35 步）</a><a href="./police.html">用 Tinkercad 做（39 步）</a></p>
+  <h3 style="margin-top:20px">8 顆 LED 單燈移動（會用到第 5 課的 for）</h3><p class="acts"><a href="./wokwi-run8.html">用 Wokwi 做（33 步）</a><a href="#/run8">看加強單元的詳細說明</a></p>
   <h2>每一課怎麼學</h2><ol class="how"><li><b>看動畫</b>先懂觀念，動畫都可以自己動手操作。</li><li><b>跑程式</b>用慢動作一行一行看，再自己改數字試試。</li><li><b>看詳細說明</b>還有不懂的地方，點開來看：逐步表格、接線方式和常見錯誤。</li><li><b>小測驗</b>兩題，確認觀念有沒有懂。</li><li><b>寫練習</b>兩題，寫完按「檢查答案」，馬上知道對不對。</li></ol>
   <p class="tip">學習進度只存在這台裝置的瀏覽器裡，換一台電腦就要重新開始。</p>`;
   let ms = 500, acc = 0, on = true; const r = $(main, '.try input'); r.oninput = () => { ms = +r.value; $$(main, '.code2 b').forEach(b => b.textContent = ms); };
   const set = () => { $(main, '[data-hl]').setAttribute('opacity', on ? 1 : 0); $(main, '.try .glow').setAttribute('opacity', on ? .28 : 0); }; set();
   frames.push({ run(t, dt) { acc += dt; if (acc >= ms) { acc = 0; on = !on; set(); } } });
 }
+// ---------- 課程和加強單元共用的段落 ----------
+function concept(c) {
+  const s = h(`<div class="concept"><div class="ctext"><h3>${esc(c.title)}</h3><p>${c.html.replace(/< /g, '&lt; ')}</p></div><div class="anim"></div></div>`), f = CONCEPTS[c.fn]($(s, '.anim'));
+  f(clock, 0); frames.push({ run: f }); return s;
+}
+const triesBox = a => h(`<div class="tries"><h3>動手改改看</h3><ul>${a.map(t => `<li>${t.replace(/<(?!\/?code>)/g, '&lt;')}</li>`).join('')}</ul></div>`);
+function header(L, tag) {
+  const mb = motionBtn();
+  main.innerHTML = `<header class="lh"><p>${tag}，約 ${L.min} 分鐘</p><h1>${esc(L.title)}</h1><ul>${L.goals.map(g => `<li>${esc(g)}</li>`).join('')}</ul></header><p class="intro">${L.intro}</p><div class="jump" role="group" aria-label="跳到這一課的段落"></div><section id="c"><div class="sh"><h2>先懂觀念</h2></div></section>`;
+  $(main, '.sh').append(mb); for (const c of L.concepts) $(main, '#c').append(concept(c)); return mb;
+}
+function moreSec(L) {
+  const s = h(`<section><div class="sh"><h2>詳細說明</h2><button type="button" class="motion">全部展開</button></div><div class="more">${L.more.map(([a, b], i) => `<details ${i ? '' : 'open'}><summary>${esc(a)}</summary><div>${b}</div></details>`).join('')}</div></section>`), ds = $$(s, 'details'), b = $(s, '.motion');
+  const lab = () => { b.textContent = ds.every(d => d.open) ? '全部收起' : '全部展開'; };
+  b.onclick = () => { const v = !ds.every(d => d.open); ds.forEach(d => { d.open = v; }); lab(); }; ds.forEach(d => d.addEventListener('toggle', lab)); return s;
+}
+const wireSec = L => h(`<section><h2>用真的板子接線</h2><ol class="wirel">${L.wire.map(w => `<li>${w}</li>`).join('')}</ol></section>`);
+const mistSec = L => h(`<section><h2>常見錯誤</h2><div class="mist">${L.mistakes.map(([a, b, c]) => `<div><pre class="bad"><span>錯</span>${esc(a)}</pre><pre class="good"><span>對</span>${esc(b)}</pre><p>${c.replace(/&(?!\w+;)/g, '&amp;')}</p></div>`).join('')}</div></section>`);
+const wordSec = (L, t) => h(`<section><h2>${t}</h2><dl class="words">${L.words.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></section>`);
+function quizSec(L, id) { const q = h('<section><h2>小測驗</h2></section>'); L.quiz.forEach((x, i) => q.append(quiz(x, `${id}-q${i}`))); return q; }
+const askTip = () => h('<p class="tip">想不出來時，先看提示，再用慢動作找出哪一行和你想的不一樣。參考解答請向老師索取。</p>');
+function jumps() {
+  $$(main, 'section > h2, .sh > h2').forEach(x => { const b = h('<button type="button"></button>'); b.textContent = x.textContent.split('：')[0]; b.onclick = () => { const y = x.getBoundingClientRect().top + scrollY - (innerWidth < 960 ? 84 : 20); scrollTo({ top: y, behavior: still ? 'auto' : 'smooth' }); }; $(main, '.jump').append(b); });
+}
 function lesson(n) {
-  const L = LESSONS[n - 1], mb = motionBtn();
-  main.innerHTML = `<header class="lh"><p>第 ${n} 課，約 ${L.min} 分鐘</p><h1>${esc(L.title)}</h1><ul>${L.goals.map(g => `<li>${esc(g)}</li>`).join('')}</ul></header><p class="intro">${L.intro}</p><div class="jump" role="group" aria-label="跳到這一課的段落"></div><section id="c"><div class="sh"><h2>先懂觀念</h2></div></section>`;
-  $(main, '.sh').append(mb);
-  for (const c of L.concepts) {
-    const s = h(`<div class="concept"><div class="ctext"><h3>${esc(c.title)}</h3><p>${c.html.replace(/< /g, '&lt; ')}</p></div><div class="anim"></div></div>`), a = $(s, '.anim');
-    const f = CONCEPTS[c.fn](a); f(clock, 0); frames.push({ run: f }); $(main, '#c').append(s);
-  }
-  mb.draw();
+  const L = LESSONS[n - 1]; header(L, `第 ${n} 課`).draw();
   if (L.sim) {
-    const s = h('<section><h2>看程式怎麼跑</h2></section>'); s.append(sim({ parts: L.sim.parts, src: L.sim.code.map(c => c[0]).join('\n'), notes: notes(L), key: `${n}-sim`, slow: true }));
-    s.append(h(`<div class="tries"><h3>動手改改看</h3><ul>${L.sim.tries.map(t => `<li>${t.replace(/<(?!\/?code>)/g, '&lt;')}</li>`).join('')}</ul></div>`)); main.append(s);
+    const s = h('<section><h2>看程式怎麼跑</h2></section>'); s.append(sim({ parts: L.sim.parts, src: L.sim.code.map(c => c[0]).join('\n'), notes: notes(L), key: `${n}-sim`, slow: true }), triesBox(L.sim.tries)); main.append(s);
   }
-  if (L.more) {
-    const s = h(`<section><div class="sh"><h2>詳細說明</h2><button type="button" class="motion">全部展開</button></div><div class="more">${L.more.map(([a, b], i) => `<details ${i ? '' : 'open'}><summary>${esc(a)}</summary><div>${b}</div></details>`).join('')}</div></section>`), ds = $$(s, 'details'), b = $(s, '.motion');
-    const lab = () => { b.textContent = ds.every(d => d.open) ? '全部收起' : '全部展開'; };
-    b.onclick = () => { const v = !ds.every(d => d.open); ds.forEach(d => { d.open = v; }); lab(); }; ds.forEach(d => d.addEventListener('toggle', lab)); main.append(s);
-  }
+  if (L.more) main.append(moreSec(L));
   if (L.ex2) {
     const s = h(`<section><h2>再看一個例子：${esc(L.ex2.title)}</h2><p class="lead">${esc(L.ex2.intro)}</p></section>`);
     s.append(sim({ parts: L.ex2.parts, src: L.ex2.code.map(c => c[0]).join('\n'), notes: L.ex2.code, key: `${n}-sim2`, slow: true })); main.append(s);
   }
-  if (L.wire) main.append(h(`<section><h2>用真的板子接線</h2><ol class="wirel">${L.wire.map(w => `<li>${w}</li>`).join('')}</ol></section>`));
-  if (L.mistakes && L.mistakes.length) main.append(h(`<section><h2>常見錯誤</h2><div class="mist">${L.mistakes.map(([a, b, c]) => `<div><pre class="bad"><span>錯</span>${esc(a)}</pre><pre class="good"><span>對</span>${esc(b)}</pre><p>${c.replace(/&(?!\w+;)/g, '&amp;')}</p></div>`).join('')}</div></section>`));
-  main.append(h(`<section><h2>這一課的重點</h2><dl class="words">${L.words.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></section>`));
-  const q = h('<section><h2>小測驗</h2></section>'); L.quiz.forEach((x, i) => q.append(quiz(x, `${n}-q${i}`))); main.append(q);
+  if (L.wire) main.append(wireSec(L));
+  if (L.mistakes && L.mistakes.length) main.append(mistSec(L));
+  main.append(wordSec(L, '這一課的重點'), quizSec(L, n));
   const e = h('<section><h2>練習</h2></section>'); L.ex.forEach((x, i) => e.append(x.type === 'sort' ? sorter(x, `${n}-e${i}`, i + 1) : exercise(x, L, `${n}-e${i}`, i + 1)));
-  if (L.sim) e.append(h('<p class="tip">想不出來時，先看提示，再用慢動作找出哪一行和你想的不一樣。參考解答請向老師索取。</p>')); main.append(e);
-  main.append(h(`<section id="end"><p></p><div class="acts">${n > 1 ? `<a href="#/${n - 1}">上一課</a>` : ''}<a href="${UNIT(L.unit)}" target="_blank" rel="noopener">看老師的教學影片（單元 ${L.unit}）</a>${n < LESSONS.length ? `<a class="pri" href="#/${n + 1}">下一課：${esc(LESSONS[n].title)}</a>` : '<a class="pri" href="#/tools">看工具箱與進階方向</a>'}</div></section>`)); drawEnd();
-  $$(main, 'section > h2, .sh > h2').forEach(x => { const b = h('<button type="button"></button>'); b.textContent = x.textContent.split('：')[0]; b.onclick = () => { const y = x.getBoundingClientRect().top + scrollY - (innerWidth < 960 ? 84 : 20); scrollTo({ top: y, behavior: still ? 'auto' : 'smooth' }); }; $(main, '.jump').append(b); });
+  if (L.sim) e.append(askTip()); main.append(e);
+  const extra = UNITS.filter(U => U.after === n).map(U => `<a href="#/${U.id}">加強單元：${esc(U.title)}</a>`).join('');
+  main.append(h(`<section id="end"><p></p><div class="acts">${n > 1 ? `<a href="#/${n - 1}">上一課</a>` : ''}<a href="${UNIT(L.unit)}" target="_blank" rel="noopener">看老師的教學影片（單元 ${L.unit}）</a>${extra}${n < LESSONS.length ? `<a class="pri" href="#/${n + 1}">下一課：${esc(LESSONS[n].title)}</a>` : '<a class="pri" href="#/tools">看工具箱與進階方向</a>'}</div></section>`)); drawEnd(); jumps();
+}
+function unit(U) {
+  const mb = header(U, '加強單元'), mk = (code, key) => sim({ parts: U.parts, src: code.map(c => c[0]).join('\n'), notes: code, key, slow: true, pace: 1000 });
+  U.steps.forEach((p, i) => {
+    const s = h(`<section class="stage"><h2>${esc(p.title)}</h2><p class="lead">${p.html}</p></section>`);
+    if (p.brute) {
+      const d = h(`<details class="brute"><summary>先看土法煉鋼的寫法（loop 裡有 ${p.brute.filter(c => /^  (digitalWrite|delay)/.test(c[0])).length} 行）</summary></details>`);
+      d.addEventListener('toggle', () => { const o = $(d, '.sim'); if (d.open && !o) d.append(mk(p.brute, `${U.id}-b${i}`)); else if (!d.open && o) o.pause(); }); s.append(d);
+    }
+    if (p.code) s.append(mk(p.code, `${U.id}-s${i}`));
+    if (p.after) s.append(h(`<div class="after">${p.after}</div>`));
+    if (p.anim) s.append(concept(p.anim));
+    if (p.tries) s.append(triesBox(p.tries)); main.append(s);
+  });
+  mb.draw();
+  const wr = wireSec(U); if (U.demo) wr.append(h(`<p class="acts"><a href="${U.demo[0]}">${U.demo[1]}</a></p>`), h(`<p class="tip">${U.demo[2]}</p>`));
+  main.append(moreSec(U), wr, mistSec(U), wordSec(U, '這個單元的重點'), quizSec(U, U.id));
+  const e = h('<section><h2>練習</h2></section>'); U.ex.forEach((x, i) => e.append(exercise(x, { sim: { code: x.start } }, `${U.id}-e${i}`, i + 1))); e.append(askTip()); main.append(e);
+  main.append(h(`<section id="end"><p></p><div class="acts"><a href="#/${U.after}">回到第 ${U.after} 課</a>${U.demo ? `<a href="${U.demo[0]}">${U.demo[1]}</a>` : ''}<a href="${UNIT(U.unit)}" target="_blank" rel="noopener">看老師的教學影片（單元 ${U.unit}）</a>${U.after < LESSONS.length ? `<a class="pri" href="#/${U.after + 1}">第 ${U.after + 1} 課：${esc(LESSONS[U.after].title)}</a>` : ''}</div></section>`)); drawEnd(); jumps();
 }
 function tools() {
   const T = TOOLBOX;
@@ -1818,9 +2006,10 @@ function tools() {
 }
 function route() {
   const k = location.hash.replace(/^#\/?/, ''), n = +k; frames = [];
-  page = k === 'tools' ? 'tools' : n >= 1 && n <= LESSONS.length ? n : 'home';
-  if (page === 'home') home(); else if (page === 'tools') tools(); else lesson(page);
-  document.title = (page === 'home' ? '' : page === 'tools' ? '工具箱｜' : `第 ${page} 課 ${LESSONS[page - 1].title}｜`) + 'Arduino 快速入門'; drawNav(); scrollTo(0, 0);
+  const U = UNITS.find(x => x.id === k);
+  page = k === 'tools' ? 'tools' : U ? U.id : n >= 1 && n <= LESSONS.length ? n : 'home';
+  if (page === 'home') home(); else if (page === 'tools') tools(); else if (U) unit(U); else lesson(page);
+  document.title = (page === 'home' ? '' : page === 'tools' ? '工具箱｜' : U ? `${U.title}｜` : `第 ${page} 課 ${LESSONS[page - 1].title}｜`) + 'Arduino 快速入門'; drawNav(); scrollTo(0, 0);
 }
 addEventListener('hashchange', () => { route(); main.focus({ preventScroll: true }); }); route();
 })();
