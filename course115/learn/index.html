@@ -1372,13 +1372,26 @@ const RING_SPIN = [...R_SETUPB, ...R_LOOP, R_FN, ['  for (int i = 36; i > 0; i--
 const RING_SLOW = [...R_SETUPB, ...R_LOOP, R_FN, R_WAIT, ['  for (int i = 36; i > 0; i--) {', 'i 是還剩幾格，從 36 倒數到 1。'], ...R_WALK, R_SLOW, R_DELAY, F_END, FN_END];
 const RING_RAND = [...R_SETUPB, ...R_LOOP, R_FN, ['  randomSeed(millis());', '用現在的時間當種子。每次按的時間不同，抽到的數字就不同。'], ['  int steps = 36 + random(18);', 'random(18) 抽出 0 到 17。兩圈再多走這麼多格。'], R_WAIT, ['  for (int i = steps; i > 0; i--) {', 'i 是還剩幾格，從 steps 倒數到 1。'], ...R_WALK, R_SLOW, R_DELAY, F_END, FN_END];
 const spot = p => p > 19 ? 2 : p < 2 ? 19 : p;
+// 另一種解法：全部用 for。三個 for 接力，不用 dir、不用接頭尾的 if，也不用自己寫函式
+const fHead = (s, op, e, st, n) => [`    for (int pin = ${s}; pin ${op} ${e}; pin${st}) {`, n], FON = ['      digitalWrite(pin, HIGH);', '第 pin 腳亮。'], FOFF = ['      digitalWrite(pin, LOW);', '第 pin 腳滅，再換下一顆。'], FEND = n => ['    }', n];
+const fRun = (head, end, ms) => [head, FON, ...(ms ? [[`      delay(${ms});`, `亮 ${ms / 1000} 秒。`]] : [['      wait = wait + 6;', '每走一格，就多等 6 毫秒。'], ['      delay(wait);', '照現在的 wait 等待，所以越來越慢。']]), FOFF, FEND(end)];
+const relay = (fwd, slow) => { const [a, z, op, op2, st] = fwd ? [19, 2, '>=', '>', '--'] : [2, 19, '<=', '<', '++'], ms = slow ? 20 : 60;
+  return [[`  if (digitalRead(${fwd ? 0 : 1}) == LOW) {`, `${fwd ? '正轉' : '反轉'}按鈕被按下去了嗎？`], ...(slow ? [['    randomSeed(millis());', '用現在的時間當種子，每次停的地方才會不同。'], ['    int wait = 20;', '每一格等多久。寫在 for 的外面，才能一路累積。']] : []),
+    ...fRun(fHead('pos', op, z, st, `第一棒：從現在亮的那顆，走到第 ${z} 腳。`), '第一棒走完了，停在圓圈的接頭。', ms),
+    ...fRun(fHead(a, op, z, st, `第二棒：從第 ${a} 腳走到第 ${z} 腳，剛好一整圈。`), '第二棒走完一圈。', slow ? 0 : ms),
+    ['    pos = 2 + random(18);', '抽出 2 到 19 的一個號碼，就是這次要停的燈。'],
+    ...fRun(fHead(a, op2, 'pos', st, `第三棒：從第 ${a} 腳出發，走到 pos 的前一顆。`), '第三棒走完，下一顆就是 pos。', slow ? 0 : ms),
+    ['    digitalWrite(pos, HIGH);', '點亮要停的那顆，不關掉，讓它一直亮著。'], ['  }', 'if 的大括號結束。']]; };
+const RING1 = { ...RING, buttons: { 0: 'btn' }, names: ['正轉'] }, SETUP1 = R_SETUPB.filter(c => !/pinMode\(1,/.test(c[0]));
+const ALT_LOOP = ['void loop() {', 'loop 一直檢查按鈕。沒按的時候，燈就停著。'];
+const ALT_1 = [...SETUP1, ALT_LOOP, ...relay(true, false), END], ALT_2 = [...SETUP1, ALT_LOOP, ...relay(true, true), END], ALT_3 = [...R_SETUPB, ALT_LOOP, ...relay(true, true), ...relay(false, true), END];
 
 const WHEEL = {
   id: 'wheel', after: 5, title: '電子輪盤', sub: '18 顆 LED 圍一圈，正轉、反轉、減速、隨機停止', unit: 4, min: 60, parts: RINGB,
   demo: ['./wokwi-wheel.html', '看動畫：用 Wokwi 接線和寫程式（34 步）', '動畫裡 LED 的位置和這一頁相同，都是從右下方的第 2 腳開始，逆時針數。Tinkercad 的 Arduino 是直的，整圈跟著轉，第 2 腳在最下面，一樣是逆時針數。'],
   demo2: ['./tinkercad-wheel.html', '看動畫：用 Tinkercad 接線和寫程式（47 步）'],
   goals: ['會用一個變數記住燈的位置，走到頭尾會自己接起來', '會用 1 和 -1 控制方向，把重複的程式寫成函式', '會做出越轉越慢、隨機停止的效果'],
-  intro: '這是單燈移動的大升級：18 顆燈排成圓形，按「正轉」順時針跑，按「反轉」逆時針跑，最後隨機停在一顆燈。Arduino Uno 的 <b>20 支腳全部用上</b>。程式只有 30 行左右，這裡分成 8 小步慢慢加。',
+  intro: '這是單燈移動的大升級：18 顆燈排成圓形，按「正轉」順時針跑，按「反轉」逆時針跑，最後隨機停在一顆燈。Arduino Uno 的 <b>20 支腳全部用上</b>。程式只有 30 行左右，這裡分成 8 小步慢慢加。做完之後，還有<b>另一種解法：全部用 for 迴圈</b>。',
   concepts: [{ fn: 'wheel', title: '圓形沒有頭尾，號碼有', html: '燈排成圓形，可以一直繞。可是腳位號碼只有 <b>2 到 19</b>，走到頭或尾的時候，要自己<b>接回去</b>。<br>逆時針，號碼每次<b>加 1</b>；順時針，號碼每次<b>減 1</b>，也就是加 -1。' }],
   steps: [
     { title: '盤點 20 支腳', html: '先決定每一支腳要接什麼。Arduino Uno 有 14 支數位腳，再加 6 支類比腳，一共 20 支。',
@@ -1407,6 +1420,18 @@ const WHEEL = {
       after: `<p><code>random(18)</code> 會抽出 <b>0 到 17</b> 的一個數字，不會抽到 18。兩圈是 36 格，會回到原來的燈，再多走抽到的格數，就停在別的地方。</p>${T(['抽到', '總共走幾格', '從第 2 腳正轉，停在'], [['0', '36', '第 2 腳（原來那顆）'], ['1', '37', '第 19 腳'], ['7', '43', '第 13 腳'], ['17', '53', '第 3 腳']])}<p>18 個數字剛好對到 18 顆燈，每一顆被停到的機會都一樣。</p><p><code>randomSeed(millis())</code> 用開機到現在的毫秒數當種子。人不可能每次都在同一毫秒按下按鈕，所以每次結果都不一樣。</p>`,
       tries: ['按 10 次正轉，記下每次停在哪裡。', '把 36 改成 <code>72</code>，會多轉兩圈。', '把 <code>random(18)</code> 改成 <code>random(3)</code>，結果為什麼變得很好猜？'] },
   ],
+  alt: { title: '另一種解法：全部用 for 迴圈', html: '同一個輪盤，不一定只有一種寫法。前面是一次走一格，要自己接頭尾。這裡換個想法：<b>走路的工作全部交給 for</b>。電路完全相同，不用重新接線。', steps: [
+    { title: '三個 for 接力', html: '燈停在哪裡都有可能，所以把一趟路分成<b>三棒</b>：先走到接頭，再繞一整圈，最後走到要停的燈。先做正轉，速度固定。', parts: RING1, code: ALT_1,
+      after: `<p>假設現在停在第 7 腳，這次抽到第 12 腳，三棒是這樣接的：</p>${T(['第幾棒', '從哪裡到哪裡', '亮的順序'], [['第一棒', '現在的位置，走到 2', '7、6、5、4、3、2'], ['第二棒', '19 走到 2', '19、18、17 … 3、2'], ['第三棒', '19 走到 12 的前一顆', '19、18、17、16、15、14、13'], ['最後', '停在 pos', '第 12 腳一直亮著']])}<p>每一棒都走到第 2 腳才結束，下一棒從第 19 腳開始。這兩顆燈在圓圈上剛好<b>相鄰</b>，所以看起來沒有斷掉，也就<b>不用寫接頭尾的 if</b>。</p><p>第三棒用 <code>&gt;</code>，不是 <code>&gt;=</code>。走到前一顆就好，最後那顆要留著亮。</p>`,
+      tries: ['用「慢動作」執行，看看現在跑的是第幾個 for。', '把第二個 for 整段刪掉，轉起來少了什麼？'] },
+    { title: '加上越轉越慢', html: '多一個變數 <code>wait</code>。第一棒固定 20 毫秒，從<b>第二棒開始</b>，每走一格就多等 6 毫秒，一直累積到停下來。另外加上 <code>randomSeed</code>，每次停的地方才會不同。', parts: RING1, code: ALT_2,
+      after: `${T(['第幾棒', 'wait 怎麼變', '每一格等多久'], [['第一棒', '不變', '20 毫秒'], ['第二棒（18 格）', '每格多 6', '26 到 128 毫秒'], ['第三棒', '接著每格多 6', '從 134 毫秒開始，最多到 230 毫秒左右']])}<p>三個 for 都用同一個 <code>wait</code>，所以第三棒會接著第二棒繼續變慢，不會突然變快。</p>`,
+      tries: ['把兩個 <code>wait + 6</code> 都改成 <code>wait + 10</code>，停得更慢。', '只刪掉第二個 for 裡的 <code>wait = wait + 6;</code>，感覺有什麼不同？'] },
+    { title: '反轉也用三個 for（完整程式）', html: '反轉的做法一模一樣，只是方向相反。複製正轉那一段，每個 for 檢查三個地方：<b>起點、條件、加減</b>。只有第一棒的起點一樣是 pos，不用改。', code: ALT_3,
+      after: `${T(['', '正轉（順時針）', '反轉（逆時針）'], [['第一棒', '<code>pin = pos; pin &gt;= 2; pin--</code>', '<code>pin = pos; pin &lt;= 19; pin++</code>'], ['第二棒', '<code>pin = 19; pin &gt;= 2; pin--</code>', '<code>pin = 2; pin &lt;= 19; pin++</code>'], ['第三棒', '<code>pin = 19; pin &gt; pos; pin--</code>', '<code>pin = 2; pin &lt; pos; pin++</code>']])}
+<p>兩種解法比一比：</p>${T(['', '一次走一格（前面的寫法）', '全部用 for'], [['要懂什麼', '函式、方向變數、接頭尾的 if', '會寫 for 就能做'], ['程式多長', '30 行', '59 行，正轉和反轉要各寫一次'], ['改速度', '改一個地方', '正轉、反轉都要改'], ['每次走幾格', '36 到 53 格，每次差不多', '19 到 53 格，看從哪裡出發']])}<p>兩種都對。覺得函式還不熟，就先用 for 做出來；想讓程式變短，再改成前面的寫法。</p><p>還想多轉兩圈，可以在第一棒後面再加一個 for，讓它<b>重複做</b>「繞一圈」，也就是 for 裡面還有 for：</p><pre class="snip">for (int lap = 1; lap &lt;= 2; lap++) {\n  for (int pin = 19; pin &gt;= 2; pin--) {\n    digitalWrite(pin, HIGH);\n    delay(20);\n    digitalWrite(pin, LOW);\n  }\n}</pre>`,
+      tries: ['按正轉，再按反轉，看看是不是都從上次停的那顆出發。', '把上面的「多轉兩圈」加進正轉，放在第一個 for 的後面。', '只改反轉那一段的 <code>wait + 6</code>，讓反轉停得比正轉快。'] },
+  ] },
   more: [
     ['為什麼 18 顆燈只用一個電阻', '<p>以前說每顆 LED 都要有自己的電阻。輪盤是例外，因為<b>任何時候都只亮一顆</b>，電流只會走一條路，18 顆的負極就可以接在一起，共用一個 220Ω 電阻。</p><p>如果同時亮兩顆以上，電流要分給每一顆，都會變暗。要做很多顆同時亮的作品，還是要<b>一顆燈配一個電阻</b>。</p>'],
     ['第 0、1 腳為什麼不接 LED', '<p>這兩支腳旁邊寫著 RX 和 TX，電腦上傳程式的時候，資料會從這裡經過。接上 LED，訊號可能被影響，上傳就會失敗。</p><p>按鈕沒有按的時候，等於什麼都沒接，不會影響上傳。所以把按鈕放在這裡，<b>上傳的時候不要按</b>就可以了。</p>'],
@@ -2100,7 +2125,8 @@ function lesson(n) {
 }
 function unit(U) {
   const mb = header(U, '加強單元'), mk = (code, key, ps) => sim({ parts: ps || U.parts, src: code.map(c => c[0]).join('\n'), notes: code, key, slow: true, pace: 1000 });
-  U.steps.forEach((p, i) => {
+  [...U.steps, ...(U.alt ? U.alt.steps : [])].forEach((p, i) => {
+    if (U.alt && i === U.steps.length) main.append(h(`<section class="altsol" id="alt"><h2>${esc(U.alt.title)}</h2><p class="lead">${U.alt.html}</p></section>`));
     const s = h(`<section class="stage"><h2>${esc(p.title)}</h2><p class="lead">${p.html}</p></section>`);
     if (p.brute) {
       const d = h(`<details class="brute"><summary>先看土法煉鋼的寫法（loop 裡有 ${p.brute.filter(c => /^  (digitalWrite|delay)/.test(c[0])).length} 行）</summary></details>`);
