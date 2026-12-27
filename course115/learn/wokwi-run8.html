@@ -32,7 +32,7 @@ svg text{font:15px var(--sans);fill:var(--ink)}svg .cap{text-anchor:middle;font-
 .res{fill:#ecd3a4;stroke:#a98548;stroke-width:1.5}.bands{stroke:#8a3d1d;stroke-width:4;fill:none}.board{fill:var(--teal)}.pin{fill:#1c2a35}.bulb{fill:#dde4ea;stroke:#93a4b4;stroke-width:2}.dot{fill:#e09a00;stroke:#fff;stroke-width:2}.pt{fill:var(--navy)}
 .ring{fill:none;stroke:#a9b8c6;stroke-width:3;stroke-dasharray:6 7}.axis{fill:none;stroke:#a9b8c6;stroke-width:2}.line{fill:none;stroke-width:3.5;stroke:var(--teal);stroke-linejoin:round}.line.a{stroke:#b45f00}.head{stroke:#e09a00;stroke-width:2;stroke-dasharray:4 4}
 .fan{fill:var(--teal);stroke:var(--teal);stroke-width:7;stroke-linejoin:round}.nolamp .bulb{opacity:0}.screen{fill:var(--code)}.pkt{fill:#fff1d0;stroke:#e09a00}.pk{font-family:var(--mono)}.scr{stroke:#8ff0b0;stroke-width:3;stroke-linecap:round}
-.btnbase{fill:#33475a}.btncap{fill:#e8eef3;stroke:#93a4b4;stroke-width:2}.btncap.down{fill:var(--amber)}.needle{stroke:var(--red);stroke-width:4;stroke-linecap:round}
+.rnum{fill:#fff;stroke:#c3cfd9}.mid.rn{font-size:13px}.btnbase{fill:#33475a}.btncap{fill:#e8eef3;stroke:#93a4b4;stroke-width:2}.btncap.down{fill:var(--amber)}.needle{stroke:var(--red);stroke-width:4;stroke-linecap:round}
 .row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center}.seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:#e1e8ee;border-radius:10px;padding:4px}.seg button{border:0;background:transparent;font-size:.92rem;padding:6px 12px;min-height:40px}.seg button[aria-pressed=true]{background:var(--card);font-weight:700;box-shadow:0 1px 2px rgba(22,40,60,.25)}
 .sm{font-size:.92rem;padding:6px 12px}.push{background:var(--navy);color:#fff;border:0;border-radius:999px;padding:12px 26px;font-weight:700;user-select:none;-webkit-user-select:none;touch-action:none}.push[data-on="1"]{background:var(--amber);color:var(--ink)}
 .chk{display:inline-flex;gap:8px;align-items:center;min-height:44px}input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal)}.rng{display:grid;gap:2px;width:100%;max-width:420px;font-size:.95rem}input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--teal)}
@@ -229,7 +229,7 @@ function bars(S) {
   ${btn('code', S.panel === 'code' ? '#0b86c4' : '#eef1f3', '程式碼', { f: S.panel === 'code' ? '#fff' : '#16283c' })}${on ? btn('sim', '#1f9d55', '■ 停止模擬') : btn('sim', '#eef1f3', '▶ 開始模擬', { f: '#16283c' })}${T(944, 92, '傳送至')}`;
 }
 const partsPanel = S => `<rect x="800" y="104" width="200" height="496" fill="#e8ecef"/><path d="M800.500 104V600" stroke="#d5dee6"/>${T(810, 120, '元件', { s: 10, f: '#53657a' })}${T(810, 136, '基本', { s: 13, b: 1 })}${T(970, 132, '▾')}${B([806, 144, 188, 24], '#fff', { k: '#d5dee6' })}${T(816, 160, '搜尋', { f: '#6b7c8e' })}${PARTS.map(([n, k]) => { const r = R['p_' + k]; return B(r, '#f7f9fa', S.pick === k ? { k: '#1477d1', w: 2 } : {}) + small(r[0] + 30, r[1] + 32, k) + (n.length > 6 && !/^[a-z]/i.test(n) ? T(r[0] + 30, r[1] + 68, n.slice(0, 4), { s: 10, m: 1 }) + T(r[0] + 30, r[1] + 80, n.slice(4), { s: 10, m: 1 }) : n === 'Arduino Uno R3' ? T(r[0] + 30, r[1] + 68, 'Arduino', { s: 10, m: 1 }) + T(r[0] + 30, r[1] + 80, 'Uno R3', { s: 10, m: 1 }) : T(r[0] + 30, r[1] + 74, n, { s: 10, m: 1 })); }).join('')}`;
-const KW = /(\/\/.*)|\b(void|int|if|for)\b|\b(HIGH|LOW|OUTPUT|LED_BUILTIN)\b|\b(pinMode|digitalWrite|delay|setup|loop)\b|\b(\d+)\b/g;
+const KW = /(\/\/.*)|\b(void|int|if|for)\b|\b(HIGH|LOW|OUTPUT|INPUT_PULLUP|LED_BUILTIN)\b|\b(pinMode|digitalWrite|digitalRead|delay|millis|randomSeed|random|setup|loop)\b|\b(\d+)\b/g;
 const color = s => { let o = '', i = 0; s.replace(KW, (m, c, k, v, f, n, p) => { o += esc(s.slice(i, p)) + `<tspan fill="${c ? '#a5621b' : k ? '#8a3fb0' : v ? '#1a7a42' : f ? '#0c5fae' : '#b02a20'}">${esc(m)}</tspan>`; i = p + m.length; }); return o + esc(s.slice(i)); };
 let LH = 14.2; const LY = i => 152 + i * LH;   // 行距，程式長的專案可以縮小
 function codePanel(S) {
@@ -272,7 +272,7 @@ function layers(S) {
     top: (S.plan != null ? P.plan(S.plan, S) : '') + marks(S)
   };
 }
-G.TK = { use, layers, R, mid, hole, PIN, X, ROW, HEX, T, B, at, LY, FLOW, esc, color, chrome, marks, SCREENS, len, rate: 1 };
+G.TK = { use, layers, R, mid, hole, PIN, X, ROW, HEX, T, B, at, LY, FLOW, esc, color, chrome, marks, SCREENS, len, rate: 1, tkd: { led, res, uno, line } };
 })(typeof window === 'undefined' ? globalThis : window);
 
 // Wokwi 專案共用：真的 Wokwi 座標（2026-12-27 在 wokwi.com 量的），用來畫動畫，也用來產生可以直接貼上的 diagram.json
@@ -382,7 +382,7 @@ function json(S) {
 }
 const jcolor = s => esc(s).replace(/("[^"]*")(\s*:)?|\b(\d[\d.]*)\b/g, (m, a, b, n) => a ? `<tspan fill="${b ? '#a3221c' : '#1551a8'}">${a}</tspan>${b || ''}` : `<tspan fill="#0a7a4b">${n}</tspan>`);
 function editor(S) {
-  const J = S.file === 'json', L = J ? json(S).L : S.code.split('\n'), tab = (k, s, on) => (on ? `<path d="M${R[k][0]} 94V74a5 5 0 0 1 5 -5H${R[k][0] + R[k][2] - 5}a5 5 0 0 1 5 5V94z" fill="#fff"/>` : '') + T(R[k][0] + R[k][2] / 2, 86, s, { s: 11.500, m: 1, b: on, f: '#111' });
+  const J = S.file === 'json', L = J ? (P.json && P.json(S) || json(S).L) : S.code.split('\n'), tab = (k, s, on) => (on ? `<path d="M${R[k][0]} 94V74a5 5 0 0 1 5 -5H${R[k][0] + R[k][2] - 5}a5 5 0 0 1 5 5V94z" fill="#fff"/>` : '') + T(R[k][0] + R[k][2] / 2, 86, s, { s: 11.500, m: 1, b: on, f: '#111' });
   return `<rect y="36" width="1000" height="30" fill="#1b1b1b"/>${logo(10, 57, 19)}${B(R.save, '#2196f3', { r: 2 })}${T(113, 56, 'SAVE', { s: 11, m: 1, f: '#fff', b: 1 })}${B([146, 42, 24, 20], '#2196f3', { r: 2 })}${T(158, 56, '▾', { s: 11, m: 1, f: '#fff' })}${B(R.share, '#2196f3', { r: 2 })}${T(213, 56, 'SHARE', { s: 11, m: 1, f: '#fff', b: 1 })}${T(872, 57, 'Docs', { s: 13, f: '#fff', b: 1 })}${T(912, 57, '☀', { s: 14, f: '#fff' })}${B(R.signin, '#2196f3', { r: 2 })}${T(968, 55.500, 'SIGN IN', { s: 9.500, m: 1, f: '#fff', b: 1 })}
   <rect y="66" width="1000" height="28" fill="#dcdcdc"/><rect y="94" width="430" height="506" fill="#fff"/><path d="M430.500 66V600M432 94.500H1000" stroke="#a9b0b6"/>${tab('sketch', 'sketch.ino', !J)}${tab('json', 'diagram.json', J)}${T(192, 86, 'Library Manager', { s: 11.500 })}<path d="M440 94V74a5 5 0 0 1 5 -5H515a5 5 0 0 1 5 5V94z" fill="#fff"/>${T(480, 86, 'Simulation', { s: 11.500, m: 1, b: 1 })}
   ${S.selAll ? L.map((l, i) => `<rect x="36" y="${LY(i) - 11}" width="${Math.max(8, l.length * 6.400)}" height="${LH}" fill="#b9d6ff"/>`).join('') : ''}${(S.lines || []).map(n => `<rect x="30" y="${LY(n - 1) - 11}" width="399" height="${LH}" fill="#ffe9a8"/>`).join('')}${L.map((l, i) => LY(i) > 598 ? '' : T(24, LY(i), i + 1, { s: 9, f: '#2a7f9b', x: ' text-anchor="end"' }) + `<text x="38" y="${LY(i)}" style="font-size:${J ? 10.5 : 11.5}px;white-space:pre" class="m" xml:space="preserve">${J ? jcolor(l) : color(l)}</text>`).join('')}`;
@@ -413,7 +413,7 @@ function layers(S) {
     top: (S.plan != null ? P.plan(S.plan, S) : '') + marks(S) + (S.key ? (() => { const k = S.cam[2] / 1000, z = Math.max(.55, k), w = (S.key.length > 1 ? 30 + S.key.length * 9 : 34) * z, x = Math.min(S.x + 20 * z, S.cam[0] + S.cam[2] - w - 4), y = S.y + 14 * z; return `<rect x="${x}" y="${y + 3 * z}" width="${w}" height="${34 * z}" rx="${6 * z}" fill="#7a8894"/>${B([x, y, w, 34 * z], '#fff', { r: 6 * z, k: '#16283c', w: 1.6 * z })}${T(x + w / 2, y + 24 * z, S.key, { s: 19 * z, m: 1, b: 1 })}`; })() : '')
   };
 }
-Object.assign(G.TK, { use, layers, R, mid, hole, pin, P2, X, Y, RY, LY, FLOW, grab, frame, plugged, json, O, LEDC, WIREC });
+Object.assign(G.TK, { use, layers, R, mid, hole, pin, P2, X, Y, RY, LY, FLOW, grab, frame, plugged, json, O, LEDC, WIREC, wkd: { led, res, uno, line, editor, buttons, CX } });
 })(typeof window === 'undefined' ? globalThis : window);
 
 // Tinkercad 動畫共用：動作函式和每個專案都一樣的步驟。動作 = {d 毫秒, i(S) 起始值, f(S,p,c)}，p=1 就是做完的樣子，所以可以跳到任何一步。
@@ -684,7 +684,7 @@ $$('#all button').forEach((b, i) => b.onclick = () => { go(i, true); $('#player'
 const hl = s => { const d = color(s).replace(/<tspan fill="(.*?)">/g, (m, c) => `<i class="${{ '#a5621b': 'c', '#8a3fb0': 'k', '#1a7a42': 'v', '#0c5fae': 'f', '#b02a20': 'n' }[c]}">`).replace(/<\/tspan>/g, '</i>'); return d; };
 $('#prog').innerHTML = hl(PROGRAM);
 const copier = (id, text) => { const b = $(id); if (!b) return; const name = b.textContent; b.onclick = async () => { let ok = false; try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { const a = document.createElement('textarea'); a.value = text; document.body.append(a); a.select(); try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); } b.textContent = ok ? '已複製' : id === '#copy' ? '請手動選取複製' : '複製失敗，再按一次'; setTimeout(() => b.textContent = name, 2000); }; };
-copier('#copy', PROGRAM); copier('#copyd', TK.DIAGRAM);
+copier('#copy', PROGRAM); copier('#copyd', TK.DIAGRAM); copier('#copyp', TK.STARTER);
 $('#play').onclick = $('#big').onclick = toggle; $('#prev').onclick = () => go(n - 1, true); $('#next').onclick = () => go(n + 1, true); $('#again').onclick = () => go(n, true);
 $$('#mode button').forEach((b, i) => b.onclick = () => { cont = !i; $$('#mode button').forEach(q => q.setAttribute('aria-pressed', q === b)); });
 $$('#spd button').forEach(b => b.onclick = () => { speed = +b.dataset.s; au.playbackRate = speed; $$('#spd button').forEach(q => q.setAttribute('aria-pressed', q === b)); });
